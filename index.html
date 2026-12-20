@@ -117,6 +117,16 @@ body:has(#game:not([hidden])){overflow:hidden}
 .sheet .scoreline strong{letter-spacing:.5px}
 @media(max-width:650px){.sheet .scoreline{font-size:12px}.sheet .calls button{flex-basis:118px}.sheet .btn{padding:6px 8px}#franchise small{font-size:10px}}
 @media(max-height:530px){.sheet .calls svg{height:37px}.sheet .calls small,.sheet .coverages small,.sheet details{display:none}#league.sheet{max-height:49dvh;padding:4px 10px}#league.sheet h2{font-size:13px;margin:2px 0}.sheet .scoreline{margin:0}.sheet .row{margin:0}}
+
+.caps,.dealGrid{display:grid;gap:9px;grid-template-columns:repeat(5,minmax(0,1fr));margin-top:14px}
+.caps>div,.dealGrid>div{padding:13px;border:1px solid #334e63;background:#0d2033;border-radius:9px}
+.caps b{display:block;font:800 20px system-ui;margin-top:5px}.caps small{color:#b6ccda;letter-spacing:.4px}
+.caps>div:first-child b{color:var(--gold)}.capLine{margin:10px 0 6px;background:#284356;border-radius:8px;overflow:hidden}
+.capLine i{height:6px;display:block;background:linear-gradient(90deg,#3f99e8,#86efcc)}
+.dealGrid{grid-template-columns:1fr 1fr}.dealGrid select{width:100%;margin:6px auto 12px}
+.dealGrid label{display:block;padding:9px;border-top:1px solid #274255;cursor:pointer;font-weight:600}
+.dealGrid input{accent-color:var(--gold);margin-right:9px}#offerStatus{font-weight:700;color:#bde3f5}
+@media(max-width:690px){.caps{grid-template-columns:repeat(3,1fr)}.caps>div{padding:6px}.caps b{font-size:15px}.dealGrid{grid-template-columns:1fr}.dealGrid>div{min-width:0}}
 </style>
 </head>
 <body>
@@ -126,7 +136,7 @@ body:has(#game:not([hidden])){overflow:hidden}
 <div class="hero"><div><small>QUARTERBACK SIMULATOR</small><h1>SECOND<br><em>READ</em></h1>
 <p id="road"></p><button class="btn" id="career">Continue career →</button></div><canvas id="portrait" width="1000" height="960"></canvas></div>
 <div class="featured">
-<button id="franchise">Franchise →<small>Build a roster • Draft • Trade • Train</small></button>
+<button id="franchise">Franchise →<small>Scout • Draft • Trade • Manage contracts</small></button>
 <button id="season">Season mode →<small>14 games • Playoffs • Championship</small></button>
 <button id="city">Play vs CPU →<small>8 cities • Full game</small></button>
 <button id="clutch">Clutch drives<small>Beat the clock</small></button>
@@ -2755,7 +2765,7 @@ function finishWeek(){
   if(s.franchise)g.lineups=g.ids.map(id=>s.franchise.clubs[id].slice(0,23).map(p=>p.id))
  }
  if(s.franchise&&fixture(s))s.franchise.training+=3;
- s.week++;
+ s.week++;if(s.franchise&&s.week<=14)cpuMarket();
  if(s.week===14){
   const ids=standings(s).map(r=>r.id);
   s.weeks.push([{ids:[ids[0],ids[3]]},{ids:[ids[1],ids[2]]}])
@@ -2910,12 +2920,13 @@ function seasonHub(tab='Standings'){
  const other=g?cities[g.ids.find(i=>i!==s.id)]:null;
  const title=done?(s.champ===s.id?'You won the championship!':teamName(cities[s.champ])+' win the championship'):!g?'Your season is over':s.live?cities[s.id].code+' '+s.live.score[0]+' – '+s.live.score[1]+' '+other.code+' • '+clockLabel(s.live):(s.id===g.ids[0]?'Home vs ':'Away at ')+teamName(other);
  let html='<div class="seasonHero" style="--club:'+t.color+'"><small>'+(s.franchise?'Year '+s.franchise.year+' • ':'')+teamName(t)+' &nbsp; / &nbsp; '+me.w+'–'+me.l+' &nbsp; / &nbsp; '+(done?'Final':weekName(s.week))+'</small><h2>'+title+'</h2>';
+ if(done&&s.franchise)html+='<p>Review expiring deals in Contracts before advancing. Unsigned players enter free agency.</p>';
  if(done&&s.franchise)html+='<button class="btn" onclick="nextYear()">Advance to next year →</button>';
  if(!done)html+='<button class="btn" id="playWeek" onclick="seasonPlay()">'+(s.live?'Resume game':g?'Play '+weekName(s.week).toLowerCase():'Simulate '+weekName(s.week).toLowerCase())+' →</button>';
  if(!g&&!done)html+=' <span>Follow the remaining playoff games below.</span>';
  const last=s.weeks[s.week-1]?.find(a=>a.ids.includes(s.id));
  if(last)html+='<p>Last game &nbsp; '+seasonScore(last)+'</p>';
- html+='</div>'+(s.franchise?clubNav():'')+'<div class="row">'+['Standings','Schedule','Playoffs','Player stats'].map(a=>'<button class="btn '+(a===tab?'':'alt')+'" data-view="'+a+'" onclick="seasonHub(this.dataset.view)">'+a+'</button>').join('')+'</div>';
+ html+='</div>'+(s.franchise?clubNav()+capPanel(s.franchise,s.id)+(s.franchise.news.length?'<p class="mut">Latest move • '+s.franchise.news[0]+'</p>':''):'')+'<div class="row">'+['Standings','Schedule','Playoffs','Player stats'].map(a=>'<button class="btn '+(a===tab?'':'alt')+'" data-view="'+a+'" onclick="seasonHub(this.dataset.view)">'+a+'</button>').join('')+'</div>';
  if(tab==='Standings'){
   html+=seasonTable(['Team','W','L','PF','PA','Diff'],rows.map((a,i)=>'<tr class="'+(a.id===s.id?'myRow ':'')+(i===3?'cut':'')+'"><td>'+(i+1)+' &nbsp; '+teamName(cities[a.id])+'</td><td>'+a.w+'</td><td>'+a.l+'</td><td>'+a.pf+'</td><td>'+a.pa+'</td><td>'+(a.pf-a.pa)+'</td></tr>'))+'<p class="mut">Top four advance. Ties are decided by point differential, points scored, then original team order.</p>'
  }else if(tab==='Player stats')html+=seasonStats();
@@ -3007,7 +3018,7 @@ function newPlayer(f,pos,rookie=false,free=false){
  const id=++f.serial,r=rng(f.seed+id*937),base=(free?61:rookie?62:65)+Math.floor(r()*(rookie?20:18));
  const roll=()=>clamp(base+Math.floor(r()*25)-12,48,96);
  const p={id,pos,age:rookie?21+Math.floor(r()*3):23+Math.floor(r()*10),speed:roll(),skill:roll(),power:roll()};
- const used=new Set([...f.clubs.flat(),...f.market,...(f.pool||[])].map(a=>[a.speed,a.skill,a.power].join()));
+ const used=new Set([...f.clubs.flat(),...f.market,...(f.pool||[])].filter(Boolean).map(a=>[a.speed,a.skill,a.power].join()));
  while(used.has([p.speed,p.skill,p.power].join())){p.skill++;if(p.skill>96){p.skill=48;p.speed=p.speed===96?48:p.speed+1}}
  p.cap=Math.min(99,Math.max(p.speed,p.skill,p.power)+Math.floor(r()*8)+(rookie?6:1));
  return p
@@ -3016,10 +3027,10 @@ function franchiseSetup(id,length){
  season=makeSeason(id,length);
  const f=season.franchise={year:1,serial:0,seed:Math.floor(Math.random()*1e8),clubs:cities.map(()=>[]),market:[],pool:[],history:[],moves:[],training:6,signs:3,trades:3};
  f.clubs.forEach(team=>rolesF.forEach(pos=>team.push(newPlayer(f,pos))));
- startDraft(f,cities.map((_,i)=>i))
+ migrateF(f);startDraft(f,cities.map((_,i)=>i))
 }
 function startDraft(f,order){
- f.order=[...order,...order];f.pick=0;f.pool=[];f.drafted=[];
+ fillPicks(f);f.origins=[...order,...order];f.order=f.origins.map((_,i)=>pickAt(f,i).owner);f.pick=0;f.pool=[];f.drafted=[];f.scouts=9;f.reports={};
  for(let i=0;i<21;i++)f.pool.push(newPlayer(f,groupsF[i%7],true));
  for(const pos of groupsF)for(let i=0;i<3;i++)f.market.push(newPlayer(f,pos,false,true));
  advanceDraft()
@@ -3032,13 +3043,11 @@ function logOffice(msg){
 }
 function takeProspect(i){
  const f=season.franchise,id=f.order[f.pick],team=f.clubs[id],p=f.pool.splice(i,1)[0],slot=weakest(team,p.pos);
- if(id===season.id){
-  team.push(p);
-  if(overall(p)>overall(team[slot]))[team[slot],team[team.length-1]]=[p,team[slot]];
-  logOffice('Drafted '+playerName(p.id)+' • '+p.pos+' • Pick '+(f.pick+1))
- }else if(overall(p)>=overall(team[slot])-3){
-  f.market.push(team[slot]);team[slot]=p
- }else f.market.push(p);
+ const pick=pickAt(f,f.pick);pick.used=true;
+ hire(p,rookieCost(pick.round),3);
+ team.push(p);
+ if(overall(p)>overall(team[slot]))[team[slot],team[team.length-1]]=[p,team[slot]];
+ if(id===season.id)logOffice('Drafted '+playerName(p.id)+' • '+p.pos+' • '+overall(p)+' OVR • Pick '+(f.pick+1));
  f.drafted.push(cities[id].code+' • '+p.pos+' '+playerName(p.id));f.pick++
 }
 function advanceDraft(){
@@ -3048,7 +3057,7 @@ function advanceDraft(){
   const value=p=>overall(p)*1.5+p.cap*.3-overall(team[weakest(team,p.pos)]);
   f.pool.sort((a,b)=>value(b)-value(a));takeProspect(0)
  }
- if(f.pick===f.order.length){f.market.push(...f.pool);f.pool=[]}
+ if(f.pick===f.order.length&&f.pool.length){f.market.push(...f.pool);f.pool=[];cpuMarket()}
  saveSeason()
 }
 function draftPlayer(i){
@@ -3059,27 +3068,9 @@ function nextYear(){
  const s=season,f=s.franchise;if(!f||s.week!==16)return;officeMessage='';
  const rank=standings(s).reverse().map(a=>a.id),record=standings(s).find(a=>a.id===s.id);
  f.history.unshift({year:f.year,record:record.w+'–'+record.l,champ:s.champ,round:s.weeks[15].some(g=>g.ids.includes(s.id))?'Finalist':rank.indexOf(s.id)>=4?'Semifinals':'Regular season'});
- if(f.clubs[s.id].length>29){
-  f.history.shift();officeMessage='Release '+(f.clubs[s.id].length-29)+' reserve(s) to open two rookie spots, then advance from Season.';frontOffice('Roster');return
- }
- f.year++;f.signs=3;f.trades=3;f.training+=5;f.market=[];
- for(const [id,team] of f.clubs.entries()){
-  for(const p of team){
-   p.age++;
-   for(const k of ['speed','skill','power']){
-    const growth=p.age>=32?-2:p.age<=26?1:0;
-    p[k]=clamp(p[k]+growth,40,p.cap)
-   }
-  }
-  for(let i=0;i<23;i++)if(team[i].age>=37){
-   if(id===s.id)logOffice(playerName(team[i].id)+' retired • Replacement added');
-   const sub=team.findIndex((p,j)=>j>=23&&p.pos===team[i].pos&&p.age<37);
-   team[i]=sub>=0?team.splice(sub,1)[0]:newPlayer(f,rolesF[i],false,true)
-  }
-  for(let i=team.length-1;i>=23;i--)if(team[i].age>=37)team.splice(i,1)
- }
+ f.year++;f.training+=5;renewAndAge(s);
  season=Object.assign(makeSeason(s.id,s.length),{franchise:f});
- statTeam=s.id;statGame=-1;tradeClub=(s.id+1)%8;startDraft(f,rank);frontOffice('Draft')
+ statTeam=s.id;statGame=-1;tradeClub=(s.id+1)%8;startDraft(f,rank);if(f.pool.length)frontOffice('Draft');else seasonHub()
 }
 function rosterAction(action,i,param){
  const s=season,f=s.franchise,team=f.clubs[s.id],p=team[i];
@@ -3087,90 +3078,360 @@ function rosterAction(action,i,param){
  if(action==='train'){
   if(!f.training||!p||!['skill','speed','power'].includes(param)||p[param]>=p.cap)return;
   p[param]++;f.training--;officeMessage=playerName(p.id)+' • '+param+' now '+p[param]
- }else if(action==='sign'){
-  if(!f.signs||!f.market[i]||team.length>=31)return;
-  const q=f.market.splice(i,1)[0];team.push(q);f.signs--;logOffice('Signed '+playerName(q.id)+' to the bench')
+
  }else if(action==='start'){
   if(i<23||param>=23||!p||team[param]?.pos!==p.pos)return;
+  const lineup=team.slice();[lineup[i],lineup[param]]=[lineup[param],lineup[i]];
+  const issue=violation(f,s.id,lineup);if(issue)return rejectDeal(issue);
   [team[i],team[param]]=[team[param],team[i]];logOffice(playerName(p.id)+' starts at '+p.pos+' #'+jerseyF(param))
- }else if(action==='release'){
-  if(i<23||!p||!confirm('Release '+playerName(p.id)+' to free agency?'))return;
-  f.market.push(team.splice(i,1)[0]);logOffice('Released '+playerName(p.id))
- }else if(action==='trade'){
-  const other=f.clubs[tradeClub],q=other[param];
-  if(!f.trades||!q||!p||p.pos!==q.pos||tradeClub===s.id||tradeValue(q)>tradeValue(p)+3)return;
-  team[i]=q;other[param]=p;f.trades--;logOffice('Sent '+playerName(p.id)+' to '+cities[tradeClub].city+' for '+playerName(q.id))
- }
+ }else if(action==='release'){return releaseF(i)}
  saveSeason();frontOffice(officeView,true)
 }
 function tradeValue(p){return Math.round(overall(p)+.18*(p.cap-overall(p))-.7*Math.max(0,p.age-27))}
 function franchiseSelect(){
  if(!season?.franchise)season=null;
- seasonPage('<h2>Choose a franchise</h2><p>Draft two rookies each year, manage the starting lineup and chase championships across seasons. Each city has its own franchise save.</p><div class="cityGrid">'+cities.map((t,i)=>{
+ seasonPage('<h2>Choose a franchise</h2><p>Scout rookies, trade picks and build a roster under a fictional salary cap. Each city has its own franchise save.</p><div class="cityGrid">'+cities.map((t,i)=>{
  const s=season?.id===i?season:store.get(franchiseKey+i);
  return '<button class="team" onclick="openFranchise('+i+')"><i style="background:'+t.color+'">'+t.code+'</i><b>'+teamName(t)+'</b>'+t.style+'<small class="slot">'+(s?'Resume • Year '+s.franchise.year+' • '+(s.franchise.pool.length?'Draft':s.week===16?'Final':weekName(s.week)):'Start franchise →')+'</small></button>'
  }).join('')+'</div><div class="row">New franchise quarters <select id="frTime"><option value="90">90 seconds</option><option value="180">3 minutes</option><option value="300">5 minutes</option></select><button class="btn alt" onclick="restoreFranchise()">Import backup</button></div>',true)
 }
 function openFranchise(id){
  const saved=season?.franchise&&season.id===id?season:store.get(franchiseKey+id);
- if(saved)season=saved;else franchiseSetup(id,+$('#frTime').value);
+ if(saved){season=saved;migrateF(season.franchise);saveSeason()}else franchiseSetup(id,+$('#frTime').value);
  tradeClub=(id+1)%8;offerSlot=21;officeMessage='';statTeam=id;statGame=-1;
  if(season.franchise.pool.length)frontOffice('Draft');else seasonHub()
 }
 function clubNav(){
- return '<div class="row"><button class="btn" onclick="seasonHub()">Franchise hub</button>'+['Roster','Training','Trades','Free agents','History'].map(t=>'<button class="btn alt" data-tab="'+t+'" onclick="frontOffice(this.dataset.tab)">'+t+'</button>').join('')+'</div>'
+ return '<div class="row"><button class="btn" onclick="seasonHub()">Franchise hub</button>'+['Roster','Contracts','Training','Trades','Free agents','History'].map(t=>'<button class="btn alt" data-tab="'+t+'" onclick="frontOffice(this.dataset.tab)">'+t+'</button>').join('')+'</div>'
 }
 function frontOffice(tab='Roster',preserve=false){
  const scroll=window.scrollY,left=$('.sScroll')?.scrollLeft||0,s=season,f=s.franchise,team=f.clubs[s.id],draft=f.pool.length>0;
- officeView=draft?'Draft':tab;
+ officeView=draft&&tab!=='Trades'?'Draft':tab;
  const opts=(list,v)=>list.map(([i,name])=>'<option value="'+i+'" '+(i===v?'selected':'')+'>'+name+'</option>').join('');
- let html='<div class="row"><b>'+teamName(cities[s.id])+' &nbsp; / &nbsp; Year '+f.year+'</b> <small>'+f.training+' TRAINING POINTS • '+f.signs+' SIGNINGS • '+f.trades+' TRADES</small></div>';
+ let html='<div class="row"><b>'+teamName(cities[s.id])+' &nbsp; / &nbsp; Year '+f.year+'</b> <small>'+f.training+' TRAINING POINTS</small></div>'+capPanel(f,s.id);
  if(!draft)html+=clubNav();
  html+='<h2>'+officeView+'</h2>';
  if(officeMessage)html+='<p class="mine" role="status">'+officeMessage+'</p>';
  if(s.live&&tab!=='History')html+='<p>Finish the active game to change your roster. Your progress is saved through the last completed play.</p>';
+ else if(officeView==='Draft')html+=draftBoard(f,team);
+ else if(tab==='Trades')html+=tradeView(f);
+ else if(tab==='Contracts')html+=contractsView(f,team);
  else if(tab==='History'){
   html+=f.history.map(r=>'<div class="fixture"><b>Year '+r.year+'</b><span>'+r.record+'</span><span>'+(r.champ===s.id?'Champion':r.round)+'</span><span>Winner · '+cities[r.champ].code+'</span></div>').join('')||'<p>Completed seasons will appear here.</p>';
-  html+='<h3>Transactions</h3>'+f.moves.map(m=>'<p>'+m+'</p>').join('')
+  html+='<h3>League activity</h3>'+f.news.map(m=>'<p>'+m+'</p>').join('')+'<h3>My transactions</h3>'+f.moves.map(m=>'<p>'+m+'</p>').join('')
  }else{
   let list=team,action='Lineup';
-  if(draft){
-   list=f.pool;action='Pick '+(f.pick+1)+' of 16';
-   html+='<p>Round '+(1+Math.floor(f.pick/8))+' of 2 • You’re on the clock. Compare each prospect with your lowest-rated starter at that position. Higher-rated rookies start automatically.</p>'
-  }else if(tab==='Trades'){
-   list=f.clubs[tradeClub];action='Offer';
-   html+='<p>Swap starters at the same position. Teams weigh overall rating, age and potential. Accepted deals take effect immediately.</p><div class="row">Offer <select aria-label="Trade away" onchange="offerSlot=+this.value;frontOffice(officeView)">'+opts(team.slice(0,23).map((p,i)=>[i,p.pos+' · '+playerName(p.id)+' · '+overall(p)]),offerSlot)+'</select> to <select aria-label="Trade partner" onchange="tradeClub=+this.value;frontOffice(officeView)">'+opts(cities.map((t,i)=>[i,t.city]).filter(([i])=>i!==s.id),tradeClub)+'</select></div>'
-  }else if(tab==='Free agents'){
-   list=f.market;action='Contract';html+='<p>Sign up to three players per year. Promote them in Roster. Bench spots used '+(team.length-23)+' / 8.</p>'
+  if(tab==='Free agents'){
+   list=f.market;action='Contract';html+='<p>Choose a term and annual salary. New signings join the bench. Promote them in Roster. '+(31-team.length)+' open spots.</p>'
   }else if(tab==='Training'){
    action='Improve by 1';html+='<p>Earn three points per game. Raise a rating up to its ceiling. Players grow through age 26, decline from 32 and retire at 37.</p>'
   }else html+='<p>Starters wear the number of their lineup slot. Promote reserves below to change the depth chart.</p>';
   html+='<p class="mut">Speed affects movement. Skill affects accuracy, catching, blocking or coverage. Power affects throws, contact, pass rush and kick distance.</p>';
   const buttons=(p,i)=>{
-   if(draft)return '<small>vs '+overall(team[weakest(team,p.pos)])+'</small> &nbsp; <button class="btn sm" onclick="draftPlayer('+i+')">Draft</button>';
    if(tab==='Training')return ['speed','skill','power'].map(key=>'<button class="btn alt sm" '+(!f.training||p[key]>=p.cap?'disabled':'')+' onclick="rosterAction(\'train\','+i+',\''+key+'\')">+'+key+'</button>').join(' ');
-   if(tab==='Trades'){
-    const ok=tradeValue(p)<=tradeValue(team[offerSlot])+3;
-    return '<button class="btn sm" '+(!ok||!f.trades?'disabled':'')+' onclick="rosterAction(\'trade\','+offerSlot+','+i+')">'+(ok?'Trade now':'Declined')+'</button>'
-   }
-   if(tab==='Free agents')return '<button class="btn sm" '+(!f.signs||team.length>=31?'disabled':'')+' onclick="rosterAction(\'sign\','+i+')">Sign</button>';
-   if(i<23)return 'Starter #'+jerseyF(i);
+   if(tab==='Free agents')return contractControl(p,i,false);
+   if(i<23)return 'Starter #'+jerseyF(i)+' · '+cash(p.pay)+' × '+p.years+' yr';
    return '<select aria-label="Replace starter">'+opts(team.slice(0,23).map((q,j)=>[j,'#'+jerseyF(j)+' '+playerName(q.id)]).filter(([j])=>team[j].pos===p.pos),-1)+'</select> <button class="btn sm" onclick="rosterAction(\'start\','+i+',+this.previousElementSibling.value)">Start</button> <button class="btn alt sm" onclick="rosterAction(\'release\','+i+')">Release</button>'
   };
-  const rows=list.map((p,i)=>({p,i})).filter(({p})=>tab!=='Trades'||p.pos===team[offerSlot].pos);
+  const rows=list.map((p,i)=>({p,i}));
   rows.sort((a,b)=>list===team?(a.i>=23?0:1)-(b.i>=23?0:1)||groupsF.indexOf(a.p.pos)-groupsF.indexOf(b.p.pos):overall(b.p)-overall(a.p));
   html+=seasonTable(['Player','Pos','OVR','Age','Speed','Skill','Power','Ceiling',action],rows.map(({p,i})=>'<tr><td>'+playerName(p.id)+'</td><td>'+p.pos+'</td><td class="mine">'+overall(p)+'</td><td>'+p.age+'</td><td>'+p.speed+'</td><td>'+p.skill+'</td><td>'+p.power+'</td><td>'+p.cap+'</td><td>'+buttons(p,i)+'</td></tr>'));
-  if(draft)html+='<h3>Selections</h3>'+f.drafted.map((m,i)=>'<p>'+(i+1)+' · '+m+'</p>').join('')
  }
  html+='<p class="mut">'+(saveOK?'Autosaved on this device':'Storage unavailable • Export a backup before leaving')+'</p><button class="btn alt" onclick="exportSeason()">Export backup</button>';
  seasonPage(html);if(preserve){window.scrollTo(0,scroll);if($('.sScroll'))$('.sScroll').scrollLeft=left}
 }
+
+// All accounting uses integer tenths of a fictional million. No external services.
+const cash=n=>(n<0?'−':'')+'$'+(Math.abs(n)/10).toFixed(1)+'M';
+const dealYears=[1,2,3,4];
+const marketRate=(p,years=2)=>Math.max(10,Math.round((18+Math.pow(Math.max(0,overall(p)-55),1.4)*.95)*({QB:1.94,WR:1.14,RB:.86,DL:1.13,OL:.98,DB:.94,K:.43}[p.pos])*(1+.04*(2-years))));
+const rookieCost=round=>round===1?46:22;
+function hire(p,pay,years){p.pay=pay;p.years=years;delete p.renew;return p}
+function unsigned(p){delete p.pay;delete p.years;delete p.renew;return p}
+function fillPicks(f){
+ f.picks=f.picks.filter(p=>p.year>=f.year);
+ for(let year=f.year;year<=f.year+2;year++)for(let round=1;round<=2;round++)for(let origin=0;origin<8;origin++){
+  if(!f.picks.some(p=>p.origin===origin&&p.round===round&&p.year===year))f.picks.push({year,round,origin,owner:origin})
+ }
+}
+function migrateF(f){
+ if(f.picks)return;
+ f.limit=2100;f.dead=cities.map(()=>0);f.picks=[];f.reports={};f.scouts=9;f.news=[];fillPicks(f);
+ f.clubs.forEach(team=>{
+  const total=team.reduce((n,p)=>n+marketRate(p),0),scale=Math.min(1,1800/total);
+  team.forEach((p,i)=>hire(p,Math.max(10,Math.floor(marketRate(p)*scale)),i>=23?1:1+p.id%4))
+ });
+ if(f.order){
+  f.origins=f.order.slice();
+  for(let i=0;i<f.pick;i++)pickAt(f,i).used=true
+ }
+}
+function pickAt(f,i){
+ return f.picks.find(p=>p.year===f.year&&p.round===1+Math.floor(i/8)&&p.origin===f.origins[i])
+}
+function pickName(p){return 'Y'+p.year+' R'+p.round+' · '+cities[p.origin].code}
+function finances(f,id,offset=0,team=f.clubs[id],rights=f.picks){
+ const year=f.year+offset;let limit=f.limit;for(let y=0;y<offset;y++)limit=Math.round(limit*1.03);
+ let payroll=0,count=0,reserve=0;
+ team.forEach((p,i)=>{
+  const rate=p.years>offset?p.pay:p.renew&&p.years+p.renew.years>offset?p.renew.pay:0;
+  payroll+=rate||(i<23?10:0);if(i<23||rate)count++
+ });
+ for(const p of rights)if(p.owner===id&&!p.used&&p.year<=year&&p.year+3>year){
+  reserve+=rookieCost(p.round);count++
+ }
+ const dead=offset?0:f.dead[id];
+ return {payroll,reserve,dead,limit,room:limit-payroll-reserve-dead,count}
+}
+function violation(f,id,team=f.clubs[id],rights=f.picks){
+ for(let y=0;y<=4;y++){
+  const b=finances(f,id,y,team,rights);
+  if(b.room<0)return cities[id].code+' exceeds the Year '+(f.year+y)+' cap by '+cash(-b.room);
+  if(b.count>31)return cities[id].code+' needs a free roster spot in Year '+(f.year+y)
+ }
+ return ''
+}
+function reportMove(msg){
+ const f=season.franchise;f.news.unshift('Y'+f.year+' · '+(f.pool.length?'Draft':season.week===0?'Offseason':'W'+season.week)+' • '+msg);f.news.length=Math.min(f.news.length,100)
+}
+function rejectDeal(msg){officeMessage=msg;frontOffice(officeView);$('.mine[role=status]')?.scrollIntoView({block:'center'})}
+function newContract(i,years,extend=false){
+ const s=season,f=s.franchise,id=s.id,team=f.clubs[id],p=extend?team[i]:f.market[i];
+ if(s.live||f.pool.length||!p||!dealYears.includes(years)||extend&&(p.years!==1||p.renew))return;
+ if(p.age+years+(extend?1:0)>37)return rejectDeal('That contract would extend beyond retirement.');
+ const pay=marketRate(p,years),next=team.slice();
+ if(extend)next[i]={...p,renew:{years,pay}};else next.push(hire({...p},pay,years));
+ const issue=violation(f,id,next);if(issue)return rejectDeal(issue);
+ f.clubs[id]=next;if(!extend)f.market.splice(i,1);
+ logOffice((extend?'Extended ':'Signed ')+playerName(p.id)+' • '+years+' yr at '+cash(pay)+' per year'+(extend?' starting next year':' • Reserve'));
+ saveSeason();frontOffice(officeView,true)
+}
+function replacement(f,pos){
+ const p=newPlayer(f,pos,false,true);p.speed=p.skill=p.power=56;p.cap=67;
+ p.speed+=p.id%6;p.skill+=Math.floor(p.id/6)%6;p.power+=Math.floor(p.id/36)%6;
+ return hire(p,10,1)
+}
+function releaseCost(p){return Math.round(p.pay*.25)}
+function releaseF(i){
+ const s=season,f=s.franchise,team=f.clubs[s.id],p=team[i];
+ if(!p||s.live||f.pool.length||i<23)return;
+ const dead=releaseCost(p);
+ if(!confirm('Release '+playerName(p.id)+'? '+cash(dead)+' stays on this year’s cap.'))return;
+ f.dead[s.id]+=dead;f.market.push(unsigned(team.splice(i,1)[0]));
+ logOffice('Released '+playerName(p.id)+' • '+cash(dead)+' dead cap');saveSeason();frontOffice(officeView,true)
+}
+function renewAndAge(s){
+ const f=s.franchise;f.limit=Math.round(f.limit*1.03);f.dead.fill(0);
+ f.market=f.market.filter(p=>++p.age<37).sort((a,b)=>overall(b)-overall(a)).slice(0,32);
+ for(const [id,team] of f.clubs.entries()){
+  for(const p of team){
+   p.age++;p.years--;
+   if(!p.years&&p.renew)hire(p,p.renew.pay,p.renew.years);
+   for(const k of ['speed','skill','power'])p[k]=clamp(p[k]+(p.age>=32?-2:p.age<=26?1:0),40,p.cap)
+  }
+  for(let i=team.length-1;i>=0;i--){
+   const p=team[i];
+   if(p.age<37&&p.years>0)continue;
+   if(p.age<37)f.market.push(unsigned(p));
+   if(id===s.id)logOffice(playerName(p.id)+(p.age>=37?' retired':' entered free agency'));
+   if(i>=23)team.splice(i,1);else team[i]=null
+  }
+  for(let i=0;i<23;i++)if(!team[i]){
+   const sub=team.slice(23).filter(p=>p.pos===rolesF[i]).sort((a,b)=>overall(b)-overall(a))[0];
+   team[i]=sub?team.splice(team.indexOf(sub),1)[0]:replacement(f,rolesF[i])
+  }
+ }
+}
+function scout(i){
+ const f=season.franchise,p=f.pool[i];
+ if(!p||!f.scouts||f.reports[p.id]===2)return;
+ f.reports[p.id]=(f.reports[p.id]||0)+1;f.scouts--;saveSeason();frontOffice('Draft',true)
+}
+function estimated(f,p){
+ const level=f.reports[p.id]||0,r=rng(f.seed+p.id*59);
+ const spread=level===2?0:level===1?4:9;
+ const mid=clamp(overall(p)+Math.round((r()-.5)*spread*1.7),45,99);
+ return {level,mid,range:spread?Math.max(40,mid-spread)+'–'+Math.min(99,mid+spread):mid}
+}
+
+function assetValue(p,year){
+ if(p.round){
+  const projected=p.year===year?season.franchise.origins.indexOf(p.origin):standings(season).reverse().findIndex(t=>t.id===p.origin);
+  return Math.round(((p.round===1?33:16)-projected*(p.round===1?1.8:.9))*.86**(p.year-year))
+ }
+ return Math.max(2,Math.round((tradeValue(p)-56)*1.14+(p.years-1)*1.8+(marketRate(p)-p.pay)*.13))
+}
+function exchanged(team,out,incoming){
+ const copy=team.slice();
+ if(out&&incoming&&out.pos===incoming.pos){copy[copy.indexOf(out)]=incoming;return copy}
+ if(out){
+  const i=copy.indexOf(out);
+  if(i>=23)copy.splice(i,1);
+  else{
+   const sub=copy.slice(23).filter(p=>p.pos===out.pos).sort((a,b)=>overall(b)-overall(a))[0];
+   copy[i]=sub?copy.splice(copy.indexOf(sub),1)[0]:{pos:out.pos,pay:10,years:1,speed:56,power:56,skill:56,temp:true}
+  }
+ }
+ if(incoming){
+  const i=weakest(copy,incoming.pos);
+  if(overall(incoming)>overall(copy[i])){copy.push(copy[i]);copy[i]=incoming}else copy.push(incoming)
+ }
+ return copy
+}
+function assessTrade(a,b,send,receive){
+ const f=season.franchise,pa=send.find(x=>x.pos),pb=receive.find(x=>x.pos);
+ const sum=items=>items.reduce((n,p)=>n+assetValue(p,f.year),0);
+ const va=sum(send),vb=sum(receive);
+ const fail=reason=>({reason,va,vb});
+ if(!send.length||!receive.length||a===b)return fail('Select assets on both sides.');
+ if(![send,receive].every((list,k)=>new Set(list).size===list.length&&list.filter(x=>x.pos).length<=1&&list.every(p=>p.pos?f.clubs[k?b:a].includes(p):f.picks.includes(p)&&!p.used&&p.owner===(k?b:a))))return fail('Check asset ownership.');
+ if(f.pool.length&&(pa||pb))return fail('Only picks can move during the draft.');
+ if(season.week>=9&&season.week<16)return fail('Trade deadline passed. The market reopens after the championship.');
+ const ca=exchanged(f.clubs[a],pa,pb),cb=exchanged(f.clubs[b],pb,pa);
+ const rights=f.picks.map(p=>send.includes(p)?{...p,owner:b}:receive.includes(p)?{...p,owner:a}:p);
+ const issue=violation(f,a,ca,rights)||violation(f,b,cb,rights);
+ if(issue)return fail(issue);
+ const need=pa?clamp(overall(pa)-overall(f.clubs[b][weakest(f.clubs[b],pa.pos)]),-8,8):0;
+ const cost=pb&&pb!==pa&&f.clubs[b].indexOf(pb)<23&&pb.pos!==pa?.pos?Math.max(0,overall(pb)-overall(cb[f.clubs[b].indexOf(pb)]))*.38:0;
+ if(va+need*.4<vb+cost)return fail(cities[b].code+' declines. Offer more value or cover their position need.');
+ return {va,vb,ca,cb,rights,reason:''}
+}
+function executeTrade(a,b,send,receive){
+ const f=season.franchise;if(season.live)return false;
+ const result=assessTrade(a,b,send,receive);
+ if(result.reason)return false;
+ for(const [id,team] of [[a,result.ca],[b,result.cb]])f.clubs[id]=team.map(p=>p.temp?replacement(f,p.pos):p);
+ f.picks=result.rights;
+ for(let i=f.pick;i<16;i++)f.order[i]=pickAt(f,i).owner;
+ const desc=list=>list.map(p=>p.pos?playerName(p.id):pickName(p)).join(' + ');
+ const msg=cities[a].code+' sent '+desc(send)+' to '+cities[b].code+' for '+desc(receive);
+ reportMove(msg);if(a===season.id)logOffice(msg);
+ return true
+}
+function cpuMarket(){
+ const s=season,f=s.franchise;
+ const ids=cities.map((_,i)=>i).filter(i=>i!==s.id),r=rng(f.seed+f.year*127+s.week*311);
+ const offset=Math.floor(r()*7);ids.push(...ids.splice(0,offset));
+ for(const id of ids){
+  const team=f.clubs[id];
+  if(s.week===12||s.week===16){
+   for(const p of team.slice(0,23).filter(p=>p.years===1&&!p.renew&&p.age<=33&&overall(p)>=72).sort((a,b)=>overall(b)-overall(a))){
+    p.renew={years:2,pay:marketRate(p)};
+    if(violation(f,id))delete p.renew
+   }
+  }
+  if(s.week>0&&r()>.34)continue;
+  let best=null;
+  for(const p of f.market){
+   const i=weakest(team,p.pos),q=team[i],years=Math.min(37-p.age,2),pay=marketRate(p,years),value=overall(p)-overall(q)-Math.max(0,pay-q.pay)*.028;
+   if(value<3||value<=(best?.value||0)||years<1)continue;
+   const trial=team.slice();trial[i]=hire({...p},pay,years);
+   if(finances(f,id).room+q.pay-releaseCost(q)<pay||violation(f,id,trial))continue;
+   best={p,i,pay,years,value}
+  }
+  if(!best)continue;
+  const {p,i,pay,years}=best,q=team[i];
+  f.dead[id]+=releaseCost(q);f.market.splice(f.market.indexOf(p),1);f.market.push(unsigned(q));team[i]=hire(p,pay,years);
+  reportMove(cities[id].code+' signed '+playerName(p.id)+' • '+years+' yr at '+cash(pay)+' • released '+playerName(q.id))
+ }
+ if(s.week>8||![0,3,6,8].includes(s.week))return;
+ // Seek complementary upgrades before moving future capital for a veteran.
+ if(s.week!==6)for(const a of ids)for(const b of ids){
+  if(a===b)continue;
+  const ta=f.clubs[a],tb=f.clubs[b];
+  for(const p of ta)for(const q of tb){
+   if(p.pos===q.pos||Math.abs(assetValue(p,f.year)-assetValue(q,f.year))>6)continue;
+   const gain=(team,out,incoming)=>exchanged(team,out,incoming).slice(0,23).reduce((n,x,i)=>n+overall(x)-overall(team[i]),0);
+   if(gain(ta,p,q)>0&&gain(tb,q,p)>0&&executeTrade(a,b,[p],[q]))return
+  }
+ }
+ for(const a of ids)for(const b of ids)if(a!==b){
+  for(const pick of f.picks.filter(p=>p.owner===a&&p.year===f.year+1)){
+   const value=assetValue(pick,f.year);
+   for(const q of f.clubs[b]){
+    const gap=overall(q)-overall(f.clubs[a][weakest(f.clubs[a],q.pos)]);
+    if(gap>=6&&Math.abs(value-assetValue(q,f.year))<=5&&executeTrade(a,b,[pick],[q]))return
+   }
+  }
+ }
+}
+
+function capPanel(f,id){
+ const b=finances(f,id),next=finances(f,id,1);
+ return '<div class="caps">'+[['Cap room',cash(b.room)],['Payroll',cash(b.payroll)],['Dead cap',cash(b.dead)],['Rookie reserve',cash(b.reserve)],['Next year room',cash(next.room)]].map(([k,v])=>'<div><small>'+k+'</small><b>'+v+'</b></div>').join('')+'</div><div class="capLine"><i style="width:'+100*(1-b.room/b.limit)+'%"></i></div><p class="mut">Year '+f.year+' cap '+cash(b.limit)+' • '+f.clubs[id].length+'/31 players • Fictional salaries only</p>'
+}
+function contractControl(p,i,extension){
+ if(extension){
+  if(p.renew)return 'Next • '+p.renew.years+' yr at '+cash(p.renew.pay);
+  if(p.years!==1)return 'Under contract'
+ }
+ const terms=dealYears.filter(n=>n+p.age+(extension?1:0)<=37);
+ if(!terms.length)return 'Retiring';
+ return '<select aria-label="Contract terms for '+playerName(p.id)+'">'+terms.map(n=>'<option value="'+n+'">'+n+' yr · '+cash(marketRate(p,n))+'/yr</option>').join('')+'</select> <button class="btn sm" onclick="newContract('+i+',+this.previousElementSibling.value,'+extension+')">'+(extension?'Extend':'Sign')+'</button>'
+}
+function contractsView(f,team){
+ const rows=team.map((p,i)=>({p,i})).sort((a,b)=>a.p.years-b.p.years||b.p.pay-a.p.pay);
+ return '<p>Extensions start after the last year. Unextended players enter free agency. A reserve takes the open job, or a one-year minimum player fills it. Releasing a reserve leaves 25% of this year’s pay on the cap.</p>'+
+ seasonTable(['Player','Pos','OVR','Annual','Years left','Extension'],rows.map(({p,i})=>'<tr><td>'+playerName(p.id)+'</td><td>'+p.pos+'</td><td>'+overall(p)+'</td><td>'+cash(p.pay)+'</td><td>'+p.years+'</td><td>'+contractControl(p,i,true)+'</td></tr>'))+
+ '<h3>League payroll</h3>'+seasonTable(['Team','Payroll','Dead','Rookies','Room'],cities.map((t,i)=>{const b=finances(f,i);return '<tr><td>'+t.city+'</td><td>'+cash(b.payroll)+'</td><td>'+cash(b.dead)+'</td><td>'+cash(b.reserve)+'</td><td>'+cash(b.room)+'</td></tr>'}))
+}
+function draftBoard(f,team){
+ const cost=rookieCost(f.pick<8?1:2);
+ let html='<p>Pick '+(f.pick+1)+' of 16 • '+cash(cost)+' per year for 3 years. Scout once for a workout and tighter projection. Scout twice to reveal the full report.</p><div class="row"><b class="mine">'+f.scouts+' scouting points left</b><button class="btn alt" onclick="frontOffice(\'Trades\')">Trade picks</button><button class="btn alt" onclick="exportSeason()">Export backup</button></div>';
+ const list=f.pool.map((p,i)=>({p,i,...estimated(f,p)})).sort((a,b)=>b.mid-a.mid);
+ html+=seasonTable(['Prospect','Pos','Projected OVR','Speed','Skill','Power','Ceiling','Action'],list.map(({p,i,level,range})=>'<tr><td>'+playerName(p.id)+'<small class="slot">Age '+p.age+' • Starter '+overall(team[weakest(team,p.pos)])+'</small></td><td>'+p.pos+'</td><td class="mine">'+range+'</td><td>'+(level?p.speed:'—')+'</td><td>'+(level===2?p.skill:'—')+'</td><td>'+(level===2?p.power:'—')+'</td><td>'+(level===2?p.cap:'—')+'</td><td>'+(level===2?'Scouted ':'<button class="btn alt sm" '+(!f.scouts?'disabled':'')+' onclick="scout('+i+')">'+(level?'Full report':'Scout')+'</button> ')+'<button class="btn sm" onclick="draftPlayer('+i+')">Draft</button></td></tr>'));
+ return html+'<h3>Draft order</h3>'+f.order.map((id,i)=>'<p>'+(i+1)+' · '+(f.drafted[i]||cities[id].city+(id===f.origins[i]?'':' via '+cities[f.origins[i]].city))+'</p>').join('')
+}
+function tradeView(f){
+ const draft=f.pool.length>0;
+ const group=(id,key)=>{
+  const picks=f.picks.map((p,i)=>({p,i})).filter(({p})=>p.owner===id&&!p.used);
+  const options=f.clubs[id].map((p,i)=>'<option value="'+i+'">'+p.pos+' • '+playerName(p.id)+' • '+overall(p)+' OVR • '+cash(p.pay)+' × '+p.years+' yr</option>').join('');
+  return '<div><h3>'+cities[id].city+'</h3><p>'+cash(finances(f,id).room)+' available</p><select aria-label="'+cities[id].city+' player" id="'+key+'Player" onchange="previewTrade()"><option value="-1">Picks only</option>'+(draft?'':options)+'</select>'+picks.map(({p,i})=>'<label><input type="checkbox" onchange="previewTrade()" name="'+key+'" value="'+i+'"> '+pickName(p)+(p.year===f.year?' • #'+(f.origins.indexOf(p.origin)+(p.round-1)*8+1):'')+' · Value '+assetValue(p,f.year)+'</label>').join('')+'</div>'
+ };
+ return '<div class="row">Trade with <select id="partner" onchange="tradeClub=+this.value;frontOffice(\'Trades\')">'+cities.map((t,i)=>i===season.id?'':'<option value="'+i+'" '+(i===tradeClub?'selected':'')+'>'+teamName(t)+'</option>').join('')+'</select>'+(draft?'<button class="btn alt" onclick="frontOffice(\'Draft\')">Back to draft</button>':'')+'</div><p>'+(draft?'Trade unused picks, including the current selection. Trading away this pick advances the draft.':'Combine a player with picks from the next two drafts. Contracts transfer in full. Trades close after week 9 and reopen after the championship.')+'</p><div class="dealGrid">'+group(season.id,'send')+group(tradeClub,'get')+'</div><p id="offerStatus" role="status">Select assets on both sides.</p><button class="btn" disabled id="submitTrade" onclick="completeTrade()">Complete trade</button>'
+}
+function proposed(){
+ const f=season.franchise;
+ function assets(key,id){
+  const player=f.clubs[id][+$('#'+key+'Player').value];
+  return [...(player?[player]:[]),...Array.from(document.querySelectorAll('input[name="'+key+'"]:checked'),el=>f.picks[+el.value])]
+ }
+ return [season.id,tradeClub,assets('send',season.id),assets('get',tradeClub)]
+}
+function previewTrade(){
+ const f=season.franchise,args=proposed(),offer=assessTrade(...args);
+ $('#submitTrade').disabled=!!offer.reason;
+ $('#offerStatus').textContent='Value • '+offer.va+' offered / '+offer.vb+' requested · '+(offer.reason||'Accepted • Room after trade '+cash(finances(f,season.id,0,offer.ca,offer.rights).room))
+}
+function completeTrade(){
+ const f=season.franchise;
+ if(!executeTrade(...proposed()))return previewTrade();
+ if(f.pool.length){advanceDraft();frontOffice(f.pool.length?'Draft':'Roster')}
+ else{saveSeason();frontOffice('Trades')}
+}
+
+function checkFinances(f,check,int){
+ if(!f.picks)migrateF(f);
+ const club=n=>int(n,0,7),contract=p=>int(p.pay,10,1000)&&int(p.years,1,4);
+ check(int(f.limit,1000,100000000)&&f.dead.length===8&&f.dead.every(n=>int(n))&&int(f.scouts,0,9));
+ check(f.news.every(m=>typeof m==='string'&&!/[<>]/.test(m)));
+ check(f.origins.length===16&&f.origins.every(club)&&f.picks.length===48);
+ check(f.picks.every(p=>club(p.owner)&&club(p.origin)&&int(p.round,1,2)&&int(p.year,f.year,f.year+2)&&(!p.used||p.year===f.year)));
+ check(new Set(f.picks.map(p=>[p.origin,p.round,p.year].join())).size===48);
+ check(f.order.every((id,i)=>pickAt(f,i).owner===id&&!!pickAt(f,i).used===(i<f.pick)));
+ check(Object.values(f.reports).every(n=>int(n,1,2)));
+ check(f.clubs.flat().every(p=>contract(p)&&(!p.renew||contract(p.renew))));
+ check(f.clubs.every((c,i)=>!violation(f,i)))
+}
+
 bind('#franchise',franchiseSelect);
 
 function restoreFranchise(){
  restoreSeason(true)
 }
 function checkFranchise(f,check,int){
+ checkFinances(f,check,int);
  check(f.clubs.length===8&&f.order.length===16&&f.order.every(i=>int(i,0,7))&&int(f.pick,0,16));
  check(int(f.year,1)&&int(f.serial,1)&&int(f.training)&&int(f.signs,0,3)&&int(f.trades,0,3)&&Number.isInteger(f.seed));
  check(f.clubs.every(c=>c.length>=23&&c.length<=31&&rolesF.every((pos,i)=>c[i].pos===pos)));
