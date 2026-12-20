@@ -2190,7 +2190,7 @@ function particleRig(g){
   pad('f'+s,'h'+s,.093);pad('a'+s,'chest',.222);
  }
  pad('chest','helmet',.195);
- return {g,nodes,links,ids,pads,volumes:nodes.concat(pads)}
+ const rig={g,nodes,links,ids,pads,volumes:nodes.concat(pads),legs:['l','r'].map(s=>legChain(ids,s))};legSolve(rig,false);return rig
 }
 function spanSolve(a,b,min,max,k){
  const x=b.p.x-a.p.x,y=b.p.y-a.p.y,z=b.p.z-a.p.z,d2=x*x+y*y+z*z;
@@ -2215,21 +2215,26 @@ function ragStart(c,a,hit,start){
  const strength=clamp(.95+.245*speed,1,4.65);
  for(const [i,r] of pair.entries()){
   const mid=r.ids.hip.p;
+  // Follow the collision through the pads. A low wrap arrests the hips
+  // while the shoulders continue with the runner's original momentum.
+  const low=!i&&height<.9,run=Math.hypot(hit.vx,hit.vz);
+  const dx=low&&run>1?hit.vx/run:nx,dz=low&&run>1?hit.vz/run:nz;
+  const roll=clamp(1.55+.113*speed+.15*Math.abs(spin),1.55,3.05)*(i?.82:1);
   for(const o of r.nodes){
    const p=o.p,up=p.y-mid.y,lever=clamp(up+.48,-.45,1.38);
    const contact=Math.exp(-4.2*(p.y-height)**2);
    const shove=i?strength*(.41+.57*lever):strength*(.57*contact+lever*(height-1)*1.62);
    const twist=(i?-.5:1)*spin;
-   const pushX=vx*carry+(i>1?clamp(c.x-mid.x,-1,1):nx)*shove+(p.z-mid.z)*twist;
-   const pushZ=vz*carry+(i>1?clamp(c.z-mid.z,-1,1):nz)*shove-(p.x-mid.x)*twist;
-   o.last.set(p.x-h*pushX,p.y+h*(.6+Math.max(0,up)*.51),p.z-h*pushZ)
+   const pushX=vx*carry+dx*roll*up+(i>1?clamp(c.x-mid.x,-1,1):nx)*shove+(p.z-mid.z)*twist;
+   const pushZ=vz*carry+dz*roll*up+(i>1?clamp(c.z-mid.z,-1,1):nz)*shove-(p.x-mid.x)*twist;
+   o.last.set(p.x-h*pushX,p.y+h*(.6+Math.max(0,up)*.51+roll*((p.x-mid.x)*dx+(p.z-mid.z)*dz)),p.z-h*pushZ)
   }
  }
  const zone=height<.86?'hip':height>1.25?'chest':'waist';
  const tether=pair[0].ids[zone];
  S.rag={pair,start,elapsed:0,tether,hit}
 }
-// Keep the elbow and knee bending on the correct side of the limb.
+// Elbows use a soft pole to allow reach during a wrap.
 function bendPole(a,b,c,axis,sign){
  const line=c.p.clone().sub(a.p).normalize();
  const pole=axis.clone().addScaledVector(line,-axis.dot(line));
@@ -2255,11 +2260,17 @@ function ragStep(rag,solid){
    if(pass===0||pass===4){
     const front=b.chest.p.clone().sub(b.hip.p).cross(b.ar.p.clone().sub(b.al.p)).normalize();
     for(const s of ['l','r']){
-     bendPole(b[s],b['k'+s],b['boot'+s],front,1);
      bendPole(b['a'+s],b['f'+s],b['h'+s],front,-1)
     }
    }
-   for(const l of r.links)spanSolve(l.a,l.b,l.min,l.max,l.k)
+   for(const l of r.links)spanSolve(l.a,l.b,l.min,l.max,l.k);
+   legSolve(r,true);
+   // Let the hips settle alongside the shoulder pads on landing.
+   const tip=b.hip.p.y-b.chest.p.y;
+   if(tip>.12&&b.helmet.p.y<.57){
+    const drop=(tip-.12)*.31;
+    for(const key of ['hip','l','r'])b[key].p.y-=drop
+   }
   }
   // The tackler wraps before releasing. Keep the ball arm tucked through the roll.
   const grip=clamp((.46-rag.elapsed)*5,0,1);
@@ -2289,6 +2300,7 @@ function ragStep(rag,solid){
  for(let i=1;i<rag.pair.length;i++)for(let j=0;j<i;j++)for(const a of rag.pair[j].nodes)for(const b of rag.pair[i].nodes)spanSolve(a,b,a.r+b.r,Infinity,1);
  for(const r of rag.pair)for(const a of r.nodes)a.p.y=Math.max(a.r,a.p.y);
  for(const r of rag.pair){
+  legSolve(r,false);
   let before=0,after=0;
   for(const a of r.nodes){
    before+=(a.dx*a.dx+a.dy*a.dy+a.dz*a.dz)/a.w;
@@ -2317,7 +2329,7 @@ function pointBone(bone,target,x=0,y=-1,z=0){
 }
 function dressRig(r){
  const g=r.g,u=g.userData,p=k=>r.ids[k].p,delta=(a,b)=>p(a).clone().sub(p(b));
- const base=boneFrame(delta('r','l'),delta('waist','hip'));
+ const base=pelvisFrame(r.ids);
  g.quaternion.copy(base);
  g.position.copy(p('hip')).sub(new V3(0,g.scale.y,0).applyQuaternion(base));
  const chest=boneFrame(delta('ar','al'),delta('chest','hip'));
@@ -2325,9 +2337,9 @@ function dressRig(r){
  const neck=delta('crown','helmet').normalize().applyQuaternion(chest.clone().invert());
  u.head.quaternion.setFromUnitVectors(new V3(0,.15,-.03).normalize(),neck);
  u.head.quaternion.slerp(new THREE.Quaternion(),.52);
- for(const s of ['l','r']){
-  pointBone(u[s],p('k'+s));pointBone(u['k'+s],p('boot'+s),0,-.435,.016);
-  pointBone(u['boot'+s],p('toe'+s),0,-.012,-.166);
+ for(const {s,flex,spread,sign,bend,ankle} of r.legs){
+  u[s].rotation.set(flex,0,sign*spread,'XYZ');
+  u['k'+s].rotation.set(bend,0,0);u['boot'+s].rotation.set(ankle,0,0);
   pointBone(u['a'+s],p('f'+s));pointBone(u['f'+s],p('h'+s))
  }
  g.updateMatrixWorld(true);
@@ -2335,6 +2347,11 @@ function dressRig(r){
  let lift=0;
  for(const [key,radius] of [['head',.256],['al',.16],['ar',.16],['kl',.11],['kr',.11],['bootl',.086],['bootr',.086],['fl',.09],['fr',.09],['hl',.095],['hr',.095]]){
   lift=Math.max(lift,radius-u[key].matrixWorld.elements[13])
+ }
+ for(const key of ['bootl','bootr']){
+  const m=u[key].matrixWorld.elements;
+  const sole=m[13]-.091*m[5]-.068*m[9]-.078*Math.abs(m[1])-.153*Math.abs(m[9]);
+  lift=Math.max(lift,-sole)
  }
  if(lift>0){g.position.y+=lift;g.updateMatrixWorld(true)}
 }
@@ -2664,6 +2681,64 @@ function punchPose(){
  const u=g.userData,p=Math.sin(t*Math.PI);
  u.ar.rotation.x=lerp(u.ar.rotation.x,1.66,p);
  u.fr.rotation.x=lerp(u.fr.rotation.x,.15,p);u.spine.rotation.y-=.52*p
+}
+
+// Articulated legs. Solve in pelvis space so rolling onto a shoulder does
+// not change which way the knee bends. Use the same hinges to dress the mesh.
+function legChain(ids,s){
+ return {s,sign:s==='l'?-1:1,root:ids[s],knee:ids['k'+s],boot:ids['boot'+s],toe:ids['toe'+s],
+  thigh:new V3(),shin:new V3(),foot:new V3(),reach:new V3(),q:new THREE.Quaternion(),inv:new THREE.Quaternion(),e:new THREE.Euler()}
+}
+function legLimit(t,prev,lo,hi,step){
+ if(prev==null)return clamp(t,lo,hi);
+ const d=t-prev;
+ return clamp(prev+clamp(Math.atan2(Math.sin(d),Math.cos(d)),-step,step),lo,hi)
+}
+function alignSegment(a,b,target,k){
+ // A planted foot pushes the body back instead of folding the joint.
+ const wa=a.w*(a.p.y<=a.r+.004?.48:1),wb=b.w*(b.p.y<=b.r+.004?.48:1);
+ target.add(a.p).sub(b.p).multiplyScalar(k/(wa+wb));
+ a.p.addScaledVector(target,-wa);b.p.addScaledVector(target,wb)
+}
+function pelvisFrame(b){
+ // Shoulders stabilize the narrower hip axis under lateral compression.
+ const axis=b.r.p.clone().sub(b.l.p).normalize();
+ const shoulders=b.ar.p.clone().sub(b.al.p).normalize();
+ return boneFrame(axis.lerp(shoulders,.55),b.chest.p.clone().sub(b.hip.p))
+}
+function legSolve(r,project){
+ const b=r.ids,scale=r.g.scale;
+ const base=pelvisFrame(b);
+ const local=base.clone().invert();
+ for(const l of r.legs){
+  const {root,knee,boot,toe,thigh,shin,foot,q,inv,e,sign}=l;
+  thigh.subVectors(knee.p,root.p).applyQuaternion(local).divide(scale);
+  shin.subVectors(boot.p,knee.p).applyQuaternion(local).divide(scale);
+  foot.subVectors(toe.p,boot.p).applyQuaternion(local).divide(scale);
+  const flex=legLimit(Math.atan2(-thigh.z,-thigh.y),l.flex,-.48,2.04,.083);
+  const spread=legLimit(Math.atan2(thigh.x*sign,Math.hypot(thigh.y,thigh.z)),l.spread,-.065,.51,.057);
+  q.setFromEuler(e.set(flex,0,sign*spread,'XYZ'));
+  shin.applyQuaternion(inv.copy(q).invert());
+  let bend=legLimit(Math.atan2(-shin.z,-shin.y)+Math.atan2(.016,.435),l.bend,-2.32,-.055,.096);
+  // Increase resistance near full compression, without a sudden hard stop.
+  if(project&&bend< -1.82)bend+=.067*(bend+1.82)**2;
+  thigh.set(0,-.457,0).applyQuaternion(q).multiply(scale).applyQuaternion(base);
+  q.multiply(inv.setFromEuler(e.set(bend,0,0)));
+  foot.applyQuaternion(inv.copy(q).invert());
+  const ankle=legLimit(Math.atan2(foot.y,-foot.z)+Math.atan2(.012,.166),l.ankle,-.62,.52,.09);
+  if(!project){l.flex=flex;l.spread=spread;l.bend=bend;l.ankle=ankle;continue}
+  shin.set(0,-.435,.016).applyQuaternion(q).multiply(scale).applyQuaternion(base);
+  q.multiply(inv.setFromEuler(e.set(ankle,0,0)));
+  foot.set(0,-.012,-.166).applyQuaternion(q).multiply(scale).applyQuaternion(base);
+  // Keep the collision points close to the visible cleats even if a
+  // second body traps a shin during the last collision pass.
+  l.reach.copy(thigh).add(shin);
+  alignSegment(boot,toe,foot,.81);
+  alignSegment(knee,boot,shin,.84);
+  alignSegment(root,knee,thigh,.83);
+  alignSegment(root,boot,l.reach,.58);
+  alignSegment(b.hip,root,thigh.set(.136*sign,-.014,0).multiply(scale).applyQuaternion(base),.46)
+ }
 }
 
 function broadcastHUD(){contactHUD();
@@ -3173,7 +3248,7 @@ function setFeet(g,vx,vz,dt,pre){
    const knee=-Math.acos(clamp((len*len-.457**2-.435**2)/(2*.457*.435),-1,1));
    u[key].rotation.set(hip,0,Math.atan2(lateral,down),'ZXY');
    u['k'+key].rotation.x=knee;
-   u['boot'+key].rotation.x=-hip-knee-(j===swing?lift*.95:0)
+   u['boot'+key].rotation.x=clamp(-hip-knee-(j===swing?lift*.95:0),-.62,.52)
  }
 }
 function animate(g,x,z,i,vx,vz,idleFace,alive,mode){
@@ -3197,7 +3272,7 @@ function animate(g,x,z,i,vx,vz,idleFace,alive,mode){
    const knee=.28+dip*3+stride*(.48+.63*Math.sin(step-.94));
    const leg=u[k],shin=u['k'+k],arm=u['a'+k],fore=u['f'+k],boot=u['boot'+k];
    leg.rotation.set(knee*.51+(moving?swing*stride*.69:s*.14),0,s*(lineman?.27:.119));
-   floor=Math.min(floor,.986-.457*Math.cos(leg.rotation.x)-.435*Math.cos(leg.rotation.x-knee)-.091);shin.rotation.x=-knee;boot.rotation.x=-leg.rotation.x+knee-.36*Math.max(0,-Math.cos(step))*stride;
+   floor=Math.min(floor,.986-.457*Math.cos(leg.rotation.x)-.435*Math.cos(leg.rotation.x-knee)-.091);shin.rotation.set(-knee,0,0);boot.rotation.set(clamp(-leg.rotation.x+knee-.36*Math.max(0,-Math.cos(step))*stride,-.62,.52),0,0);
    arm.rotation.set(.13-tilt*.7-swing*stride*.91,0,s*(lineman?.33:.17));fore.rotation.set(.32+stride*.87+.15*swing,0,-s*.1);
    if(lineman){
     arm.rotation.x=pre?(s>0?.08:.79):1.75+.21*Math.sin(u.ip*9+i+s);
@@ -3965,7 +4040,7 @@ function poseCarry(g,a,F){
   u.fl.rotation.set(.38,0,.95);u.fr.rotation.set(.38,0,-.95);
   const low=F.contact?.low?1:0;
   u.spine.rotation.x=-.48-.32*q-.26*low;u.head.rotation.x=.41;
-  g.position.y-=.13*q+.24*low;u.kl.rotation.x=-.8-.48*low;u.kr.rotation.x=-1.08-.24*low
+  g.position.y-=(.13+.24*low)*q;u.kl.rotation.x=lerp(u.kl.rotation.x,-.8-.48*low,q);u.kr.rotation.x=lerp(u.kr.rotation.x,-1.08-.24*low,q)
  }else{
   u.spine.rotation.x=-.36-.26*q;u.spine.rotation.z=side*.19*q;u.head.rotation.x=.19;
   u.al.rotation.x=1.16;u.fl.rotation.x=.42;g.position.y-=.1*q
