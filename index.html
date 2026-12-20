@@ -309,6 +309,49 @@ body:has(#game:not([hidden])){overflow:hidden}
 .qbStats{display:flex;flex-wrap:wrap;gap:10px}.qbStats span{background:#071323bb;padding:7px 11px;border-radius:6px;font-weight:bold}
 #signQB input{accent-color:var(--gold)}#qbNo{width:75px}#signQB input:not([type=radio]){background:#071323;color:white;padding:9px;border-radius:6px;border:1px solid #496078}
 #airSwitch{touch-action:manipulation}
+
+.program,.tapeBoard{background:#f3edda;color:#182738;padding:14px 19px 18px;margin:15px 0 18px;box-shadow:5px 6px 0 #142b40;font-family:Arial,sans-serif;background-image:repeating-linear-gradient(0deg,#583a1505 0px 1px,transparent 1px 4px)}
+.program header,.matchSlip{display:flex;align-items:center;gap:14px;border-bottom:3px solid #172739;padding:0 0 10px}
+.program header strong{font:italic 1000 clamp(30px,5vw,59px)/1 Georgia,serif;letter-spacing:-2px}
+.program header b{font:bold italic 23px Georgia;color:#f4ebd5;background:#bd3923;transform:rotate(-8deg);padding:8px 7px;border-radius:50%}
+.program small,.program p,.tapeBoard small,.tapeBoard p,.offersQB span{color:inherit;font:700 12px/1.4 'Courier New',monospace;letter-spacing:.45px}
+.program header small{margin-left:auto;text-align:right}
+.matchSlip{padding:10px 0;gap:10px;border-bottom:1px dashed #233342}
+.matchSlip button{flex:1;background:none;border:0;color:inherit;cursor:pointer;padding:6px;font:bold 21px Georgia}
+.matchSlip button.active{background:#182738;color:#f7efd6}
+.matchSlip small{display:block;color:#c64127}.matchSlip .active small{color:#f8c35d}
+.matchSlip>i{font:bold italic 19px Georgia}
+.clubList{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+.clubPrint{position:relative;text-align:left;overflow:hidden;padding:10px 12px 0;border:1px solid #172738;border-top:5px solid var(--ink);background:#fffae9;color:#142033;cursor:pointer;min-width:0;transition:transform .15s}
+.clubPrint svg{display:block;width:105px;max-width:85%;margin:-8px 0 -2px auto;transition:transform .18s}
+.clubPrint small{position:absolute;top:8px;left:10px;color:var(--ink)}
+.clubPrint span,.clubPrint strong,.clubPrint em,.clubPrint b{display:block}
+.clubPrint span{font:800 12px/1.2 Arial;letter-spacing:1.5px;text-transform:uppercase}
+.clubPrint strong{color:var(--ink);font:italic 1000 clamp(21px,3.2vw,32px)/1 Georgia,serif;letter-spacing:-1px}
+.clubPrint em{font:14px Georgia;margin:5px 0 9px}
+.clubPrint b{font:bold 12px/1.4 'Courier New';padding:6px 12px;background:var(--ink);color:#fff8e5;margin:0 -12px}
+.clubPrint:hover svg{transform:rotate(-7deg) translateY(-3px)}.clubPrint.inked,.clubPrint:hover{box-shadow:0 0 0 2px #172738;transform:translateY(-2px)}
+.tapeBoard{border-left:6px solid #c64627}.tapeBoard h2,.tapeBoard h3{color:#182738}
+.offersQB{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:7px}
+.offersQB button{cursor:pointer;color:#192839;background:#fff9ea;border:1px solid #aeaa98;border-left:6px solid var(--ink);text-align:left;padding:9px;font:bold 15px Georgia}
+.offersQB span,.offersQB b{display:block;margin-top:5px}.offersQB b{color:var(--ink);font:800 12px Arial}.offersQB button:disabled{cursor:auto;opacity:.8}.offersQB button:enabled:hover{background:#ffdf84}
+.sidelineNote{color:#efdaaa;font:12px monospace;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#cinema{background:linear-gradient(#0006,transparent 20%,transparent 70%,#000b)}
+#cinema div{bottom:8%;left:5%;max-width:90%;padding:12px 22px;background:#eee7cd;color:#132334;border:0;box-shadow:-9px 0 var(--club);text-shadow:none;transform:translateY(var(--rise))}
+#cinema small{font:bold 14px monospace;color:#a13726;letter-spacing:1px}
+#cinema h2{font:italic 900 clamp(25px,4vw,56px)/1 Georgia;letter-spacing:-1.5px;text-transform:none}
+#cinema i{bottom:0;height:2px;background:#ffedd2}#cinema button{top:4%;background:#10191dbb;color:#fff;border:1px solid #ffffff50}
+#cinema[data-reel=prep] div{background:none;color:#ffefd0;box-shadow:none;text-shadow:2px 3px 0 #121d2b;transform:rotate(-3deg) translateY(var(--rise))}
+#cinema[data-reel=prep] small{color:#ffcb69}#cinema[data-reel=prep] h2{font-size:clamp(42px,7vw,94px)}
+#cinema[data-reel=prep]::before{content:"● REC   /   FIELD 01";position:absolute;top:5%;left:5%;font:bold 16px monospace;color:white;text-shadow:1px 2px black}
+#cinema[data-reel=draft] div,#cinema[data-reel=game] div{background:#101e30;color:#fff3d9;box-shadow:0 -6px var(--club);border-bottom:2px solid #f8cb6b}
+#cinema[data-reel=draft] small,#cinema[data-reel=game] small{color:#ffce6d}
+#cinema[data-reel=college] div{transform:rotate(-2deg) translateY(var(--rise));border:3px double #1a3346}
+#cinema[data-reel=win] div,#cinema[data-reel=loss] div{left:50%;transform:translate(-50%,var(--rise));text-align:center;min-width:min(480px,92%);border-top:6px solid var(--club);box-shadow:none}
+@media(max-width:700px){.program{padding:10px}.clubList{grid-template-columns:1fr 1fr;gap:7px}.clubPrint svg{width:84px;margin:0 0 0 auto}.clubPrint{padding:6px 8px 0}.clubPrint small{font-size:10px}.clubPrint em{font-size:12px}.matchSlip button{font-size:15px}.program header small{font-size:9px}.program header{gap:7px}.matchSlip small{font-size:10px}.clubPrint b{font-size:11px}}
+
+.clubPrint em{color:#26374a}.tapeBoard h2 small{color:#334158}.offersQB button:disabled{opacity:1}.offersQB button:disabled b{color:#4a505a}
+@media(max-width:420px){.clubPrint strong{font-size:19px}.program header b{font-size:17px}.program header strong{font-size:26px}}
 </style>
 </head>
 <body><aside id="cinema" hidden><button class="btn alt" onclick="endScene()">Skip · Space</button><div><small></small><h2></h2><p></p></div><i></i></aside>
@@ -383,7 +426,7 @@ body:has(#game:not([hidden])){overflow:hidden}
     <button class="btn" onclick="chooseCatch(3)">9 Run after catch</button>
     <span id="catchTip"></span></div>
   <div class="g" id="defControls" hidden><span id="playerName"></span><button class="btn alt" id="defCamBtn" onclick="toggleDefCam()">Camera · V</button>
-<button id="startD" class="btn" onclick="snap()">Space • Ready</button>
+<span id="startD" class="mut">Watch the ball</span>
 <button class="btn alt" onclick="nearestDefender()">C Nearest</button>
 <button class="btn alt" onclick="switchTo((S.pick+1)%11)">Tab Cycle</button>
 <button class="btn alt" id="rushD" onclick="blitz()">B Blitz</button>
@@ -973,7 +1016,7 @@ function hud(){
   $('#h2').textContent=c.yard+' · '+c.q+' · '+c.clk+' · '+c.sc;
   $('#h3').textContent=(S.tut?'Tutorial':'Practice')+' · play '+(S.i+1)+' of '+S.n+' · '+P.C.n;
   if(S.duel)$('#h3').textContent='Player '+((S.duel-1)%2+1)+' • '+duel.score.join(' – ')+' • '+P.C.n;if(S.drive||S.challenge)$('#h3').textContent=(S.challenge?'Challenge':'Snap '+(S.i+1))+' • '+P.C.n;
-  if(S.match){const m=S.match;$('#h2').textContent=scoreText(m)+' • '+clockLabel(m);if(S.defending){$('#h3').textContent=packages.find(c=>c[0]===P.cov)[1]+' • '+positionText(P.goal);$('#h4').textContent='Your defense';return}$('#h3').textContent=P.C.n+' • '+positionText(P.goal);$('#h4').textContent=P.C.run?'WASD to steer':'Your offense';return}
+  if(S.match){const m=S.match;$('#h2').textContent=scoreText(m)+' • '+clockLabel(m);if(S.defending){$('#h3').textContent=packages.find(c=>c[0]===P.cov)[1]+' • '+positionText(P.goal);$('#h4').textContent='Your defense';return}$('#h3').textContent=P.C.n+' • '+positionText(P.goal);$('#h4').textContent=P.C.run?(qbOnly()&&!P.C.keeper?'Hand off':'WASD to steer'):'Your offense';return}
   const e=$('#h4');e.textContent=sgn(tot)+' pts vs model';e.className=tot>=0?'pos':'neg';
 }
 function ui(){
@@ -1016,11 +1059,12 @@ const catchStyles=[
 ];
 function catchUI(){
  const i=settings.catchStyle??0;
- $('#hands').hidden=S.P?.C.run||!['pre','live','frozen','fly'].includes(S.ph)||S.out?.kind==='away';
+ $('#hands').hidden=qbOnly()||S.P?.C.run||!['pre','live','frozen','fly'].includes(S.ph)||S.out?.kind==='away';
  $('#hands').querySelectorAll('button').forEach((b,j)=>{b.classList.toggle('on',i===j);b.setAttribute('aria-pressed',i===j)});
  $('#catchTip').textContent=catchStyles[i].description
 }
 function chooseCatch(i){
+ if(qbOnly())return;
  if(!catchStyles[i]||!['pre','live','frozen','fly'].includes(S.ph))return;
  settings.catchStyle=i;saveSettings();
  if(S.ph==='fly'&&S.passBase){
@@ -1081,6 +1125,7 @@ function playSeconds(){
 const gameTime=t=>t<=10?(Math.ceil(t*10)/10).toFixed(1):clockText(Math.ceil(t));
 function clockTeam(){
  const a=S.match||S.drive;
+ if(qbOnly()&&a?.side)return null;
  if(!a||a.over||a.done||a.td||a.kick||a.conversion||S.review||S.modal||$('#game').hidden)return null;
  return S.calling||S.ph==='pre'||S.ph==='res'?a:null
 }
@@ -1162,7 +1207,7 @@ function paintTempo(a){
  }
  const game=a.q>4?'OT':gameTime(a.t),pc=Math.ceil(a.pc);
  const set=(el,v)=>{if(el&&el.textContent!==v)el.textContent=v};
- const status=a.side&&a.cpuWait!=null&&a.cpuWait<=5?'CPU snap in '+Math.ceil(a.cpuWait):a.noteClock||(a.rolling?'Clock running':'Clock stopped');
+ const status=a.side&&S.ph==='pre'?'At the line':a.noteClock||(a.rolling?'Clock running':'Clock stopped');
  set(tempo.querySelector('b'),status);
  set(tempo.querySelector('strong'),game);
  set(tempo.querySelector('.count'),'PLAY '+String(pc).padStart(2,'0'));
@@ -1201,7 +1246,7 @@ function tempoFrame(ts){
  }
  if(a.side){
   // A defense that stays on the play sheet gets a default coverage, never an offensive penalty.
-  a.cpuWait??=cpuPace(a);
+  a.cpuWait??=S.defending&&S.ph==='pre'&&S.ai?cadence(a,S.ai):cpuPace(a);
   a.cpuWait=Math.max(0,a.cpuWait-step);
   if(S.ph==='res'&&a.cpuWait<=3){huddle();return}
   if(S.calling&&a.cpuWait<=2){if(a.cpuPlan?.special==='Kneel'&&a.cpuWait>0){paintTempo(a);return}if(a.cpuPlan?.special)cpuSpecial();else defensiveSnap(0);return}
@@ -1525,7 +1570,7 @@ function leadPass(i,power){
  const range=YD*clamp(spot.T*2.3,1.15,2.6);
  return throwAt(p,spot.x+dx*range,spot.y+dz*range,S.t,power,i)
 }
-function canSwitchWR(){return S.ph==='fly'&&!!S.passBase&&!S.st&&!S.defending&&!S.review&&!S.modal}
+function canSwitchWR(){return !qbOnly()&&S.ph==='fly'&&!!S.passBase&&!S.st&&!S.defending&&!S.review&&!S.modal}
 function switchWR(){
  if(!canSwitchWR()||S.wr)return;
  const th=S.th,[x,z]=chase(th,S.P,S.t),b=chase(th,S.P,S.t+.025);
@@ -1563,25 +1608,25 @@ let cinema=null;
 
 const careerKey='sr.qbCareer.v1',skillsQB=['Accuracy','Arm strength','Mobility'],buildsQB=['Field general','Gunslinger','Dual threat'];
 function careerOpen(){
- const file=store.get(careerKey);
+ const file=!saveOK&&season?.career?season:store.get(careerKey);
  if(file?.career){season=file;careerHub();return}
  careerCreate()
 }
 function careerCreate(){
  season=null;
- seasonPage(`<div class="seasonHero" style="--club:#38746c"><small>QB CAREER &nbsp; / &nbsp; SIGNING DAY</small><h2>Win the starting job</h2><p>Pick your club and play your rookie year. Play every snap, including defense and special teams. Earn trust, improve your ratings and negotiate your next move.</p></div>
+ seasonPage(`<div class="seasonHero" style="--club:#38746c"><small>FRIDAY NIGHTS &nbsp; / &nbsp; CLASS OF '27</small><h2>Four games left in high school</h2><p>Pick your school. Put together a highlight reel, earn college offers and play six college games before the draft. You control only the quarterback.</p></div>
  <form id="signQB" class="qbCard">
  <div class="row"><label>Player name <input maxlength="23" required id="qbName" value="Jordan Reed"></label>
  <label>Number <input type="number" id="qbNo" required value="12" min="0" max="19"></label>
  <label>Quarter length <select id="qbTime"><option value="60">1 minute</option><option selected value="90">90 seconds</option><option value="180">3 minutes</option></select></label></div>
  <h3>Playing style</h3><div class="qbGrid">${buildsQB.map((name,i)=>`<label><input type="radio" name="build" value="${i}" ${i===0?'checked':''}> ${name}<p>80 ${skillsQB[i].toLowerCase()} / 68 in other skills</p></label>`).join('')}</div>
- <h3>Choose a team</h3><div class="qbGrid">${cities.map((t,i)=>`<label style="border-left:4px solid ${t.color}"><input type="radio" name="club" value="${i}" ${i===0?'checked':''}> ${teamName(t)}<p>${t.style}</p></label>`).join('')}</div>
- <button class="btn">Sign rookie deal →</button></form>`);
+ <h3>Home field</h3><div class="qbGrid">${prepClubs.map((_,i)=>careerClub(i,'prep')).map((t,i)=>`<label style="border-left:4px solid ${t.color}"><input type="radio" name="club" value="${i}" ${i===0?'checked':''}> ${teamName(t)}<p>${t.style}</p></label>`).join('')}</div>
+ <button class="btn">Suit up →</button></form>`);
  $('#signQB').onsubmit=e=>{
   e.preventDefault();const f=e.target.elements,style=+f.build.value;
   const name=$('#qbName').value.replace(/[^\p{L}\p{M} '’-]/gu,'').trim().replace(/\s+/g,' ')||'Reed';
   season=makeSeason(+f.club.value,+$('#qbTime').value);
-  season.career={name,num:+$('#qbNo').value,style,year:1,xp:0,trust:25,rings:0,ratings:skillsQB.map((_,i)=>style===i?80:68),focus:null,log:[],history:[]};
+  season.weeks.length=4;season.career={level:'prep',name,num:+$('#qbNo').value,style,year:1,xp:0,trust:25,rings:0,ratings:skillsQB.map((_,i)=>style===i?80:68),focus:null,log:[],history:[]};
   saveSeason();startScene('sign',careerHub)
  }
 }
@@ -1595,7 +1640,7 @@ function careerResult(s,g){
  const xp=15+(won?20:0)+(goal?25:0)+td*8+Math.min(25,Math.max(0,Math.floor((pass+rush)/10)));
  c.trust=clamp(c.trust+(won?6:-3)+(goal?7:0)+td*2-lost*4,0,100);
  c.xp+=xp;c.focus=null;
- c.log.unshift({week:s.week,year:c.year,club:s.id,o,score,against,won,att,cmp,pass,td,rush,lost,xp,goal});
+ c.log.unshift({level:c.level||'pro',week:s.week,year:c.year,club:s.id,o,score,against,won,att,cmp,pass,td,rush,lost,xp,goal});
  c.report=true
 }
 function qbTraining(i,buy){
@@ -1615,49 +1660,62 @@ function careerYear(id){
 }
 function careerHub(){
  hideTempo();
- const s=season,c=s.career,t=cities[s.id],last=c.log[0];
+ const s=season,c=s.career,t=careerClub(s.id),last=c.log[0];
  if(c.report){c.report=false;saveSeason();startScene(last.won?'win':'loss',careerHub);return}
- const g=fixture(s),table=standings(s),rank=table.findIndex(r=>r.id===s.id),me=table[rank],done=s.week===16,other=g&&cities[g.ids.find(id=>id!==s.id)];
+ const g=fixture(s),table=standings(s),rank=table.findIndex(r=>r.id===s.id),me=table[rank],done=s.week===16,other=g&&careerClub(g.ids.find(id=>id!==s.id));
  const role=c.trust>=80?'Captain':c.trust>=50?'Starter':'Provisional starter';
  const sum=k=>c.log.reduce((n,r)=>n+r[k],0);
  const options=[s.id,...table.filter(r=>r.id!==s.id).reverse().slice(0,1+Math.floor(c.trust/20)).map(r=>r.id)];
  const headline=done?(s.champ===s.id?'League champions':teamName(cities[s.champ])+' win the title'):!g?'Eliminated':s.live?clockLabel(s.live)+' • '+s.live.score.join(' – '):weekName(s.week)+' vs '+other.city;
- const html=`<div class="seasonHero" style="--club:${t.color}"><small>YEAR ${c.year} &nbsp; / &nbsp; ${teamName(t)} &nbsp; / &nbsp; ${me.w}–${me.l} &nbsp; / &nbsp; RANK ${rank+1}</small>
+ const html=`<div class="seasonHero" style="--club:${t.color}"><small>${chapter(c)} &nbsp; / &nbsp; ${teamName(t)} &nbsp; / &nbsp; ${me.w}–${me.l} &nbsp; / &nbsp; RANK ${rank+1}</small>
  <h2>#${c.num} ${c.name}</h2><p>${buildsQB[c.style]} • ${role} • ${c.trust}/100 coach trust • ${c.rings} titles</p>
  <div class="qbStats"><span>${sum('pass')} pass yd</span><span>${sum('rush')} rush yd</span><span>${sum('td')} TD</span><span>${sum('lost')} INT</span><span>${sum('att')?Math.round(100*sum('cmp')/sum('att')):0}% complete</span></div></div>
- <section class="qbCard"><small>${saveOK?'Saved on this device':'Storage unavailable • progress unsaved'}</small>
- <h2>${headline}</h2>
- ${g?`<p>Coach goal • ${careerGoal(s.week)} for 25 bonus XP</p><button class="btn" onclick="careerPlay()">${s.live?'Resume game':'Play game'} →</button>`:done?`<p>Offseason offers • Higher trust opens more teams. Moving costs 25% of your trust.</p><div class="row">${options.map(id=>`<button class="btn alt" onclick="careerYear(${id})">${id===s.id?'Re-sign with ':'Join '}${cities[id].city}</button>`).join('')}</div>`:'<button class="btn" onclick="finishWeek();careerHub()">Advance playoffs →</button>'}
- ${last?`<p>Last game • ${last.won?'W':'L'} ${last.score}–${last.against} vs ${cities[last.o].code} • ${last.goal?'Goal met':'Goal missed'} • +${last.xp} XP</p>`:''}</section>
+ ${pathBoard()}<section class="qbCard"><small>${saveOK?'Saved on this device':'Storage unavailable • progress unsaved'}</small>
+ <h2>${!g&&s.week===s.weeks.length&&!done?'Season complete':headline}</h2>
+ ${g?`<p>Coach goal • ${careerGoal(s.week)} for 25 bonus XP</p><button class="btn" onclick="careerPlay()">${s.live?'Resume game':'Play game'} →</button>`:done?`<p>Offseason offers • Higher trust opens more teams. Moving costs 25% of your trust.</p><div class="row">${options.map(id=>`<button class="btn alt" onclick="careerYear(${id})">${id===s.id?'Re-sign with ':'Join '}${cities[id].city}</button>`).join('')}</div>`:s.week===s.weeks.length?'':'<button class="btn" onclick="finishWeek();careerHub()">Advance playoffs →</button>'}
+ ${last?`<p>Last game • ${last.won?'W':'L'} ${last.score}–${last.against} vs ${careerClub(last.o,last.level||'pro').code} • ${last.goal?'Goal met':'Goal missed'} • +${last.xp} XP</p>`:''}</section>
  <div class="qbCard"><h3>Training &nbsp; / &nbsp; ${c.xp} XP</h3>
  <p>${s.live?'Training locked until the final whistle.':'Choose one focus for +5 this game. Spend 50 XP for a permanent two-point upgrade.'}</p>
  <div class="qbGrid">${skillsQB.map((name,i)=>`<div><b>${name} &nbsp; ${c.ratings[i]}${c.focus===i?' +5':''}</b><meter min="0" max="100" value="${c.ratings[i]}"></meter>
  <button class="btn sm ${c.focus===i?'':'alt'}" onclick="qbTraining(${i})" ${s.live||!g?'disabled':''}>${c.focus===i?'Focused':'Focus'}</button>
  <button class="btn sm alt" onclick="qbTraining(${i},true)" ${s.live||!g||c.xp<50||c.ratings[i]>=99?'disabled':''}>Upgrade</button></div>`).join('')}</div></div>
  <details open><summary>QB game log</summary>${careerLog(c)}</details>
- <details><summary>Standings &amp; schedule</summary>${seasonTable(['Team','W','L'],table.map(r=>`<tr><td>${teamName(cities[r.id])}</td><td>${r.w}</td><td>${r.l}</td></tr>`))}
- ${s.weeks.map((week,w)=>{const game=week.find(a=>a.ids.includes(s.id));return game?`<p>${weekName(w)} • ${game.ids.map(i=>cities[i].code).join(' vs ')} &nbsp; ${game.score?.join(' – ')||''}</p>`:''}).join('')}</details>
- <details><summary>Career history &amp; settings</summary>${c.history.map(h=>`<p>Year ${h.year} • ${cities[h.club].city} ${h.w}–${h.l} ${h.ring?'• Champions':''}</p>`).join('')}<button class="btn alt" onclick="startScene('sign',careerHub)">Replay entrance</button> <button class="btn alt" onclick="if(confirm('Replace your QB career when you sign a new deal?'))careerCreate()">New career</button></details>`;
+ <details><summary>Standings &amp; schedule</summary>${seasonTable(['Team','W','L'],table.map(r=>`<tr><td>${teamName(careerClub(r.id))}</td><td>${r.w}</td><td>${r.l}</td></tr>`))}
+ ${s.weeks.map((week,w)=>{const game=week.find(a=>a.ids.includes(s.id));return game?`<p>${weekName(w)} • ${game.ids.map(i=>careerClub(i).code).join(' vs ')} &nbsp; ${game.score?.join(' – ')||''}</p>`:''}).join('')}</details>
+ <details><summary>Career history &amp; settings</summary>${c.history.map(h=>`<p>Year ${h.year} • ${cities[h.club].city} ${h.w}–${h.l} ${h.ring?'• Champions':''}</p>`).join('')}<button class="btn alt" onclick="startScene('sign',careerHub)">Replay entrance</button> <button class="btn alt" onclick="if(confirm('Start over in high school? Choosing Suit up replaces the current QB save.'))careerCreate()">New career</button></details>`;
  seasonPage(html)
 }
 function careerLog(c){
- return c.log.length?seasonTable(['Year','Week','Team','Opp','Result','Cmp/Att','Pass','Rush','TD','INT','XP'],c.log.map(r=>`<tr><td>${r.year}</td><td>${r.week+1}</td><td>${cities[r.club].code}</td><td>${cities[r.o].code}</td><td>${r.score}–${r.against}</td><td>${r.cmp}/${r.att}</td><td>${r.pass}</td><td>${r.rush}</td><td>${r.td}</td><td>${r.lost}</td><td>${r.xp}</td></tr>`)):'<p>Play your debut to record your first stats.</p>'
+ return c.log.length?seasonTable(['Year','Week','Team','Opp','Result','Cmp/Att','Pass','Rush','TD','INT','XP'],c.log.map(r=>`<tr><td>${r.level==='prep'?'HS':r.level==='college'?'COL':r.year}</td><td>${r.week+1}</td><td>${careerClub(r.club,r.level||'pro').code}</td><td>${careerClub(r.o,r.level||'pro').code}</td><td>${r.score}–${r.against}</td><td>${r.cmp}/${r.att}</td><td>${r.pass}</td><td>${r.rush}</td><td>${r.td}</td><td>${r.lost}</td><td>${r.xp}</td></tr>`)):'<p>Play your debut to record your first stats.</p>'
 }
 function careerPlay(){if(season.live)seasonPlay();else startScene('game',seasonPlay)}
 
 function startScene(kind,done){
- const s=season,c=s.career,club=cities[s.id],last=c.log[0],opp=kind==='game'?fixture(s).ids.find(i=>i!==s.id):last?.o??(s.id+1)%8;
+ const s=season,c=s.career,club=careerClub(s.id),last=c.log[0],opp=kind==='game'?fixture(s).ids.find(i=>i!==s.id):last?.o??(s.id+1)%8;
  audio();hideTempo();
- match={season:true,side:0,teams:[club,cities[opp]],y:50,need:10};
+ match={season:true,side:0,teams:[club,careerClub(opp)],y:50,need:10};
  callSheet();$('#league').hidden=true;S.match=null;
  cinema={kind,t:0,done};
  ball.visible=firstDown.visible=scrimmage.visible=false;
  people.forEach(g=>{g.visible=false;g.userData.sh.visible=false});
  const panel=$('#cinema');panel.hidden=false;
- panel.querySelector('small').textContent=teamName(club)+'   /   YEAR '+c.year+'   /   QB '+c.num;
- const [title,line]=kind==='sign'?[c.name,c.year===1?'Signing day • The rookie takes the field':'A new season begins']:kind==='game'?[weekName(s.week)+' • '+club.code+' vs '+cities[opp].code,'Coach goal • '+careerGoal(s.week)]:[s.champ===s.id?'Champions':kind==='win'?'Victory':'Defeat',club.code+' '+last.score+' – '+last.against+' '+cities[opp].code+'   /   '+last.pass+' passing yards   /   +'+last.xp+' XP'];
+ panel.dataset.reel=kind==='sign'?(c.level||'pro'):kind;
+ panel.style.setProperty('--club',club.color);
+ const draft=c.draft;
+ const captions={
+  prep:['FRIDAY NIGHT  /  VARSITY',club.city,c.name+'   •   QB '+c.num+'   /   Senior season'],
+  college:['LETTER OF INTENT',club.city,'Signed   /   '+c.name+'   •   '+club.style],
+  draft:[draft?.label||'Draft day',club.city+' '+club.name,c.name+'   /   QB   /   '+(c.school!=null?careerClub(c.school,'college').city:'')],
+  pro:['PLAYER PERSONNEL   /   YEAR '+c.year,c.name,teamName(club)+'   •   QB '+c.num],
+  game:[chapter(c)+'   /   '+weekName(s.week),club.code+'  vs  '+careerClub(opp).code,careerGoal(s.week)],
+  win:[s.champ===s.id?'CHAMPIONS':'FINAL   /   WIN',club.code+' '+last?.score+' – '+last?.against+' '+careerClub(opp).code,c.name+'   /   '+last?.pass+' YDS   /   '+last?.td+' TD'],
+  loss:['FINAL   /   LOSS',club.code+' '+last?.score+' – '+last?.against+' '+careerClub(opp).code,last?.cmp+' of '+last?.att+'   /   '+last?.pass+' YDS   /   '+last?.lost+' INT']
+ };
+ const [stamp,title,line]=captions[panel.dataset.reel];
+ panel.querySelector('small').textContent=stamp;
  panel.querySelector('h2').textContent=title;panel.querySelector('p').textContent=line;
- ambience(true);tone(196,.25,'sine',.05,392);playScene(0)
+ 
+ambience(true);tone(196,.25,'sine',.05,392);playScene(0)
 }
 function endScene(){
  if(!cinema)return;
@@ -1669,7 +1727,7 @@ function endScene(){
 function playScene(dt){
  const a=cinema,t=a.t+=dt;if(t>=7)return endScene();
  frameDt=dt;S.t=t;atmosphere(dt);
- const win=a.kind==='win',loss=a.kind==='loss',intro=a.kind==='sign',game=a.kind==='game';
+ const draft=a.kind==='draft',win=a.kind==='win',loss=a.kind==='loss',intro=a.kind==='sign'||draft,game=a.kind==='game';
  const z=loss?2*t:win?0:13-3.6*Math.min(t,3.6),stride=loss?2:win||t>=3.6?0:-3.6;
  const actor=(g,x,y,i,face,speed)=>{
   g.visible=true;g.userData.rot=face;
@@ -1691,14 +1749,161 @@ function playScene(dt){
   actor(g,lerp(side*d*1.9,2.3*Math.sin(angle),h),z+lerp(1.2*d,-2.5*Math.cos(angle),h),i+1,loss?Math.PI:lerp(-side*.21,Math.PI-angle,h),stride)
  });
  const zoom=clamp(1.2/cam.aspect,1,1.9);
- if(t<2.35){cam.position.set(5-t*1.6,1.05+t*.3,z+(loss?6:-6)*zoom);cam.lookAt(0,1,z);cam.fov=36}
+ if(draft){const arc=t<3.5?.53-t*.19:Math.PI+(t-5)*.29;cam.position.set(Math.sin(arc)*3.5*zoom,t<3.5?1.36:1.16,z+Math.cos(arc)*3.5*zoom);cam.lookAt(0,1.25,z);cam.fov=t<3.5?35:41}
+ else if(t<2.35){cam.position.set(5-t*1.6,1.05+t*.3,z+(loss?6:-6)*zoom);cam.lookAt(0,1,z);cam.fov=36}
  else if(t<4.6){cam.position.set(-2.4+(t-2.35)*.62,1.5,z+(loss?-3:3)*zoom);cam.lookAt(0,1.41,z);cam.fov=30}
  else if(game){
   cam.position.set((t-5.8)*2.6,6.6-(t-4.6)*.6,z+4.9*zoom);cam.lookAt(0,.8,z-1.1);cam.fov=49
  }
  else{const angle=(t-5.8)*.49;cam.position.set(Math.sin(angle)*4.3*zoom,1.35+(t-4.6)*.28,z+(loss?1:-1)*Math.cos(angle)*4.3*zoom);cam.lookAt(0,1.28,z);cam.fov=33}
  cam.updateProjectionMatrix();renderer.render(scene,cam);
- $('#cinema i').style.transform='scaleX('+t/7+')'
+ $('#cinema i').style.transform='scaleX('+t/7+')';$('#cinema').style.setProperty('--rise',Math.max(0,1-t*2.8)*32+'px')
+}
+
+
+function cadence(m,ai){
+ const r=ai.random(),drain=m.q===4&&m.rolling&&m.score[1]>m.score[0]&&m.t<125;
+ const wait=drain?cpuPace(m):ai.urgent?.55+r*1.1:1.25+r*2.7;
+ return Math.min(wait,Math.max(.05,m.pc-.15),m.cpuWait??Infinity)
+}
+function cpuPocket(){
+ const {P:p,ai,line:l,t}=S;
+ if(p.C.run||p.escape||t<.38)return;
+ const hot=l.nearest<4.2||S.extraRush&&t>.62;
+ if(!hot&&t<ai.bootAt&&!(ai.reads>=3&&t>1.5))return;
+ const room=dir=>Math.min(...S.unit.map(a=>Math.hypot(a.x+a.vx*.29-(l.qb.x+dir*6),a.z+a.vz*.29-l.qb.z)));
+ const left=room(-1),right=room(1);
+ if(Math.max(left,right)<1.25&&!hot)return;
+ const dir=Math.abs(left-right)<.9?(ai.preference<2?-1:1):left>right?-1:1;
+ breakPocket(dir);
+ if(p.escape)ai.next=Math.max(ai.next,t+(hot?.42:1.15))
+}
+function qbOnly(){return !!(match?.season&&season?.career)}
+function sidelineKick(type){
+ const m=match,i=m.side,who=m.teams[i].code,dist=m.y+17;
+ if(type==='ko'){
+  m.kick=null;m.y=clamp(75+Math.round((Math.random()-.5)*18),55,87);
+  m.need=10;m.d=1;logPlay(who+' takes over at '+positionText(m.y))
+ }else{
+  if(type==='punt'){
+   const net=Math.round(35+Math.random()*17);
+   stat(m.box[i],22,'punts');stat(m.box[i],22,'puntY',net);
+   logPlay(who+' punts '+net+' yd');changeSide(m.y<=net?80:100-m.y+net)
+  }else{
+   const pat=type==='pat',good=Math.random()<(pat?.955:clamp(.96-Math.max(0,dist-32)*.017,.12,.96));
+   stat(m.box[i],22,pat?'xpa':'fga');
+   if(good){m.score[i]+=pat?1:3;stat(m.box[i],22,pat?'xp':'fg')}
+   logPlay(who+' • '+(pat?'Extra point':dist+' yd field goal')+(good?' good':' missed'));
+   m.td=false;changeSide(pat||good?75:Math.min(80,100-m.y-7));if(pat||good)kickoff()
+  }
+  if(type!=='pat'){tickMatch(5);m.plays[i]++}
+ }
+ checkPeriod();newDown(m,false)
+}
+function sideline(){
+ const m=match;
+ for(let j=0;!m.over&&(m.td||m.kick||m.side)&&j<180;j++){
+  if(m.td||m.kick){sidelineKick(m.td?'pat':'ko');continue}
+  if(m.d===4&&m.need>2&&!(m.q===4&&m.score[1]<m.score[0]&&m.t<35)){
+   sidelineKick(m.y+17<=kickingRange(1)?'fg':'punt');continue
+  }
+  const r=Math.random(),urgent=(m.q===2||m.q===4)&&m.t<30;
+  if(urgent&&m.t<6&&m.y+17<=kickingRange(1)&&!(m.q===4&&m.score[0]-m.score[1]>3)){sidelineKick('fg');continue}
+  const turnover=r<.037,pass=urgent||Math.random()>m.teams[1].run,miss=pass&&r<.39;
+  const gain=turnover||miss?0:Math.round(pass?Math.random()**1.8*25:Math.random()*12-1.7);
+  const net=Math.min(gain,m.y),box=m.box[1];
+  if(pass){stat(box,21,'att');if(turnover)stat(box,21,'lost');else if(!miss){stat(box,21,'cmp');stat(box,21,'pass',net);if(net===m.y)stat(box,21,'ptd')}}
+  else{stat(box,2,'carries');stat(box,2,'rush',net)}
+  playOutcome(gain,urgent?4:6+Math.floor(Math.random()*6),turnover?'Turnover':miss?'Incomplete':(pass?'Pass ':'Run ')+gain+' yd',turnover,m.y,false)
+ }
+}
+
+const prepClubs=[
+ ['West Ridge','Owls','WRH','#854141'],['Union Park','Rams','UPH','#226b59'],['Pine Creek','Foxes','PCH','#b84d18'],['Harbor High','Pilots','HBR','#354289'],
+ ['Lakeview','Bears','LVH','#00768c'],['Oak Hill','Hornets','OAK','#905211'],['Mesa High','Hawks','MSH','#73316a'],['South End','Dogs','SEH','#306097']
+];
+const campusClubs=[
+ ['Iron County','Miners','ICU','#a13f25'],['Eastgate','Knights','EGU','#385697'],['Prairie A&M','Bison','PAM','#874526'],['Bay State','Gulls','BAY','#167361'],
+ ['Great Lakes','Wolves','GLU','#375799'],['Atlantic Tech','Mariners','ATM','#00767a'],['Red Rock','Scorpions','RRU','#9d2b41'],['Crown U','Royals','CRU','#593a94']
+];
+function careerClub(id,stage=season?.career?.level||'pro'){
+ const row=(stage==='prep'?prepClubs:stage==='college'?campusClubs:[])[id];
+ if(!row)return cities[id];
+ const [city,name,code,color]=row;return {...cities[id],city,name,code,color,schoolId:id}
+}
+function chapter(c){
+ return c.level==='prep'?'High school · Senior year':c.level==='college'?'College · Draft year':'Pro year '+c.year
+}
+function gradeTape(c){
+ const rows=c.log.filter(r=>r.level===c.level),n=rows.length;
+ if(!n)return 0;
+ const total=k=>rows.reduce((s,r)=>s+Number(r[k]||0),0);
+ const production=(total('pass')+total('rush'))/n*(90/season.length)**.55;
+ return Math.round(clamp(10+Math.min(30,production*.22)+20*total('cmp')/Math.max(8*n,total('att'))+Math.min(24,13*total('td')/n)+12*total('won')/n+5*total('goal')/n-11*total('lost')/n,0,99))
+}
+const collegeCut=[0,20,32,43,54,63,72,82];
+function draftBoardQB(c){
+ const grade=gradeTape(c),pick=grade<26?0:clamp(1+Math.round((88-grade)*.88),1,56);
+ const id=pick?(pick-1)%8:(c.style+season.id+3)%8;
+ return {grade,pick,id,label:pick?'Round '+Math.ceil(pick/8)+' · Pick '+pick:'Undrafted · Camp invitation'}
+}
+function pathBoard(){
+ const s=season,c=s.career,prep=c.level==='prep',college=c.level==='college';
+ if(!prep&&!college)return c.draft?`<p class="tapeLine">${careerClub(c.prep,'prep').city} → ${careerClub(c.school,'college').city} → ${cities[c.draft.id].city} / ${c.draft.label}</p>`:'';
+ const grade=gradeTape(c),ready=s.week===s.weeks.length,report=draftBoardQB(c);
+ const intro=`<section class="tapeBoard"><small>${prep?'RECRUITING FILE':'SCOUT REPORT'} &nbsp; / &nbsp; GAME ${s.week} OF ${s.weeks.length}</small><h2>${grade} <small>/ 99 &nbsp; FILM GRADE</small></h2><p>Earn a higher grade with yards, completions, touchdowns, wins and weekly goals. Interceptions hurt your grade.</p>`;
+ if(prep)return intro+`<h3>${ready?'Signing day':'College interest'}</h3><p>${ready?'Pick an offer to commit.':'Offers become final after four games.'}</p><div class="offersQB">${collegeCut.map((cut,i)=>{
+ const t=careerClub(i,'college'),open=grade>=cut;
+ return `<button style="--ink:${t.color}" ${ready&&open?'':'disabled'} onclick="advancePath(${i})"><strong>${teamName(t)}</strong><span>${t.style}</span><b>${!open?'Needs '+cut:ready?'Sign →':cut?'In range':'Open tryout'}</b></button>`
+ }).join('')}</div></section>`;
+ return intro+`<h3>${ready?teamName(cities[report.id]):'Draft projection'}</h3><p>${s.week?report.label:'Play your first college game for a projection.'}</p>${ready?'<button class="btn" onclick="advancePath()">Join '+cities[report.id].city+' →</button>':'<p>Six games to impress scouts. Eight picks per round. A grade below 26 earns a tryout instead.</p>'}</section>`
+}
+function advancePath(id){
+ const s=season,c=s.career;if(s.week!==s.weeks.length)return;
+ const prep=c.level==='prep';
+ if(prep){
+  if(!campusClubs[id]||gradeTape(c)<collegeCut[id])return;
+  c.prep=s.id;c.school=id;c.level='college'
+ }else if(c.level==='college'){
+  c.draft=draftBoardQB(c);id=c.draft.id;c.level='pro';c.year=1
+ }else return;
+ c.focus=null;c.trust=25;
+ season=makeSeason(id,s.length);season.career=c;
+ if(prep)season.weeks.length=6;
+ saveSeason();startScene(prep?'sign':'draft',careerHub)
+}
+
+const localMarks=[
+ 'M2 6H32V15H23V23H17V31H11V21H6V15H2Z',
+ 'M2 30V13H10V30ZM13 30V5H16V0H18V5H21V30ZM24 30V10H31V30Z',
+ 'M0 1L10 10L17 8L24 10L34 1L29 14L23 17L21 30H13L11 17L5 14Z',
+ 'M0 27L14 3L18 11L23 6L34 27ZM9 21H24L21 15L18 19L14 13Z',
+ 'M0 7H22L30 15L22 24H9L6 20H20L24 15L20 11H3ZM0 14H19V17H2Z',
+ 'M0 12Q12 -3 32 7Q18 4 18 15Q24 9 34 15Q20 16 17 28Q14 13 0 20Q7 12 14 13Q11 7 0 12Z',
+ 'M7 29Q-1 18 12 7L11 16L21 0Q32 14 23 18L31 12Q34 24 23 30L18 21L13 30Z',
+ 'M0 6H33L24 13H10ZM6 16H23L16 22H12ZM12 25H19L16 31Z'
+];
+function helmet(i){
+ const t=cities[i];
+ return `<svg viewBox="0 0 130 100" aria-hidden="true"><g stroke="#142033" stroke-width="3" stroke-linejoin="round">
+ <path fill="${t.color}" d="M12 72C-8 11 60 -17 92 23L106 42L81 46L94 78L68 93L47 84Z"/>
+ <path fill="none" stroke="#fff4d6" stroke-width="5" d="M52 7Q80 9 93 43"/>
+ <path fill="none" d="M74 52L115 58L122 90L94 92L68 77M73 64L117 68M83 54L104 91M94 91L91 68"/>
+ <path fill="#fff5d9" stroke="none" fill-rule="evenodd" transform="translate(24 28) scale(1.15)" d="${localMarks[i]}"/>
+ <circle fill="#e9debe" cx="61" cy="67" r="6"/><circle cx="61" cy="67" r="2"/>
+ <path fill="none" stroke="white" stroke-width="2" opacity=".5" d="M16 35Q23 17 43 14"/></g></svg>`
+}
+function program(mode){
+ const game=mode==='game',fr=mode==='front';
+ const teamCard=(t,i)=>{
+  const save=game?null:season?.id===i?season:store.get((fr?franchiseKey:seasonKey)+i);
+  const label=game?(selected[0]===i?'YOU':selected[1]===i?'CPU':t.book[0].n):save?fr?'Y'+save.franchise.year+' / '+(save.franchise.pool.length?'Draft':save.week===16?'Final':weekName(save.week)):save.week>=16?'Final':weekName(save.week):fr?'Take over':'Start season';
+  return `<button class="clubPrint ${game&&selected[pickSide]===i?'inked':''}" style="--ink:${t.color}" onclick="${game?'pickCity':fr?'openFranchise':'openSeason'}(${i})"><small>0${i+1} / ${t.code}</small>${helmet(i)}<span>${t.city}</span><strong>${t.name}</strong><em>${t.style}</em><b>${label} ↗</b></button>`
+ };
+ const matchup=selected.map((id,i)=>`<button class="${i===pickSide?'active':''}" onclick="pickSide=${i};teamPicker()"><small>${i?'AWAY / CPU':'HOME / YOU'}</small>${cities[id].city} <i>${cities[id].name}</i></button>`);
+ return `<section class="program"><header><b>SR</b><strong>${game?'Sunday slate':fr?'Front office':'Season pass'}</strong><small>VOL. 08<br>CLUB GUIDE</small></header>
+ ${game?`<div class="matchSlip">${matchup[0]}<i>vs.</i>${matchup[1]}</div>`:`<p>${fr?'Draft a roster, work the cap and run the club.':'Home and away. Fourteen games. Four playoff spots.'} Each club saves separately.</p>`}
+ <div class="clubList">${cities.map(teamCard).join('')}</div></section>`
 }
 
 function broadcastHUD(){
@@ -1731,7 +1936,7 @@ function throwTo(power=passPower(),target=-1){
  if(S.P.C.run)return;
  if(!canPass())return;
  S.passBase=target>=0?leadPass(target,power):throwAt(S.P,aim[0],aim[1],S.t,power);
- const {th,out}=resolvePass(S.passBase,settings.catchStyle??0);
+ const {th,out}=resolvePass(S.passBase,qbOnly()?(S.passBase.sep<5?1:3):settings.catchStyle??0);
  launch(th,out);
 }
 function finish(msg,ev){
@@ -1836,7 +2041,7 @@ function stepFree(dt){
   const pace=lerp(c.side==='o'?style.pace:1,1,smooth(S.tc/.9));
   const speed=(c.side==='o'?(S.P.C.run?8.85:7.85):7.3)*pace*(1+.12*(c.ath||0));
   const f=1-Math.exp(-h*5.2);
-  if(hasRunner())carry(F,h,pace);else if(S.defending)cpuCarry(F,speed,f);else{c.vx=lerp(c.vx,0,f);c.vz=lerp(c.vz,forward*speed*(F.wrap?.25:1),f)}
+  if(hasRunner())carry(F,h,pace);else if(S.defending||qbOnly()&&c.side==='o')cpuCarry(F,speed,f);else{c.vx=lerp(c.vx,0,f);c.vz=lerp(c.vz,forward*speed*(F.wrap?.25:1),f)}
   c.x+=c.vx*h;c.z+=c.vz*h;
   const pursuers=F.all.filter(a=>a.side!==c.side);
   const reserved=new Set();
@@ -2124,7 +2329,7 @@ function person(col,hel,fade){
  u.paint=()=>{
   const color=matchColors()[homeTeam!==!!S.defending?0:1];jersey.color.set(color);if(homeTeam)visor.emissive.set(profile.visor).multiplyScalar(.3);
   const side=homeTeam!==!!S.defending?0:1;
-  const paintKey=[color,profile.num,profile.name,profile.team,match?.season&&season?.career?.num,match?.teams[side].code,match?.season,hero&&!!S.st,match?.season?seasonName(cities.indexOf(match.teams[side]),hero&&S.st?22:id):''].join('|');
+  const paintKey=[color,profile.num,profile.name,profile.team,match?.season&&season?.career?.num,match?.teams[side].code,match?.season,hero&&!!S.st,match?.season?seasonName(match.teams[side].schoolId??cities.indexOf(match.teams[side]),hero&&S.st?22:id):''].join('|');
   if(u.paintKey===paintKey)return;
   u.paintKey=paintKey;
   const c=cloth.image.getContext('2d');c.setTransform(cloth.image.width/2048,0,0,cloth.image.height/768,0,0);
@@ -2133,7 +2338,7 @@ function person(col,hel,fade){
   c.strokeStyle='#071b36';c.lineWidth=12;c.lineJoin='round';c.textAlign='center';
   for(let x of [0,1024,2048]){
     c.font='900 423px Arial';c.strokeText(hero?(match?.season?(S.st?3:season?.career&&!S.defending?season.career.num:12):profile.num):squad[id],x,585,460);c.fillText(hero?(match?.season?(S.st?3:season?.career&&!S.defending?season.career.num:12):profile.num):squad[id],x,585,460);
-    c.font='bold 65px Arial';c.fillText(x===1024?(match?.teams[homeTeam!==!!S.defending?0:1].name||(homeTeam?profile.team:'WOLVES')).toUpperCase():match?.season?seasonName(cities.indexOf(match.teams[homeTeam!==!!S.defending?0:1]),hero&&S.st?22:id).toUpperCase():hero?profile.name:['COLE','DAY','BELL','REED','HILL','FOX','WEST'][id%7],x,199,390)
+    c.font='bold 65px Arial';c.fillText(x===1024?(match?.teams[homeTeam!==!!S.defending?0:1].name||(homeTeam?profile.team:'WOLVES')).toUpperCase():match?.season?seasonName(match.teams[homeTeam!==!!S.defending?0:1].schoolId??cities.indexOf(match.teams[homeTeam!==!!S.defending?0:1]),hero&&S.st?22:id).toUpperCase():hero?profile.name:['COLE','DAY','BELL','REED','HILL','FOX','WEST'][id%7],x,199,390)
   }
   for(let i=0;i<40;i++){c.fillStyle='rgba(0,0,0,.09)';c.beginPath();let x=i*53;c.moveTo(x,720);c.lineTo(x+40,693);c.lineTo(x+50,490+i%7*30);c.fill()}
   cloth.needsUpdate=true
@@ -2508,11 +2713,12 @@ function banner(){
   const meter=$('#chargeTrack');meter.hidden=!S.charge;
   if(S.modal){}
   else if(S.charge){const power=passPower();t=passLabel(power);n=Math.round(power*100)+'%';s='Release to throw • '+(S.line?.nearest<2?'Pressure!':S.charge.target>=0?(S.charge.numbered?'WASD to lead ':'Leading ')+P.rec[S.charge.target].tag:P.drill?'Scramble drill':'Drag to aim');meter.firstElementChild.style.transform='scaleX('+power+')';c='g'}
-  else if(onDefense()){t=defName(S.unit[S.pick]);n=S.noteEnd>S.t?S.note:p==='pre'?'Snap in '+Math.ceil(S.cd):p==='fly'?'Ball in air':p==='catch'?'Pursuit':P.drill?'Scramble drill':'Live';s=p==='pre'?'Tap a defender • Space to start':p==='fly'?'C to switch • E to intercept':'WASD to move • Space to tackle';c='g'}
+  else if(onDefense()){t=defName(S.unit[S.pick]);n=S.noteEnd>S.t?S.note:p==='pre'?'At the line':p==='fly'?'Ball in air':p==='catch'?'Pursuit':P.drill?'Scramble drill':'Live';s=p==='pre'?'C to switch • B to blitz • Watch the snap':p==='fly'?'C to switch • E to intercept':'WASD to move • Space to tackle';c='g'}
   else if(S.defending&&hasRunner()){t='INTERCEPTION';n=Math.round(S.F.runner.z-S.F.startZ)+' yd';s='Return • WASD to steer • Shift to sprint';c='g'}
+  else if(p==='fly'&&S.passBase&&qbOnly()){t='Pass in flight';n=P.rec[S.th.i].tag;s='Watch the catch'}
   else if(p==='fly'&&S.passBase){t=passLabel(velocity(S.th.mode))+' • '+catchStyles[S.th.style].name;n='6–9';s=S.wr?(S.wr.timing!=null?'Hands up':(S.th.ta-S.t<=.32?'Space now!':'WASD to steer • Space to catch')):'C to switch to WR • Space to catch'}
   else if(p==='catch'&&S.F?.runner){t=S.F.ended||(S.F.wrap?'Wrapped up':'Live ball');n=Math.round(-S.F.runner.z)+' yd';s=hasRunner()?(matchMedia('(pointer:coarse)').matches?'Drag to steer • Hold Sprint':'Steer with A / D • Shift to sprint'):S.F.broke?S.F.broke+' tackles broken':''}
-  else if(p=='pre'){t=S.checkNote||S.drive?.name||'Study the play';n=clockTeam()?'Space to snap':'Ball snaps in '+Math.max(0,Math.ceil(S.cd));s=clockTeam()?P.C.keeper?'QB keeper • WASD to steer':P.C.run?'Handoff • WASD to steer':'WASD move • Shift sprint • R scramble':'Space to snap • WASD moves QB'}
+  else if(p=='pre'){t=S.checkNote||S.drive?.name||'Study the play';n=clockTeam()?'Space to snap':'Ball snaps in '+Math.max(0,Math.ceil(S.cd));s=clockTeam()?P.C.keeper?'QB keeper • WASD to steer':P.C.run?qbOnly()?'Hand off to your back':'Handoff • WASD to steer':'WASD move • Shift sprint • R scramble':'Space to snap • WASD moves QB'}
   else if(p==='live'&&(P.drill||S.scrambling||P.rollUntil>S.t)){
    t=P.drill?'Scramble drill':'Scramble';n=Math.max(0,wz(qbPx()[1])).toFixed(1)+' yd to line';s=numbered()?hint:'Hold and release to throw • Cross the line to run';c='g'
   }
@@ -2540,7 +2746,7 @@ function update(dt){
         const pause=!S.defending&&useFreeze()&&!S.unpaused&&!S.P.C.run,stop=pause?S.P.pro.t:Infinity;
         if(!S.P.drill&&S.P.steps&&!S.P.escape&&S.t-S.forecastAt>.24&&S.P.sack-S.t>1)forecast(S.P,S.t);
         const until=Math.min(S.t+dt,stop);
-        if(!S.defending)steerPocket(S.P,S.t,until-S.t);
+        if(S.defending)cpuPocket();else steerPocket(S.P,S.t,until-S.t);
         
         const hit=stepLine(S.P,S.t,until-S.t);
         if(hit==null)checkFlush(S.P,until,S.line);
@@ -2687,8 +2893,8 @@ function refresh(){
  $('#record').textContent=profile.snaps?Math.round(profile.iq/profile.snaps)+' QB IQ  /  '+profile.snaps+' SNAPS':'ROOKIE SEASON';
  const journey=store.get(careerKey)?.career;
  $('#career').textContent=journey?'Continue QB career →':'Start QB career →';
- if(journey)$('#road').textContent=journey.name+' • Year '+journey.year+' • '+journey.xp+' XP';
- else $('#road').textContent='Create your quarterback • Earn a starting job • Chase a championship';
+ if(journey)$('#road').textContent=journey.name+' • '+chapter(journey)+' • '+journey.xp+' XP';
+ else $('#road').textContent='Friday nights to draft day • QB only';
  people.forEach(g=>g.userData.paint());portrait()
 }
 function portrait(){
@@ -2855,6 +3061,7 @@ function beginDuel(){duel={score:[0,0],seed:Math.floor(Math.random()*1e9)};hando
 bind('#duel',beginDuel);
 // Open-field controls use field coordinates; the chase camera stays north-up.
 function hasRunner(){
+ if(qbOnly()&&!S.qbRun)return false;
  return S.ph==='catch'&&S.F?.runner?.side===(S.defending?'d':'o')&&!S.F.ended&&!S.review
 }
 const maneuvers={left:[.37,17,-1],right:[.37,17,1],spin:[.58,25,0],arm:[.46,19,0]};
@@ -3031,8 +3238,9 @@ function setupMatch(){
  match=null;show('league');pickSide=0;teamPicker()
 }
 function teamPicker(){
- const host=$('#league');
- host.innerHTML='<div class="mast">SECOND READ &nbsp; / &nbsp; CITY LEAGUE <button class="btn alt" onclick="quit()">Menu</button></div><h2>Choose your matchup</h2><div class="sides">'+selected.map((id,i)=>'<button class="team '+(i===pickSide?'chosen':'')+'" onclick="pickSide='+i+';teamPicker()"><small>'+(i?'CPU OPPONENT':'YOUR TEAM')+'</small><b>'+teamName(cities[id])+'</b>'+cities[id].style+'</button>').join('')+'</div><p>Pick '+(pickSide?'your opponent':'your team')+' below. Select either side above to change it.</p><div class="cityGrid">'+cities.map((t,i)=>'<button class="team '+(selected[pickSide]===i?'chosen':'')+'" onclick="pickCity('+i+')"><i style="background:'+t.color+'">'+t.code+'</i><b>'+t.city+'</b>'+t.name+' · '+t.style+'</button>').join('')+'</div><div class="row"><label>Quarter length <select id="duration"><option value="90">90 seconds</option><option value="180">3 minutes</option><option value="300">5 minutes</option></select></label><button class="btn" onclick="startMatch(+document.getElementById(\'duration\').value)">Receive first →</button><button class="btn alt" onclick="startMatch(+document.getElementById(\'duration\').value,true)">Defend first</button></div><p class="mut">Four quarters. Play both sides of the ball. The clock advances on plays and short huddles. Ties go to paired overtime drives.</p>'
+ const host=$('#league'),duration=$('#duration')?.value||90;
+ host.innerHTML=`<div class="mast">SECOND READ &nbsp; / &nbsp; CITY LEAGUE <button class="btn alt" onclick="quit()">Menu</button></div>${program('game')}<div class="row"><label>Quarter length <select id="duration"><option value="90">90 seconds</option><option value="180">3 minutes</option><option value="300">5 minutes</option></select></label><button class="btn" onclick="startMatch(+document.getElementById('duration').value)">Receive first →</button><button class="btn alt" onclick="startMatch(+document.getElementById('duration').value,true)">Defend first</button></div>`;
+ $('#duration').value=duration
 }
 function pickCity(i){
  const other=1-pickSide,duration=$('#duration').value;
@@ -3040,7 +3248,7 @@ function pickCity(i){
  selected[pickSide]=i;pickSide=1;teamPicker();$('#duration').value=duration
 }
 function startMatch(length=90,defFirst=false,careerSeason=false){
- match={teams:selected.map(i=>cities[i]),score:[0,0],q:1,t:length,length,first:defFirst?1:0,side:defFirst?1:0,y:75,d:1,need:10,logs:[],timeout:[3,3],plays:[0,0],yards:[0,0],ot:0,over:false,prev:[],td:false};
+ match={teams:selected.map(i=>careerSeason&&season?.career?careerClub(i):cities[i]),score:[0,0],q:1,t:length,length,first:defFirst?1:0,side:defFirst?1:0,y:75,d:1,need:10,logs:[],timeout:[3,3],plays:[0,0],yards:[0,0],ot:0,over:false,prev:[],td:false};
  people.forEach(g=>g.userData.paint());audio();kickoff();if(careerSeason){match.season=true;match.box=[{},{}];loadUnits(match);checkpoint()}kickSetup('ko')
 }
 function trackKneel(){if(match.season){stat(match.box[match.side],21,'carries');stat(match.box[match.side],21,'rush',-1)}}
@@ -3133,10 +3341,11 @@ function scoreboard(m){
  return '<div class="mast">CITY LEAGUE &nbsp; / &nbsp; '+(m.over?'FINAL':clockLabel(m))+'<button class="btn alt sm" onclick="quit()">Menu</button></div><div class="sides scorebar">'+m.teams.map((t,i)=>'<div style="border-left:6px solid '+t.color+'"><strong>'+m.score[i]+'</strong><small>'+(i?'CPU':'YOU')+(m.side===i&&!m.over?' • BALL':'')+'</small><b>'+teamName(t)+'</b></div>').join('')+'</div>'
 }
 function huddle(){
- hideTempo();
+ hideTempo();if(qbOnly())sideline();
  if(!match.over){loadUnits(match);match.pc??=25}checkpoint();
  S={ph:'idle'};ambience(false);show('league');
  const m=match,host=$('#league'),you=m.teams[0],cpu=m.teams[1];let html=scoreboard(m);if(m.season)html=html.replace('>Menu<','>Save &amp; exit<').replace('CITY LEAGUE',weekName(season.week-(m.recorded?1:0)).toUpperCase());
+ if(m.over&&qbOnly()){careerHub();return}
  if(m.over&&m.season){html+='<h2>'+(m.score[0]>m.score[1]?'Victory':'Defeat')+'</h2><button class="btn" onclick="quit()">Continue season →</button> <button class="btn alt" onclick="statTeam=season.id;statGame=season.week-1;seasonHub(\'Player stats\')">'+(season.career?'Career report':'Box score')+'</button>'}
  else if(m.over){
   html+='<h1 class="winner">'+(m.score[0]>m.score[1]?'Victory':'Defeat')+'</h1><p>'+m.teams.map((t,i)=>t.code+' • '+m.plays[i]+' plays / '+m.yards[i]+' yards').join(' &nbsp; | &nbsp; ')+'</p><button class="btn" onclick="startMatch(match.length)">Rematch</button> <button class="btn alt" onclick="setupMatch()">Change teams</button>'
@@ -3158,6 +3367,7 @@ function huddle(){
  }
  html+='<div class="history"><small>PLAY LOG</small>'+m.logs.slice(0,m.over?80:6).map(l=>'<div>'+l+'</div>').join('')+'</div>';
  if(!m.over){
+   if(qbOnly()&&m.logs.length)html='<div class="sidelineNote">'+m.logs.slice(0,3).reverse().join(' &nbsp; / &nbsp; ')+'</div>'+html;
    html='<div class="scoreline"><strong>'+scoreText(m)+' &nbsp; • &nbsp; '+clockLabel(m)+'</strong>'+(m.side===0&&!m.kick?passSwitch():'')+'<button class="btn alt" onclick="quit()">'+(m.season?'Save &amp; exit':'Menu')+'</button></div>'+html;
    if(m.logs.length)html+='<details><summary>Play log • '+m.logs[0]+'</summary>'+m.logs.slice(1,7).map(l=>'<p>'+l+'</p>').join('')+'</details>'
  }
@@ -3242,7 +3452,10 @@ function setUnit(){
  S.unit=db.map(([x,y],j)=>line.blitz.get(j)||playerBody(wx(x),wz(y),.455)).concat(line.dl.slice(0,4));
  S.unit.forEach((a,i)=>applyBody(a,rosterFor(0)?.[i<7?i+5:i+10]));S.unit.forEach((a,i)=>Object.assign(a,{index:i,ready:0,diveEnd:0,jumpEnd:0,cool:0}));
  S.pick=S.unit.slice(0,7).reduce((a,b)=>Math.abs(a.x)+Math.abs(a.z)*.2<Math.abs(b.x)+Math.abs(b.z)*.2?a:b).index;
- S.cd=8;S.camera=null;S.note='';S.noteEnd=0;S.sprint=false;
+ const bootChance=(match.teams[1].style==='Mobile pocket'?.49:.33)+(match.stayedIn||0)*.07;
+ const boot=!S.P.C.run&&(S.P.scn.k==='rollout'||S.ai.random()<(S.ai.urgent?.2:bootChance));
+ if(!S.P.C.run)match.stayedIn=boot?0:(match.stayedIn||0)+1;
+ S.ai.bootAt=boot?.39+S.ai.random()*.29:Infinity;S.cd=match.cpuWait=cadence(match,S.ai);S.camera=null;S.note='';S.noteEnd=0;S.sprint=false;
  tagSprites.forEach(o=>o.s.visible=false);
 }
 function onDefense(){if(S.st)return S.st.phase==='return'?!S.st.team&&!S.F.ended:!!S.st.team&&S.st.phase==='rush';return S.defending&&!S.review&&(['pre','live','fly'].includes(S.ph)||S.ph==='catch'&&S.F?.runner?.side==='o'&&!S.F.ended)}
@@ -3349,7 +3562,7 @@ function defHUD(){
 }
 function defKey(k){
  if(k==='v')toggleDefCam();else if(k==='c')nearestDefender();else if(k==='tab')switchTo((S.pick+1)%11);
- else if(k==='b')blitz();else if(k===' ')S.ph==='pre'?snap():tackle();
+ else if(k==='b')blitz();else if(k===' ')S.ph!=='pre'&&tackle();
  else if(k==='e')playBall()
 }
 function chooseOnField(){
@@ -3555,6 +3768,7 @@ function kickoff(safety=false){
  if(match.q<=4)match.kick=safety?'free':'normal'
 }
 function kickSetup(type){
+ if(qbOnly()){sidelineKick(type);huddle();return}
  hideTempo();
  $('#esc').textContent=match?.season?'Save & exit':'Esc · menu';
  const m=match,ko=type==='ko',punt=type==='punt',posts=!ko&&!punt,team=ko?1-m.side:m.side;
@@ -3892,7 +4106,7 @@ function seasonPlay(){
  if(!g){finishWeek();seasonHub();return}
  selected=[season.id,g.ids.find(id=>id!==season.id)];
  if(season.live){
-  match={...structuredClone(season.live),teams:selected.map(id=>cities[id])};
+  match={...structuredClone(season.live),teams:selected.map(id=>season.career?careerClub(id):cities[id])};
   audio();huddle()
  }else startMatch(season.length,g.ids[0]!==season.id,true)
 }
@@ -3991,10 +4205,7 @@ function seasonPage(html,franchise=!!season?.franchise){
 }
 function seasonSelect(){
  if(season?.franchise||season?.career)season=null;
- const slots=cities.map((t,i)=>season?.id===i?season:store.get(seasonKey+i));
- seasonPage('<h2>Pick your team</h2><p>Play every city at home and away. The top four make the playoffs. Each team has its own save.</p><div class="cityGrid">'+cities.map((t,i)=>{
-  const s=slots[i];return '<button class="team" onclick="openSeason('+i+')"><i style="background:'+t.color+'">'+t.code+'</i><b>'+teamName(t)+'</b>'+t.style+'<small class="slot">'+(s?(s.week>=16?'View results':'Resume • '+weekName(s.week)):'New season →')+'</small></button>'
- }).join('')+'</div><div class="row"><label>New season quarters <select id="seasonTime"><option value="90">90 seconds</option><option value="180">3 minutes</option><option value="300">5 minutes</option></select></label><button class="btn alt" onclick="restoreSeason()">Import backup</button></div><p class="mut">Saves stay in this browser. Export a backup before moving the game or clearing browser data.</p>')
+ seasonPage(program('season')+'<div class="row"><label>New season quarters <select id="seasonTime"><option value="90">90 seconds</option><option value="180">3 minutes</option><option value="300">5 minutes</option></select></label><button class="btn alt" onclick="restoreSeason()">Import backup</button></div><p class="mut">Saves stay in this browser. Export a backup before moving the game or clearing browser data.</p>')
 }
 function openSeason(id){
  const saved=season?.id===id?season:store.get(seasonKey+id);
@@ -4224,10 +4435,7 @@ function rosterAction(action,i,param){
 function tradeValue(p){return Math.round(overall(p)+.18*(p.cap-overall(p))-.7*Math.max(0,p.age-27))}
 function franchiseSelect(){
  if(!season?.franchise)season=null;
- seasonPage('<h2>Choose a franchise</h2><p>Scout rookies, trade picks and build a roster under a fictional salary cap. Each city has its own franchise save.</p><div class="cityGrid">'+cities.map((t,i)=>{
- const s=season?.id===i?season:store.get(franchiseKey+i);
- return '<button class="team" onclick="openFranchise('+i+')"><i style="background:'+t.color+'">'+t.code+'</i><b>'+teamName(t)+'</b>'+t.style+'<small class="slot">'+(s?'Resume • Year '+s.franchise.year+' • '+(s.franchise.pool.length?'Draft':s.week===16?'Final':weekName(s.week)):'Start franchise →')+'</small></button>'
- }).join('')+'</div><div class="row">New franchise quarters <select id="frTime"><option value="90">90 seconds</option><option value="180">3 minutes</option><option value="300">5 minutes</option></select><button class="btn alt" onclick="restoreFranchise()">Import backup</button></div>',true)
+ seasonPage(program('front')+'<div class="row">New franchise quarters <select id="frTime"><option value="90">90 seconds</option><option value="180">3 minutes</option><option value="300">5 minutes</option></select><button class="btn alt" onclick="restoreFranchise()">Import backup</button></div>',true)
 }
 function openFranchise(id){
  const saved=season?.franchise&&season.id===id?season:store.get(franchiseKey+id);
