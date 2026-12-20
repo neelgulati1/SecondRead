@@ -284,6 +284,15 @@ body:has(#game:not([hidden])){overflow:hidden}
 }
 @media(max-height:490px){#league.sheet:has(.playTray){max-height:62dvh}.sheet .scoreline button{padding:4px}}
 @media(max-width:470px){.playRow .defChoice span{display:none}.playRow button b{min-height:24px}.playRow button small,#checks .playRow button small{font-size:7px}}
+.passSwitch{display:inline-flex;gap:2px;background:#0b1327;border:1px solid #465774;padding:2px;border-radius:9px;flex:none}
+.passSwitch button{font:bold 12px system-ui;color:#c2cee3;background:transparent;border:none;border-radius:6px;cursor:pointer;padding:6px 11px}
+.passSwitch button[aria-pressed=true],#receiverPad .selectedTarget{color:#132038;background:#b6f774}
+#passChoice:empty{display:none}
+#receiverPad{touch-action:none;user-select:none}
+#receiverPad b{color:var(--gold)}
+#receiverPad .selectedTarget b{color:inherit}
+.sheet .scoreline{flex-wrap:wrap;gap:4px}
+@media(max-width:650px){.sheet .scoreline strong{flex-basis:100%}#receiverPad .btn{padding:7px 8px}}
 </style>
 </head>
 <body>
@@ -315,8 +324,8 @@ body:has(#game:not([hidden])){overflow:hidden}
   <details><summary>Controls</summary>
     <ol>
       <li>Scroll or use ↑ / ↓ to browse four calls at a time. Pick a card or press 1–4. On defense, press V to switch between chase and wide views.</li><li>At the line, press A for audibles or R for hot routes on pass plays. Pick the receiver and route. H opens hurry-up play selection after the whistle. The clock keeps moving. In 90-second quarters, the two-minute warning comes with 30 seconds left in the first and third quarters.</li><li>Predict coverage before the snap for the read grade. Skipping it earns 50/100. Select X, H, R, Y or Z to adjust that route. R is the running back.</li><li>When pressure forces you past either tackle behind the line, receivers break toward that side. Move with WASD or I/J/K/L. On touchscreens drag the pocket pad. Look left or right to draw safeties, then press P to pump fake. Q/E escape left or right. Press R to toggle scramble speed. C slides and G dives forward. Film room shows fastball windows and the model’s target.</li><li>After a catch or handoff, steer with WASD, arrows or the touch pad. Run straight automatically, hold Shift to sprint, Q/E to juke, Space to spin and F to stiff-arm. Watch the stamina bar.</li><li>Space: snap early. Esc: back to the menu.</li>
-      <li>WASD moves the QB. Hold Shift to sprint, press R to scramble, then C to slide or G to dive. You can pass on the move until you cross the line of scrimmage. Look with 1 / 2 / 3 or the arrow keys.</li>
-      <li>Aim the ring. Tap for a loft, hold briefly for touch or hold for 0.65 seconds for a bullet. Release to throw. The ball goes exactly where the ring is, so lead your receiver. With Assist on, small gold rings show where each receiver will be when the ball arrives and the ring snaps gently to them. Turn Assist off to aim with no help.</li>
+      <li>WASD moves the QB. Hold Shift to sprint, press R to scramble, then C to slide or G to dive. You can pass on the move until you cross the line of scrimmage. Look with the arrow keys and press 0 to center.</li>
+      <li>Choose Aim or Receivers before the snap. In Receivers mode, use the number above a receiver or their on-screen button to lead them. In Aim mode, point the ring at the catch spot. Tap for a loft, hold briefly for touch or hold for 0.65 seconds for a bullet. Release to throw. In Aim mode with Assist on, small gold rings show where each receiver will be when the ball arrives and the ring snaps gently to them. Turn Assist off to aim with no help.</li>
       <li>Only contact can cause a sack. Pick a catch before or during the pass. Press 4 to secure the ball, 5 to shield it, 6 to reach higher or 7 to catch in stride.</li><li>Freeze: off keeps the play live. Freeze: on stops it at the model’s throw and gives you the clock to aim.</li>
       <li>F / T lock bullet or loft. Press the same key again for hold controls. X: throw away. Enter: next play.</li>
     </ol>
@@ -352,10 +361,10 @@ body:has(#game:not([hidden])){overflow:hidden}
 <button class="btn" id="kAction" onclick="kickAction()">Kick</button>
 </div>
 <div class="g" id="hands"><strong>Catch</strong>
-    <button class="btn" onclick="chooseCatch(0)">4 Safe</button>
-    <button class="btn" onclick="chooseCatch(1)">5 Contested</button>
-    <button class="btn" onclick="chooseCatch(2)">6 Aggressive</button>
-    <button class="btn" onclick="chooseCatch(3)">7 Run after catch</button>
+    <button class="btn" onclick="chooseCatch(0)">6 Safe</button>
+    <button class="btn" onclick="chooseCatch(1)">7 Contested</button>
+    <button class="btn" onclick="chooseCatch(2)">8 Aggressive</button>
+    <button class="btn" onclick="chooseCatch(3)">9 Run after catch</button>
     <span id="catchTip"></span></div>
   <div class="g" id="defControls" hidden><span id="playerName"></span><button class="btn alt" id="defCamBtn" onclick="toggleDefCam()">Camera · V</button>
 <button id="startD" class="btn" onclick="snap()">Space • Ready</button>
@@ -368,11 +377,11 @@ body:has(#game:not([hidden])){overflow:hidden}
 <div class="g" id="moves" hidden><span>Auto-run • A / D to steer</span>
   <button class="btn" data-skill="left">Q Juke ←</button><button class="btn" data-skill="right">E Juke →</button><button class="btn" data-skill="spin">Space Spin</button><button class="btn" data-skill="arm">F Stiff arm</button><button class="btn" id="qbSlide" onclick="slideQB()" hidden>Slide · C</button><button class="btn" id="qbDive" onclick="diveQB()" hidden>Dive · G</button><button class="btn" id="boost">Shift Sprint</button><progress id="fuel" max="100" value="100" aria-label="Stamina"></progress></div>
   <div id="checks" hidden></div><div id="dock">
-<div class="g" id="pre"><span id="checkBtns" hidden><button class="btn" id="checkPlay" onclick="toggleChecks('calls')">Audible · A</button> <button class="btn" id="checkRoute" onclick="toggleChecks('routes')">Hot routes · R</button></span><select id="guess"></select><span id="edits"><select id="slot"></select><select id="route"></select><button class="btn" onclick="adjust('hot')">Hot route</button><button class="btn" onclick="adjust('motion')">Motion</button><button class="btn" onclick="adjust('protect')">Block RB</button><button class="btn" onclick="adjust('action')">Play action</button></span></div>
+<div class="g" id="pre"><span id="checkBtns" hidden><button class="btn" id="checkPlay" onclick="toggleChecks('calls')">Audible · A</button> <button class="btn" id="checkRoute" onclick="toggleChecks('routes')">Hot routes · R</button></span><span id="passChoice"></span><select id="guess"></select><span id="edits"><select id="slot"></select><select id="route"></select><button class="btn" onclick="adjust('hot')">Hot route</button><button class="btn" onclick="adjust('motion')">Motion</button><button class="btn" onclick="adjust('protect')">Block RB</button><button class="btn" onclick="adjust('action')">Play action</button></span></div>
 <div class="g" id="live"><button class="btn" onclick="pump()">Pump P</button><button class="btn" onclick="breakPocket(-1)">← Q</button><button class="btn" onclick="breakPocket(1)">E →</button><button class="btn" id="scrambleBtn" onclick="scrambleMode()">Scramble · R</button><button class="btn" id="earlySlide" onclick="commitQB('c')" hidden>Slide · C</button><button class="btn" id="earlyDive" onclick="commitQB('g')" hidden>Dive · G</button></div>
 <button id="camMode" class="btn alt sm">Camera</button>
     <div class="g"><button class="btn" id="bSnap">Snap now (Space)</button><button class="btn" id="bAway">Throw away</button></div>
-    <div class="g" id="look" hidden><span>Look</span><button class="btn" data-y="-.6"><b>1</b> Left</button><button class="btn" data-y="0"><b>2</b> Middle</button><button class="btn" data-y=".6"><b>3</b> Right</button></div>
+    <div class="g" id="receiverPad" hidden></div><div class="g" id="look" hidden><span>Look</span><button class="btn" data-y="-.6">← Left</button><button class="btn" data-y="0">0 Center</button><button class="btn" data-y=".6">Right →</button></div>
     <button class="btn alt" id="qbOptions" aria-expanded="false" onclick="this.setAttribute('aria-expanded',this.getAttribute('aria-expanded')!=='true')">Options</button><div class="g" id="extraOptions"><button class="btn" id="bMode">Hold to throw</button><button class="btn" id="bFrz">Freeze: off</button><button class="btn" id="bAssist">Assist: on</button><button class="btn" id="bSound">Sound: on</button><button class="btn" id="bRoutes">Routes: off</button></div>
     <div class="g" id="clkg" hidden><span>Decide</span><span id="clk"><button class="btn" data-c="0">∞</button> <button class="btn" data-c="5">5 s</button> <button class="btn" data-c="3">3 s</button> <button class="btn" data-c="1">1 s</button></span></div>
   </div>
@@ -657,10 +666,10 @@ function react(P,t0,L,t,ri){
   });
 }
 /* The receiver best able to reach the landing spot runs to it (he does not have to stay on his route). */
-function throwAt(P,x,y,t,mode){
+function throwAt(P,x,y,t,mode,intended=-1){
   const qb=qbAt(P,t),dist=Math.hypot(x-qb[0],y-qb[1]),T=dist/(SPD(mode)+(P.arm||0))+.15,ta=t+T,R0=at(P,t).r,Rc=13-2*velocity(mode),oob=y<LOS-((P.goal||60)+10)*YD||x<3||x>W-3||y<0;
   let i=0,slack=-1e9,dr=0;
-  R0.forEach((p,k)=>{if(P.protect&&k===2)return;const d=Math.hypot(p[0]-x,p[1]-y),sl=T-Math.max(0,(d-Rc)/(P.rec[k].v*1.1));if(sl>slack){slack=sl;i=k;dr=d}});
+  R0.forEach((p,k)=>{if((intended>=0&&k!==intended)||(P.protect&&k===2))return;const d=Math.hypot(p[0]-x,p[1]-y),sl=T-Math.max(0,(d-Rc)/(P.rec[k].v*1.1));if(sl>slack){slack=sl;i=k;dr=d}});
   const D=react(P,t,[x,y],ta,i);let dd=1e9;D.forEach((p,j)=>{if(P.def[j].ty!=='b')dd=Math.min(dd,Math.hypot(p[0]-x,p[1]-y))});
   const o={x,y,t,T,ta,mode,dist,qb,i,Rc,oob,dr,dd,slack,p0:R0[i],short:Math.max(0,-slack*P.rec[i].v*1.1)};
   if(slack>=0&&!oob){
@@ -671,7 +680,7 @@ function throwAt(P,x,y,t,mode){
   }else{const pi=dd<5&&!oob?.15:0;Object.assign(o,{pos:[x,y],sep:dd,pi,p:0,yds:0,fd:false,catchable:false,ev:-.25-pi*3.2})}
   return o;
 }
-function perfect(P,i,t,m){const q=qbAt(P,t);let T=.4,p;for(let k=0;k<4;k++){p=at(P,t+T).r[i];T=Math.hypot(p[0]-q[0],p[1]-q[1])/(SPD(m)+(P.arm||0))+.15}p=at(P,t+T).r[i];return throwAt(P,p[0],p[1],t,m)}
+function perfect(P,i,t,m,lock=false){const q=qbAt(P,t);let T=.4,p;for(let k=0;k<4;k++){p=at(P,t+T).r[i];T=Math.hypot(p[0]-q[0],p[1]-q[1])/(SPD(m)+(P.arm||0))+.15}p=at(P,t+T).r[i];return throwAt(P,p[0],p[1],t,m,lock?i:-1)}
 function bestPro(P){
   let b=null;const tMax=Math.min(3.2,P.sack-.4);
   for(let i=0;i<5;i++)for(const m of['F','T'])for(let t=1.4;t<=tMax+1e-6;t+=.1){const e=perfect(P,i,t,m);if(e.catchable&&(!b||e.ev>b.ev))b=e}
@@ -758,7 +767,7 @@ const sfx={
 const TUT=[
  ['Study the play','Before the snap you see the whole formation and every route. The routes disappear at the snap.'],
  ['Read the defense','After the snap you are the quarterback. Watch how the defenders move and find the receiver who gets open.'],
- ['Check your options','Press 1, 2 or 3 to look left, middle and right, or use the arrow keys to look around. WASD moves your quarterback.'],
+ ['Check your options','Use the arrow keys to look around and press 0 to center. WASD moves your quarterback.'],
  ['Pause and decide','The play pauses at the moment the model lets it go. Aim the ring. Tap for loft or hold for a bullet and release. Lead your receiver: the small gold rings show where each one will be when the ball arrives. The green ring is the best spot, and it only shows in the tutorial.']];
 function tutor(n){
   S.modal=true;const e=$('#tut');e.hidden=false;
@@ -962,7 +971,7 @@ function ui(){
   $('#bMode').textContent=settings.fixedPass?(settings.mode==='F'?'Bullet (F)':'Loft (T)'):'Hold to throw';
   $('#bRoutes').textContent='Routes: '+(settings.routes?'on':'off');$('#bAssist').textContent='Assist: '+(settings.assist?'on':'off');$('#bSound').textContent='Sound: '+(settings.sound?'on':'off');
   $('#bFrz').textContent='Freeze: '+(fz?'on':'off');$('#bFrz').disabled=!!S.tut;
-  $('#clkg').hidden=!fz||!!S.tut;$('#look').hidden=!aiming;
+  $('#clkg').hidden=!fz||!!S.tut;passControls(aiming);
   $('#clk').querySelectorAll('button').forEach(b=>b.className=+b.dataset.c==settings.clock?'btn on':'btn');updateDefenseUI();
 }
 function snap(){if(S.ph=='pre'&&!S.modal&&!S.st){hideTempo();if(!S.defending)S.line=initLine(S.P);forecast(S.P,0);S.P.pro=bestPro(S.P);render(0);S.ph='live';S.t=0;capture();aimReady=false;sfx.snap();ui()}}
@@ -974,7 +983,7 @@ function launch(th,out){
 function away(){
  if(S.P.C.run)return;   // a real throw, out of bounds on the nearest side
   if(S.ph!='live'&&S.ph!='frozen')return;
-  const q=qbPx(),th=throwAt(S.P,aim[0]<q[0]?-6:W+6,q[1]-50,S.t,'F');
+  const q=qbPx(),th=throwAt(S.P,(numbered()?q[0]<W/2:aim[0]<q[0])?-6:W+6,q[1]-50,S.t,'F');
   Object.assign(th,{catchable:false,pi:0,p:0,ev:-.15});
   launch(th,{kind:'away',msg:'Threw it away. Live to fight another down.',jr:-1,jd:-1});
 }
@@ -1038,7 +1047,8 @@ function canPass(){
 function cancelPass(){
  const c=S?.charge;if(!c)return;
  S.charge=null;
- if(gl.hasPointerCapture(c.id))gl.releasePointerCapture(c.id)
+ if(c.numbered){$('#receiverPad .selectedTarget')?.classList.remove('selectedTarget');return}
+ if(c.id!=null&&gl.hasPointerCapture(c.id))gl.releasePointerCapture(c.id)
 }
 function playSeconds(){
  if(S.st?.type==='pat'||S.match?.conversion)return 0;
@@ -1221,7 +1231,7 @@ function audible(i){
  S.P=S.plays[S.i]=p;
  if(S.match)S.match.lastCall=i;
  S.slot=0;S.checkNote='Audible • '+c.n;
- rework();setLabels(p);showChecks('');ui();tone(475,.08,'sine',.032,125)
+ rework();showChecks('');ui();tone(475,.08,'sine',.032,125)
 }
 function hotRoute(type){
  if(!canCheck()||S.P.C.run||!Object.hasOwn(RT,type))return;
@@ -1438,6 +1448,54 @@ function readOrder(m,p,random){
 }
 
 
+function passKey(e){
+ // Shift is also sprint, so use the physical number row while rolling out.
+ return /^Digit[0-9]$/.test(e.code)?e.code.slice(-1):e.key
+}
+function numbered(){return settings.numbered&&!S.tut&&!S.defending&&!S.st}
+function targets(P){return ROLES.map((_,i)=>i).filter(i=>i!==2||!P.protect)}
+function passSwitch(){
+ return '<span class="passSwitch" role="group" aria-label="Passing controls">'+['Aim','Receivers'].map((name,i)=>'<button type="button" aria-pressed="'+(!!settings.numbered===!!i)+'" onclick="setNumbered('+!!i+')">'+name+'</button>').join('')+'</span>'
+}
+function setNumbered(value){
+ settings.numbered=value;saveSettings();
+ document.querySelectorAll('.passSwitch').forEach(group=>[...group.children].forEach((b,i)=>b.setAttribute('aria-pressed',!!i===value)));
+ if(S.ph==='pre'&&S.P){setLabels(S.P);aimReady=false}
+}
+function passControls(aiming){
+ const pad=$('#receiverPad'),show=aiming&&numbered()&&!S.P.C.run;
+ $('#look').hidden=!aiming||show;
+ $('#passChoice').innerHTML=S.ph==='pre'&&!S.defending&&!S.tut&&!S.st?passSwitch():'';
+ pad.hidden=!show;
+ if(!show)return;
+ const ids=targets(S.P);
+ if(pad.dataset.ids!==ids.join()){
+  pad.dataset.ids=ids.join();
+  pad.innerHTML=ids.map((id,i)=>'<button class="btn" data-digit="'+(i+1)+'"><b>'+(i+1)+'</b> '+ROLES[id]+'</button>').join('')
+ }
+}
+function pressTarget(digit,event){
+ if(!numbered()||!canPass()||S.charge)return;
+ const target=targets(S.P)[digit-1];
+ if(target==null)return;
+ if(settings.fixedPass){throwTo(passPower(),target);return}
+ if(event)event.currentTarget.setPointerCapture(event.pointerId);
+ S.charge={numbered:true,target,start:performance.now(),digit:event?null:digit,id:event?.pointerId};
+ $('#receiverPad').children[digit-1]?.classList.add('selectedTarget')
+}
+function releaseTarget(){
+ const c=S.charge;if(!c?.numbered)return;
+ const power=passPower();cancelPass();
+ if(numbered()&&canPass())throwTo(power,c.target)
+}
+const receiverPad=$('#receiverPad');
+receiverPad.onpointerdown=e=>{
+ const digit=e.target.closest('button')?.dataset.digit;
+ if(digit&&e.button===0){e.preventDefault();pressTarget(digit,e)}
+};
+receiverPad.onpointerup=e=>{if(S.charge?.numbered&&S.charge.id===e.pointerId)releaseTarget()};
+receiverPad.onpointercancel=receiverPad.onlostpointercapture=e=>{if(S.charge?.numbered&&S.charge.id===e.pointerId)cancelPass()};
+
 function broadcastHUD(){
  const m=S.match,d=S.drive,k=S.st,bug=$('#bug'),hud=$('#hud');
  if(!m&&!d){
@@ -1464,10 +1522,10 @@ function broadcastHUD(){
  write('strong',clock);write('.bugBottom b',down);write('.bugBottom span',field);write('.bugBottom em',snap);
  bug.classList.toggle('urgent',!ot&&remaining<=10);
 }
-function throwTo(power=passPower()){
+function throwTo(power=passPower(),target=-1){
  if(S.P.C.run)return;
  if(!canPass())return;
- S.passBase=throwAt(S.P,aim[0],aim[1],S.t,power);
+ S.passBase=target>=0?perfect(S.P,target,S.t,power,true):throwAt(S.P,aim[0],aim[1],S.t,power);
  const {th,out}=resolvePass(S.passBase,settings.catchStyle??0);
  launch(th,out);
 }
@@ -1976,7 +2034,8 @@ function setLabels(P){
   ROLES.forEach((r,i)=>{
     const pos=r=='R'?'RB':r=='Y'&&P.fm=='ace'?'TE':'WR',num=[81,13,22,87,18][i];
     const g=tagSprites[i].c.getContext('2d');
-    g.fillStyle='#ff9f43';g.fillRect(0,0,128,40);g.fillStyle='#2a1f00';g.font='bold 24px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(r+' '+num,64,22);
+    g.fillStyle='#ff9f43';g.fillRect(0,0,128,40);g.fillStyle='#2a1f00';g.font='bold 24px sans-serif';g.textAlign='center';g.textBaseline='middle';const key=targets(P).indexOf(i)+1;
+    g.fillText(numbered()&&!P.C.run?(key?key+' · '+r:'BLOCK'):r+' '+num,64,22);
     tagSprites[i].t.needsUpdate=true;P.rec[i].tag=pos+' '+num;
   });
 }
@@ -2045,6 +2104,10 @@ function groundPoint(){
 }
 function computeTarget(dt){
   if(!S.P||(S.ph!='live'&&S.ph!='frozen'))return;
+  if(numbered()){
+   if(S.charge?.numbered){const lead=perfect(S.P,S.charge.target,S.t,passPower(),true);aim[0]=lead.x;aim[1]=lead.y}
+   return
+  }
   const gp=groundPoint();let tx=gp[0],ty=gp[1];
   if(settings.assist){
     let best=null,bd=9;
@@ -2145,7 +2208,7 @@ function render(dt){
     hintRing.visible=!!S.tut&&!P.pro.away&&(ph=='live'||ph=='frozen');putRing(hintRing,wx(P.pro.x),wz(P.pro.y),2);
     myRing.visible=ph=='res'&&!S.qbRun&&!!th&&th.catchable&&th.i!=P.pro.i;if(myRing.visible)putRing(myRing,wx(A.r[th.i][0]),wz(A.r[th.i][1]),1.6);
     landRing.visible=ph=='res'&&!!th;if(th)putRing(landRing,wx(th.x),wz(th.y),.7);
-    const aiming=!S.defending&&!P.C.run&&(ph=='live'||ph=='frozen');reticle.visible=zone.visible=arcLine.visible=aiming;markers.forEach((m,i)=>m.visible=aiming&&settings.assist&&!(i===2&&P.protect));
+    const aiming=!S.defending&&!P.C.run&&(!numbered()||!!S.charge?.numbered)&&(ph=='live'||ph=='frozen');reticle.visible=zone.visible=arcLine.visible=aiming;markers.forEach((m,i)=>m.visible=aiming&&!numbered()&&settings.assist&&!(i===2&&P.protect));
     if(aiming){
       computeTarget(dt);
       const power=passPower(),r=(13-2*power)/YD,ax=wx(aim[0]),az=wz(aim[1]),dist=Math.hypot(aim[0]-qp[0],aim[1]-qp[1])/YD,pos=arcLine.geometry.attributes.position;
@@ -2207,19 +2270,19 @@ function render(dt){
 function banner(){
   if(S.calling)return;
   if(S.st)return;
-  const P=S.P,p=S.ph;let t='',n='',s='',c='';const sc=P&&P.scn;const hint=settings.fixedPass?'Click to throw • '+passLabel(passPower()):(settings.assist?'Aim at gold • ':'')+'Tap for loft • Hold for bullet';
+  const P=S.P,p=S.ph;let t='',n='',s='',c='';const sc=P&&P.scn;const hint=numbered()&&P&&!P.C.run?'1–'+targets(P).length+' or tap a receiver button • '+(settings.fixedPass?passLabel(passPower()):'Hold for bullet'):settings.fixedPass?'Click to throw • '+passLabel(passPower()):(settings.assist?'Aim at gold • ':'')+'Tap for loft • Hold for bullet';
   const meter=$('#chargeTrack');meter.hidden=!S.charge;
   if(S.modal){}
   else if(S.charge){const power=passPower();t=passLabel(power);n=Math.round(power*100)+'%';s='Release to throw • '+(S.line?.nearest<2?'Pressure!':S.charge.target>=0?'Leading '+P.rec[S.charge.target].tag:P.drill?'Scramble drill':'Drag to aim');meter.firstElementChild.style.transform='scaleX('+power+')';c='g'}
   else if(onDefense()){t=defName(S.unit[S.pick]);n=S.noteEnd>S.t?S.note:p==='pre'?'Snap in '+Math.ceil(S.cd):p==='fly'?'Ball in air':p==='catch'?'Pursuit':P.drill?'Scramble drill':'Live';s=p==='pre'?'Tap a defender • Space to start':p==='fly'?'C to switch • E to intercept':'WASD to move • Space to tackle';c='g'}
   else if(S.defending&&hasRunner()){t='INTERCEPTION';n=Math.round(S.F.runner.z-S.F.startZ)+' yd';s='Return • WASD to steer • Shift to sprint';c='g'}
-  else if(p==='fly'&&S.passBase){t=passLabel(velocity(S.th.mode))+' • '+catchStyles[S.th.style].name;n='4–7';s='Choose a catch until the ball arrives'}
+  else if(p==='fly'&&S.passBase){t=passLabel(velocity(S.th.mode))+' • '+catchStyles[S.th.style].name;n='6–9';s='Choose a catch until the ball arrives'}
   else if(p==='catch'&&S.F?.runner){t=S.F.ended||(S.F.wrap?'Wrapped up':'Live ball');n=Math.round(-S.F.runner.z)+' yd';s=hasRunner()?(matchMedia('(pointer:coarse)').matches?'Drag to steer • Hold Sprint':'Steer with A / D • Shift to sprint'):S.F.broke?S.F.broke+' tackles broken':''}
   else if(p=='pre'){t=S.checkNote||S.drive?.name||'Study the play';n=clockTeam()?'Space to snap':'Ball snaps in '+Math.max(0,Math.ceil(S.cd));s=clockTeam()?P.C.keeper?'QB keeper • WASD to steer':P.C.run?'Handoff • WASD to steer':'WASD move • Shift sprint • R scramble':'Space to snap • WASD moves QB'}
   else if(p==='live'&&(P.drill||S.scrambling||P.rollUntil>S.t)){
-   t=P.drill?'Scramble drill':'Scramble';n=Math.max(0,wz(qbPx()[1])).toFixed(1)+' yd to line';s='Hold and release to throw • Cross the line to run';c='g'
+   t=P.drill?'Scramble drill':'Scramble';n=Math.max(0,wz(qbPx()[1])).toFixed(1)+' yd to line';s=numbered()?hint:'Hold and release to throw • Cross the line to run';c='g'
   }
-  else if(p=='live'&&useFreeze()&&!S.unpaused){t='Model reads out in';n=Math.max(0,P.pro.t-S.t).toFixed(1)+' s';s='Release to throw early, or wait for the pause';c='b'}
+  else if(p=='live'&&useFreeze()&&!S.unpaused){t='Model reads out in';n=Math.max(0,P.pro.t-S.t).toFixed(1)+' s';s=numbered()?hint:'Release to throw early, or wait for the pause';c='b'}
   else if(p=='live'){t=S.line?.nearest<2?'Under pressure':'Nearest rusher';n=Number.isFinite(S.line?.nearest)?S.line.nearest.toFixed(1)+' yd':'—';s=(S.t>1.1&&(sc.k=='slide'||sc.k=='scramble')?'Pressure on the '+(sc.dir>0?'left':'right')+'! ':'')+hint;c='r'}
   else if(p=='frozen'){const cl=clockLen();t=P.drill?'Scramble • Decide!':'Decide!';n=cl?Math.max(0,S.clk).toFixed(1)+' s':'No clock';s=hint+(cl?' before play resumes':'');c='g'}
   $('#bt').textContent=t;$('#bn').textContent=n;$('#bs').textContent=s;$('#ban').className=c;$('#ban').style.display=t?'block':'none';$('#stage').classList.toggle('paused',p=='frozen');
@@ -2296,14 +2359,14 @@ pad.onpointerdown=e=>{pad.setPointerCapture(e.pointerId);thumb.id=e.pointerId;mo
 pad.onpointermove=movePad;pad.onlostpointercapture=resetPad;addEventListener('blur',resetPad);
 const gl=$('#gl');
 const setPointer=e=>{
- if(S.charge&&Math.hypot(e.clientX-S.charge.x,e.clientY-S.charge.y)>16)S.charge.target=-1;
+ if(S.charge&&!S.charge.numbered&&Math.hypot(e.clientX-S.charge.x,e.clientY-S.charge.y)>16)S.charge.target=-1;
  const r=gl.getBoundingClientRect();pointer[0]=(e.clientX-r.left)/r.width*2-1;pointer[1]=-((e.clientY-r.top)/r.height)*2+1};
 gl.addEventListener('pointermove',e=>{if(!S.charge||S.charge.id===e.pointerId)setPointer(e)});
 gl.addEventListener('pointerdown',e=>{
  if(e.button!==0||S.st||S.charge)return;
  setPointer(e);
  if(S.defending){if(onDefense())chooseOnField();return}
- if(!canPass())return;
+ if(numbered()||!canPass())return;
  aimReady=false;
  if(settings.fixedPass){computeTarget(1);throwTo();return}
  gl.setPointerCapture(e.pointerId);
@@ -2311,7 +2374,7 @@ gl.addEventListener('pointerdown',e=>{
  computeTarget(1)
 });
 gl.addEventListener('pointerup',e=>{
- if(S.charge?.id!==e.pointerId)return;
+ if(S.charge?.numbered||S.charge?.id!==e.pointerId)return;
  const power=passPower();
  if(canPass()){setPointer(e);aimReady=false;computeTarget(1);throwTo(power)}
  cancelPass()
@@ -2336,7 +2399,10 @@ document.addEventListener('keydown',e=>{
    e.preventDefault();if(!e.repeat)clockAction(({h:'hurry',v:'spike',y:'timeout'})[e.key.toLowerCase()]);return
   }
   if(S.calling){if(e.key==='Escape')quit();return}
-  const k=e.key.toLowerCase();keys[k]=true;if(S.st&&!hasRunner()){if(k===' '||k==='tab'||k.startsWith('arrow')||k==='enter')e.preventDefault();if(!e.repeat)specialKeys(k);return}if(onDefense()&&k!=='escape'){if(k==='tab'||k===' '||k.startsWith('arrow'))e.preventDefault();if(!e.repeat)defKey(k);return}if(/^[4-7]$/.test(k))chooseCatch(Number(k)-4);
+  const k=e.key.toLowerCase();keys[k]=true;if(S.st&&!hasRunner()){if(k===' '||k==='tab'||k.startsWith('arrow')||k==='enter')e.preventDefault();if(!e.repeat)specialKeys(k);return}if(onDefense()&&k!=='escape'){if(k==='tab'||k===' '||k.startsWith('arrow'))e.preventDefault();if(!e.repeat)defKey(k);return}if(!e.ctrlKey&&!e.altKey&&!e.metaKey&&e.target.tagName!=='SELECT'){
+   const digit=passKey(e);if(numbered()&&/^[1-5]$/.test(digit)&&canPass()){e.preventDefault();if(!e.repeat)pressTarget(digit);return}
+   if(/^[6-9]$/.test(digit))chooseCatch(Number(digit)-6)
+  }
   if(k==' '||k.startsWith('arrow'))e.preventDefault();
   if(hasRunner()&&k!=='escape'){
     if(k==='c'&&S.qbRun){slideQB();return}if(k==='g'&&S.qbRun){diveQB();return}
@@ -2345,11 +2411,11 @@ document.addEventListener('keydown',e=>{
   }
   if(e.target.tagName==='SELECT')return;if(!e.repeat){if(k==='r')scrambleMode();if(k==='c'||k==='g')commitQB(k);if(k==='p')pump();if(k==='q'||k==='e')breakPocket(k==='q'?-1:1)}
   if(k==' ')snap();else if(k=='escape')quit();
-  else if(k=='1')view.yawT=-.6;else if(k=='2')view.yawT=0;else if(k=='3')view.yawT=.6;
+  else if(passKey(e)==='0'){view.yawT=0;view.pitch=-.26}
   else if(k=='f'||k=='t'){settings.fixedPass=settings.mode!==k.toUpperCase()||!settings.fixedPass;settings.mode=k.toUpperCase();saveSettings();ui()}
   else if(k=='x')away();else if(k=='enter'||k=='n')next();
 });
-document.addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
+document.addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;if(S?.charge?.digit===passKey(e))releaseTarget()});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
 const bind=(id,fn)=>{$(id).onclick=fn};
 bind('#bSnap',snap);bind('#bAway',away);bind('#esc',quit);bind('#bHome',quit);
@@ -2428,7 +2494,7 @@ function settle(){
  return '<p><b>'+(a.win?'TOUCHDOWN! '+(a.career?'+1 training point • '+stages[profile.stage]:''):a.done?'Drive over':a.y+' yards left')+'</b> · '+gain+' net yd</p>'
 }
 function rework(){
- const p=S.P;S.line=initLine(p);p.rec.forEach(r=>{r.path=buildPath(r.pts,r.v);delete r.breakout});sim(p);p.pro=bestPro(p);buildRoutes(p);if(S.ctx)hud()
+ const p=S.P;S.line=initLine(p);p.rec.forEach(r=>{r.path=buildPath(r.pts,r.v);delete r.breakout});sim(p);p.pro=bestPro(p);buildRoutes(p);setLabels(p);if(S.ctx)hud()
 }
 function adjust(kind){
  if(S.ph!=='pre'||S.modal||S.match||S.challenge)return;
@@ -2841,7 +2907,7 @@ function huddle(){
  }
  html+='<div class="history"><small>PLAY LOG</small>'+m.logs.slice(0,m.over?80:6).map(l=>'<div>'+l+'</div>').join('')+'</div>';
  if(!m.over){
-   html='<div class="scoreline"><strong>'+scoreText(m)+' &nbsp; • &nbsp; '+clockLabel(m)+'</strong><button class="btn alt" onclick="quit()">'+(m.season?'Save &amp; exit':'Menu')+'</button></div>'+html;
+   html='<div class="scoreline"><strong>'+scoreText(m)+' &nbsp; • &nbsp; '+clockLabel(m)+'</strong>'+(m.side===0&&!m.kick?passSwitch():'')+'<button class="btn alt" onclick="quit()">'+(m.season?'Save &amp; exit':'Menu')+'</button></div>'+html;
    if(m.logs.length)html+='<details><summary>Play log • '+m.logs[0]+'</summary>'+m.logs.slice(1,7).map(l=>'<p>'+l+'</p>').join('')+'</details>'
  }
  if(!m.over&&m.units)html=html.replace('</button></div>',()=>'</button></div>'+snapRoster(m));
