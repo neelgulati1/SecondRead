@@ -458,7 +458,7 @@ body:has(#game:not([hidden])){overflow:hidden}
  #contestResult{padding:12px;gap:9px}
 }#episode{position:fixed;inset:0;background:#060b12;color:#f7e9d3;z-index:500;text-align:left;overflow:auto}#episode canvas{width:100%;height:100%;position:absolute;inset:0;object-fit:cover;cursor:pointer}#episode header,#episode footer,#episode .slate{position:absolute;left:0;right:0;padding:3vh 6vw}#episode header{top:0;display:flex;justify-content:space-between;align-items:center;background:linear-gradient(#03070de6,transparent);font:bold 14px monospace;letter-spacing:3px}#episode .slate{top:9%;pointer-events:none;text-shadow:0 2px 5px #050812}#episode .slate h2{font:italic bold clamp(24px,4vw,62px) Georgia;margin:6px 0}#episode small,#script b,.serial small{color:#ffbd80;font:700 13px monospace;letter-spacing:2px;text-transform:uppercase}#episode footer{bottom:0;padding-top:10vh;background:linear-gradient(transparent,#060a12ee 33%,#060a12);display:flex;gap:18px;align-items:flex-end;flex-wrap:wrap}#script{flex:1;min-width:min(440px,100%)}#script p{font:500 clamp(18px,2vw,29px)/1.34 Georgia;margin:8px 0;color:#fff7e9;max-width:940px}#episode button{cursor:pointer;border:1px solid #ffffff50;background:#0b1422d9;color:white;padding:12px 16px;font:bold 14px Arial;border-radius:4px;text-align:left}#answers:not(:empty){display:flex;gap:12px;flex:1 0 100%}#answers button{flex:1}#answers span{display:block;color:#f8b880;margin-top:6px;font:13px Arial}#episode button:hover,#episode button:focus{border-color:#ffbc83;background:#37251e}#episode button:disabled{opacity:.42}.serial{border-left:4px solid #f5854d;background:#151e2c;padding:19px;margin:16px 0}.serial summary{cursor:pointer;color:#ffce9c;padding:8px 0}.serial button{margin:4px}.serial h3{margin:10px 0}
 @media(max-width:620px){#episode canvas{height:66%;object-fit:cover}#episode footer{flex-direction:column;align-items:stretch;gap:6px;padding:10vh 5vw 4vh}#answers:not(:empty){flex-direction:column;gap:6px}#episode header{font-size:11px;letter-spacing:1px}#episode .slate{top:10%}#episode button{padding:10px}}
-@media(max-height:500px){#episode footer{gap:5px}#script p{font-size:16px}#episode .slate{top:12%}#episode button{padding:7px}}.ballotRow{display:grid;grid-template-columns:1.5fr 1fr 56px;gap:10px;padding:7px 0;align-items:center}.ballotRow.you{color:#ffbe7b;font-weight:bold}.ballotRow meter{width:100%}.radioPoster{padding:25px;margin:18px 0;border-left:6px solid #ff7044;background:repeating-linear-gradient(0deg,#0002 0 1px,transparent 1px 4px),radial-gradient(ellipse at 86% 116%,#f27f49,#753d45 22%,#19304a 57%,#0a1727 94%)}.radioPoster h2{font:italic 700 clamp(45px,7vw,90px)/1 Georgia;color:#fff0d7;margin:13px 0}.radioPoster small{letter-spacing:2px;color:#ffce9c;font:bold 12px monospace}.radioPoster p{max-width:410px;color:white}#episode .slate{transition:opacity .45s}#voiceToggle{margin-left:auto;margin-right:8px}#episode .slate{pointer-events:none}#episode canvas{object-fit:cover}@media(max-width:560px){#episode header button{padding:8px 6px;font-size:11px}#episode header{padding:2vh 4vw}#episode .slate{top:7%}} </style>
+@media(max-height:500px){#episode footer{gap:5px}#script p{font-size:16px}#episode .slate{top:12%}#episode button{padding:7px}}.ballotRow{display:grid;grid-template-columns:1.5fr 1fr 56px;gap:10px;padding:7px 0;align-items:center}.ballotRow.you{color:#ffbe7b;font-weight:bold}.ballotRow meter{width:100%}.radioPoster{padding:25px;margin:18px 0;border-left:6px solid #ff7044;background:repeating-linear-gradient(0deg,#0002 0 1px,transparent 1px 4px),radial-gradient(ellipse at 86% 116%,#f27f49,#753d45 22%,#19304a 57%,#0a1727 94%)}.radioPoster h2{font:italic 700 clamp(45px,7vw,90px)/1 Georgia;color:#fff0d7;margin:13px 0}.radioPoster small{letter-spacing:2px;color:#ffce9c;font:bold 12px monospace}.radioPoster p{max-width:410px;color:white}#episode .slate{transition:opacity .45s}#voiceToggle{margin-left:auto;margin-right:8px}#episode .slate{pointer-events:none}#episode canvas{object-fit:cover}@media(max-width:560px){#episode header button{padding:8px 6px;font-size:11px}#episode header{padding:2vh 4vw}#episode .slate{top:7%}} .lookEditor{display:grid;grid-template-columns:minmax(245px,.96fr) 1.24fr;gap:22px;align-items:center;margin:18px auto 25px}.mirrorBox{min-width:0;background:#0a1826;border-radius:10px;overflow:hidden}.mirrorBox canvas{width:100%;height:auto;aspect-ratio:1;display:block}.lookTabs,.lookChoices span{display:flex;gap:5px;align-items:center;flex-wrap:wrap}.lookTabs{padding:9px;justify-content:center}.lookEditor button{color:#dce8ed;border:1px solid #334c61;background:#142536;border-radius:6px;font:bold 12px Arial;padding:9px;cursor:pointer}.lookEditor button[aria-pressed=true]{background:#d3fd76;color:#101d29;border-color:#d3fd76}.lookChoices>div{display:grid;grid-template-columns:95px 1fr;border-bottom:1px solid #293b50;align-items:center;gap:4px;padding:5px 0}.lookChoices strong{font:bold 12px Arial;color:#ccd8e3}.lookEditor button.chip{border-radius:50%;width:29px;height:29px;background:var(--tint);border:2px solid #ffffff30}.lookEditor .chip[aria-pressed=true]{outline:2px solid #d4ff78;outline-offset:1px;border-color:#172437}.lookEditor button:hover{border-color:white}@media(max-width:800px){.lookEditor{grid-template-columns:1fr;gap:8px}.mirrorBox{max-width:320px;width:100%;margin:auto}.lookChoices>div{grid-template-columns:80px 1fr}.lookEditor button{padding:8px}.lookEditor button.chip{width:26px;height:26px}}</style>
 </head>
 <body><aside id="cinema" hidden><button class="btn alt" onclick="endScene()">Skip · Space</button><div><small></small><h2></h2><p></p></div><i></i></aside>
 <main>
@@ -574,7 +574,7 @@ body:has(#game:not([hidden])){overflow:hidden}
   </div>
 </section>
 </main>
-<script src="vendor/three.min.js"></script><script src="cast0.js"></script><script src="cast1.js"></script>
+<script src="vendor/three.min.js"></script><script src="look41.js"></script><script src="cast0.js"></script><script src="cast1.js"></script>
 <script>
 const $=s=>document.querySelector(s),W=180,H=280,LOS=190,YD=3.4,QX=90,QY=216;
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -1812,14 +1812,16 @@ function careerCreate(){
  <div class="row"><label>Player name <input maxlength="23" required id="qbName" value="Jordan Reed"></label>
  <label>Number <input type="number" id="qbNo" required value="12" min="0" max="19"></label>
  <label>Quarter length <select id="qbTime"><option value="60">1 minute</option><option selected value="90">90 seconds</option><option value="180">3 minutes</option></select></label></div>
- <h3>Playing style</h3><div class="qbGrid">${buildsQB.map((name,i)=>`<label><input type="radio" name="build" value="${i}" ${i===0?'checked':''}> ${name}<p>80 ${skillsQB[i].toLowerCase()} / 68 in other skills</p></label>`).join('')}</div>
+ <h3>Appearance</h3><div id="newLook" class="lookEditor"></div><h3>Playing style</h3><div class="qbGrid">${buildsQB.map((name,i)=>`<label><input type="radio" name="build" value="${i}" ${i===0?'checked':''}> ${name}<p>80 ${skillsQB[i].toLowerCase()} / 68 in other skills</p></label>`).join('')}</div>
  <h3>Home field</h3><div class="qbGrid">${prepClubs.map((_,i)=>careerClub(i,'prep')).map((t,i)=>`<label style="border-left:4px solid ${t.color}"><input type="radio" name="club" value="${i}" ${i===0?'checked':''}> ${teamName(t)}<p>${t.style}</p></label>`).join('')}</div>
  <button class="btn">Suit up →</button></form>`);
+ const editor=appearancePanel($('#newLook'),{num:12,name:'Jordan Reed'});
+ $('#signQB').onchange=e=>{if(!e.target.closest('.lookEditor'))editor.redraw()};
  $('#signQB').onsubmit=e=>{
   e.preventDefault();const f=e.target.elements,style=+f.build.value;
   const name=$('#qbName').value.replace(/[^\p{L}\p{M} '’-]/gu,'').trim().replace(/\s+/g,' ')||'Reed';
   season=makeSeason(+f.club.value,+$('#qbTime').value);
-  season.weeks.length=4;season.career={level:'prep',name,num:+$('#qbNo').value,style,year:1,xp:0,trust:25,rings:0,ratings:skillsQB.map((_,i)=>style===i?80:68),focus:null,log:[],history:[]};
+  season.weeks.length=4;season.career={level:'prep',look:editor.value,name,num:+$('#qbNo').value,style,year:1,xp:0,trust:25,rings:0,ratings:skillsQB.map((_,i)=>style===i?80:68),focus:null,log:[],history:[]};
   saveSeason();startScene('sign',careerHub)
  }
 }
@@ -1864,7 +1866,7 @@ function careerHub(){
  const html=`<div class="seasonHero" style="--club:${t.color}"><small>${chapter(c)} &nbsp; / &nbsp; ${teamName(t)} &nbsp; / &nbsp; ${me.w}–${me.l} &nbsp; / &nbsp; RANK ${rank+1}</small>
  <h2>#${c.num} ${c.name}</h2><p>${buildsQB[c.style]} • ${role} • ${c.trust}/100 coach trust • ${c.rings} pro titles</p>
  <div class="qbStats"><span>${sum('pass')} pass yd</span><span>${sum('rush')} rush yd</span><span>${sum('td')} TD</span><span>${sum('lost')} INT</span><span>${sum('att')?Math.round(100*sum('cmp')/sum('att')):0}% complete</span></div></div>
- <button class="btn alt sm" onclick="careerOpen()">Career slots · 0${qbSlot}</button> ${g?weatherLabel(s.live?.conditions||scheduleWeather(s)):''} ${storyCard(s)}${pathBoard()}<section class="qbCard"><small>${saveOK?'Saved on this device':'Storage unavailable • progress unsaved'}</small>
+ <button class="btn alt sm" onclick="careerOpen()">Career slots · 0${qbSlot}</button> <button class="btn alt sm" onclick="editAppearance()">Edit appearance</button> ${g?weatherLabel(s.live?.conditions||scheduleWeather(s)):''} ${storyCard(s)}${pathBoard()}<section class="qbCard"><small>${saveOK?'Saved on this device':'Storage unavailable • progress unsaved'}</small>
  <h2>${!g&&s.week===s.weeks.length&&!done?'Season complete':headline}</h2>
  ${g?`<p>Coach goal • ${careerGoal(s.week)} for 25 bonus XP</p><button class="btn" onclick="careerPlay()">${s.live?'Resume game':'Play game'} →</button>`:done?`<p>Offseason offers • Higher trust opens more teams. Moving costs 25% of your trust.</p><div class="row">${options.map(id=>`<button class="btn alt" onclick="careerYear(${id})">${id===s.id?'Re-sign with ':'Join '}${cities[id].city}</button>`).join('')}</div>`:s.week===s.weeks.length?'':'<button class="btn" onclick="finishWeek();careerHub()">Advance playoffs →</button>'}
  ${last?`<p>Last game • ${last.won?'W':'L'} ${last.score}–${last.against} vs ${careerClub(last.o,last.level||'pro').code} • ${last.goal?'Goal met':'Goal missed'} • +${last.xp} XP</p>`:''}</section>
@@ -4770,7 +4772,7 @@ function runEpisode(k,page,stat,archive=null){
  function voiceUI(){toggle.textContent=settings.sound?'Audio on':'Audio off';toggle.setAttribute('aria-pressed',String(settings.sound))}
  voiceUI();toggle.onclick=()=>{settings.sound=!settings.sound;saveSettings();voiceUI();track.stop();if(settings.sound){state.time=0;track.play(state.speaker,$('#script p').textContent)}};
  function display(){
-  const i=state.index,[speaker,line]=lines[i].split('|');state.time=0;
+  const i=state.index,[speaker,line]=lines[i].split('|');state.time=0;state.quiet=0;
   root.querySelector('.slate').style.opacity=i?'0':'1';
   state.mood=/helmet|laugh|good|congrat|perfect|touchdown|won|kept|champion|love/i.test(line)?1:/mad|lost|loss|short|hurt|blame|sorry|missed/i.test(line)?-1:0;track.play(speaker,line);state.speaker=speaker;$('#script b').textContent=speaker;$('#script p').textContent=line;
   $('#script').animate([{opacity:0,transform:'translateY(5px)'},{opacity:1,transform:'none'}],220);
@@ -4804,8 +4806,11 @@ function runEpisode(k,page,stat,archive=null){
    tone(hz,1.7,'sine',.027,0);if(beat%4===0)tone(hz/2,2.4,'triangle',.016,0);
    state.beat=beat+1;state.noteAt=state.life+(beat%4===3?1.7:.78)
   }
-  if(!state.hold&&!track.busy()&&state.time>Math.max(3.6,lines[state.index].length*.061+.85))next();
-  if(episode===state){if(!document.hidden)set.draw(state,track.mouth(state.life));requestAnimationFrame(frame)}
+  if(!state.hold){
+   if(track.busy())state.quiet=0;else state.quiet=(state.quiet||0)+dt;
+   if(state.quiet>.42&&state.time>Math.max(settings.sound?1.72:3.6,lines[state.index].split('|')[1].length*(settings.sound?.042:.061)+.75))next()
+  }
+  if(episode===state){if(!document.hidden)set.draw(state,track.mouth(state.life),track.shape());requestAnimationFrame(frame)}
  }
  display();requestAnimationFrame(frame)
 }
@@ -4817,9 +4822,9 @@ document.addEventListener('keydown',e=>{
 // Local dialogue. Route recorded lines through a voice bus for close-ups,
 // telephone bandwidth and a live jaw envelope. Never send text to a service.
 function dialogueTrack(){
- let token=0,source=null,voice=null,analyser=null,wave=new Float32Array(512),active=false,level=0,started=0,until=0;
+ let token=0,source=null,voice=null,analyser=null,wave=new Float32Array(512),bright=0,active=false,level=0,started=0,until=0;
  function stop(){
-  token++;active=false;level=0;
+  token++;active=false;level=0;bright=0;
   if(source){source.onended=null;source.stop();source.disconnect();source=null}
   if(voice){voice.onend=voice.onerror=null;window.speechSynthesis?.cancel();voice=null}
   analyser=null
@@ -4857,14 +4862,21 @@ function dialogueTrack(){
    source=ctx.createBufferSource();source.buffer=clip;
    const amp=ctx.createGain(),filter=ctx.createBiquadFilter();
    const radio=speaker.includes('TAPE')||speaker.includes('POSTGAME')||speaker==='DAD'||speaker==='AGENT';
-   filter.type=radio?'bandpass':'lowpass';filter.frequency.value=radio?1360:7200;filter.Q.value=radio?.52:.4; amp.gain.value=radio?1.36:1.06;
-   analyser=ctx.createAnalyser();analyser.fftSize=512;source.connect(filter);filter.connect(analyser);analyser.connect(amp);amp.connect(ctx.destination);
+   filter.type=radio?'bandpass':'highpass';filter.frequency.value=radio?1840:76;filter.Q.value=radio?.26:.65;
+   const compressor=ctx.createDynamicsCompressor();compressor.threshold.value=-19;compressor.knee.value=14;compressor.ratio.value=2.2;compressor.attack.value=.012;compressor.release.value=.15;
+   amp.gain.value=radio?1.39:1.19;
+   const now=ctx.currentTime;
+   const end=Math.max(.22,clip.duration-.15),lift=line.endsWith('?')?1.024:/[.!]$/.test(line)?.974:.99;
+   source.playbackRate.setValueAtTime(1,now);
+   source.playbackRate.setValueAtTime(1,now+end*.78);
+   source.playbackRate.linearRampToValueAtTime(lift,now+end);
+   analyser=ctx.createAnalyser();analyser.fftSize=512;source.connect(filter);filter.connect(analyser);analyser.connect(amp);amp.connect(compressor);compressor.connect(ctx.destination);
    source.onended=()=>{if(token===id){active=false;source=null}};source.start()
   }catch{if(id===token)local(speaker,line,id)}
  }
- return {play,stop,busy(){if(active&&performance.now()>until)stop();return active},mouth(t){
+ return {play,stop,busy(){if(active&&performance.now()>until)stop();return active},shape(){return bright},mouth(t){
    let target=0;
-   if(active&&analyser){analyser.getFloatTimeDomainData(wave);let v=0;for(const x of wave)v+=x*x;target=Math.min(1,Math.sqrt(v/wave.length)*10)}
+   if(active&&analyser){analyser.getFloatTimeDomainData(wave);let v=0,edge=0,prev=0;for(const x of wave){v+=x*x;edge+=(x-prev)**2;prev=x}target=Math.min(1,Math.sqrt(v/wave.length)*7.8);bright+=(clamp(Math.sqrt(edge/(v+.00001))*3,0,1)-bright)*.36}
    else if(active&&voice)target=.42+.34*Math.sin(t*26);
    return level+=(target-level)*.59
  }}
@@ -4912,29 +4924,41 @@ function filmSet(canvas,place,c,stat,episodeKey){
  const radio=place===0,bus=place===1,field=place===2,tv=place===3;
  function actor(x,role){
   const june=role==='JUNE',coach=role==='COACH',qb=role==='YOU',sign=x<0?1:-1;
-  const skin=coach?'#97593a':june?'#c27b52':'#b36b47',hair=coach?'#4e4742':'#251925',lip=june?'#842d34':'#743936';
+  const look=playerLook(c.look),skin=coach?skinPalette[3]:june?skinPalette[2]:skinPalette[look.skin];
   const cloth=coach?'#2c3544':june?'#ae4224':'#204566',sleeve=qb?'#e4d4b7':cloth;
   const anchor=group(world,x,field?1.16:.85,.06),body=group(anchor);
-  anchor.rotation.y=sign*.61;
+  anchor.rotation.y=episodeKey==='mirror'?-.12:sign*.61;
+  const size=qb?buildScale[look.build]:june?.91:1.06;
+  body.scale.x=size;
   rings(body,[[0,.225,.13,0],[.2,.243,.15,0],[.39,.29,.16,0],[.495,.253,.134,0],[.54,.091,.094,0]],cloth);
   link(body,[0,.47,0],[0,.65,0],.085,skin);
-  if(june)orb(body,0,.48,-.046,.245,.128,.17,rust);
-  else {
-   link(body,[0,.38,.153],[0,.02,.137],.009,white);
-   for(let s of [-1,1])link(body,[0,.405,.173],[s*.114,.517,.127],.014,white);
-   plaque(body,.124,.348,.153,.135,.078,qb?'#'+c.num:'STAFF',cloth,'#ffdb8c').rotation.y=.25
+  const seam=(pts,r,color)=>mesh(body,new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(v=>new T.Vector3(...v))),18,r,7,false),color,0,0,0);
+  const stitch=june?'#803427':'#152937';
+  if(june){
+   orb(body,0,.484,-.045,.213,.112,.18,rust);
+   for(const side of [-1,1]){
+    seam([[0,.461,.151],[side*.047,.49,.139],[side*.103,.536,.065],[side*.14,.512,-.067]],.028,'#a53923');
+    seam([[side*.055,.481,.153],[side*.062,.404,.163],[side*.055,.327,.17],[side*.058,.26+side*.03,.161]],.005,'#ebd7af');
+    link(body,[side*.058,.261+side*.03,.161],[side*.058,.241+side*.03,.161],.006,trim)
+   }
+  }else{
+   const collar=coach?'#c7c9b8':'#e6dfcb';
+   for(const side of [-1,1]){
+    const edge=[[0,.446,.162],[side*.046,.465,.152],[side*.087,.516,.087],[side*.107,.538,.001],[side*.083,.535,-.067]];
+    seam(edge,.016,stitch);
+    seam(edge.map(([x,y,z])=>[x,y+.002,z+.01]),.006,collar);
+    seam([[side*.119,.519,.082],[side*.163,.482,.107],[side*.195,.411,.109],[side*.216,.312,.079]],.004,stitch)
+   }
+   link(body,[0,.446,.165],[0,.035,.139],.006,stitch);
+   for(let i=0;i<5;i++)orb(body,0,.395-i*.073,.167-i*.005,.008,.008,.004,'#b5a998');
+   plaque(body,.124,.348,.151,.124,.078,qb?'#'+c.num:'STAFF',cloth,'#ffdb8c').rotation.y=.255
   }
+
   const head=group(body,0,.68,.008);
-  rings(head,[[-.135,.019,.027,.056],[-.118,.071,.069,.045],[-.074,.109,.113,.009],[-.014,.135,.138,.002],[.051,.14,.139,0],[.12,.136,.134,-.006],[.177,.086,.094,-.007],[.196,.01,.01,0]],skin);
-  const eyes=[],arms=[],corners=[];
-  for(let side of [-1,1]){
-   orb(head,.136*side,-.004,0,.026,.044,.022,skin);
-   const eye=group(head,side*.055,.023,.125);eye.rotation.y=side*.35;
-   orb(eye,0,0,0,.033,.015,.009,'#eee0ce');
-   const iris=orb(eye,0,0,.008,.012,.014,.004,'#392521');orb(iris,0,0,1,.59,.68,.36,'#110f19');orb(iris,-.29,.35,1.41,.18,.16,.12,'!#fff7d1');
-   const brow=orb(head,side*.056,.059,.129,.042,.008,.008,hair);brow.rotation.y=side*.36;
-   const lid=orb(eye,0,.012,.004,.034,.004,.005,hair);
-   eyes.push({eye,iris,brow,side});
+  const express=screenActor(head,role,look,radio,{T,orb,mesh,link,box,group,material,dark,trim,cyan});
+  head.scale.set(.93/size,.93,.93);
+  const arms=[];
+  for(const side of [-1,1]){
    const upper=group(body,side*.254,.418,.015);
    orb(upper,0,-.103,0,.089,.19,.092,sleeve);link(upper,[0,-.05,0],[0,-.282,0],.087,sleeve,.068);
    const fore=group(upper,0,-.28,0);
@@ -4946,51 +4970,18 @@ function filmSet(canvas,place,c,stat,episodeKey){
    orb(hand,-side*.043,-.041,.014,.018,.043,.018,skin).rotation.z=-side*.42;
    arms.push({upper,fore,hand,side})
   }
-  orb(head,0,.002,.136,.018,.042,.016,skin);
-  orb(head,0,-.021,.151,.022,.015,.017,skin);
-  const mouth=group(head,0,-.063,.126);
-  const lips=orb(mouth,0,0,-.003,.043,.009,.006,lip),inside=orb(mouth,0,0,.002,.034,.004,.005,'#32101a');
-  for(let side of [-1,1])corners.push(orb(mouth,side*.033,0,-.001,.012,.0045,.003,lip));
-  const teeth=orb(mouth,0,.003,.006,.027,.003,.002,'#ead9c5');
-  orb(head,0,.12,-.015,.152,.109,.165,hair);
-  if(june){
-   orb(head,0,.004,-.109,.157,.211,.099,hair);
-   for(let s of [-1,1])orb(head,s*.127,.009,-.046,.033,.167,.102,hair);
-   orb(head,.042,.126,.102,.103,.033,.065,hair).rotation.z=-.51;
-   orb(head,-.075,.13,.086,.082,.032,.065,hair).rotation.z=.52;
-   orb(head,0,.092,-.194,.103,.112,.097,hair);
-   if(radio){
-    const hoop=mesh(head,new T.TorusGeometry(.17,.014,10,36,Math.PI),dark,0,.066,0);hoop.scale.y=1.07;
-    for(let s of [-1,1]){
-     box(head,s*.171,.04,0,.021,.116,.027,trim);
-     for(let j=0;j<3;j++)orb(head,s*(.153+j*.019),-.007,0,.023,.076-j*.009,.061-j*.006,[dark,trim,dark][j]);
-     box(head,s*.215,-.003,0,.003,.026,.008,cyan)
-    }
-   }else for(let s of [-1,1])orb(head,s*.153,-.047,.016,.013,.016,.013,gold)
-  }else{
-   for(let i=0;i<19;i++)orb(head,.124*Math.cos(i*2.4),.129+.018*Math.sin(i*3.13),.121*Math.sin(i*2.4),.031,.044,.032,hair);
-   if(!field||coach){
-    orb(head,0,.162,-.015,.169,.11,.182,cloth);
-    orb(head,0,.121,.157,.166,.016,.132,cloth);
-    plaque(head,0,.18,.174,.095,.046,coach?'STAFF':'SR',cloth,'#fff0be')
-   }
-  }
-  return (t,u,talking,gain,mood)=>{
+
+  return (t,u,talking,gain,mood,bright)=>{
    const breathe=Math.sin(t*2.6+sign);
    body.position.y=.004*breathe;body.rotation.x=.03+(talking?.072:.013)*Math.sin(u*2.1);
    body.rotation.y=sign*.04*Math.sin(t*1.6);
    head.rotation.y=sign*(.32+.067*Math.sin(t*1.3+sign));
    head.rotation.x=.03+.055*Math.sin(t*2.1+sign)+(talking?.052*Math.sin(u*6.3):.11*Math.exp(-((u-1.2)**2)*10));
    head.rotation.z=.04*Math.sin(t*1.34+sign);
-   const blink=Math.max(.05,Math.min(1,Math.abs(((t+(june?1.75:0))%3.8)-1.2)*10));
-   for(const {eye,iris,brow,side} of eyes){
-    eye.scale.y=blink;iris.position.x=sign*(.009+.004*Math.sin(t*2));
-    brow.position.y=.058+(talking?.012*Math.sin(u*3+side*.4):0);brow.rotation.z=side*((talking?.025:-.025)-.16*mood)
-   }
-   const v=talking?gain:0;
-   corners.forEach((corner,i)=>{corner.position.y=.005*mood;corner.rotation.z=(i?1:-1)*mood*.35});inside.scale.y=.002+.015*v;inside.scale.x=.033-.009*v;teeth.visible=v>.22;teeth.position.y=.009*v;lips.scale.y=.007+.016*v;mouth.position.y=-.062-v*.006;
+   if(episodeKey==='mirror')head.rotation.set(.035,.09,0);
+   express(t,u,talking,gain,mood,episodeKey==='mirror'?0:sign,bright);
    for(const {upper,fore,hand,side} of arms){
-    const gesture=talking&&side===sign?Math.sin(Math.min(Math.PI,u*1.18))**2:0;
+    const gesture=episodeKey!=='mirror'&&talking&&side===sign?Math.sin(Math.min(Math.PI,u*1.18))**2:0;
     upper.rotation.x=-.24-.26*gesture;upper.rotation.z=.13*side+.06*breathe;
     fore.rotation.x=(field||bus?-.43:-1.53)-(field||bus?1.57:.62)*gesture+.035*breathe;fore.rotation.z=-side*(.19+.3*gesture);
     hand.rotation.y=side*(.31+gesture);hand.rotation.x=.09*Math.cos(t*4)
@@ -4999,15 +4990,15 @@ function filmSet(canvas,place,c,stat,episodeKey){
  }
 
  const partner=field&&['H3','C5'].includes(episodeKey)?'COACH':'JUNE';
- const left=actor(-.68,partner),right=actor(.68,'YOU');
+ const left=episodeKey==='mirror'?()=>{}:actor(-.68,partner),right=actor(.68,'YOU');
  const level=field?1.83:1.53;
  world.background=new T.Color(0x0d1a32);
- world.add(new T.HemisphereLight(0xfff2ff,0xaba9d9,.61));
+ world.add(new T.HemisphereLight(0xfff4e8,0xaba9d9,.56));
  function lamp(x,y,z,color,power,reach=6){
   const l=new T.PointLight(color,power,reach);l.position.set(x,y,z);world.add(l);return l
  }
- lamp(-1.8,2.52,1.74,0xffcca0,1.4);lamp(1.7,2,1.5,0xffe2c2,.92);lamp(0,2.44,-1.08,0x5bdeff,2.75);
- lamp(-1.96,1.76,-.61,0xff6325,1.6);lamp(1.56,1.47,-.9,0xff9f4b,1.7);
+ lamp(-1.8,2.52,1.74,0xffdbc2,.95);lamp(1.7,2,1.5,0xffeee0,.8);lamp(0,2.44,-1.08,0x5bdeff,2.75);
+ lamp(-1.96,1.76,-.61,0xff945b,.84);lamp(1.56,1.47,-.9,0xffba7e,.99);
  const backdrop=group(world);
  const rng40=rng(1234);
  for(let i=0;i<26;i++){
@@ -5021,7 +5012,7 @@ function filmSet(canvas,place,c,stat,episodeKey){
  const rain=new T.Points(weather,new T.PointsMaterial({color:0xa4dbfc,size:.014,transparent:true,opacity:.57}));world.add(rain);
  box(world,0,-.05,0,18,.1,18,field?'#193f32':dark);
  if(field){for(let i=-2;i<=2;i++){for(let j=0;j<6;j++)box(world,i*2.3+(j%3-1)*.09,2.01+Math.floor(j/3)*.103,-2.12,.073,.083,.03,'!#ffdda1')}}
- if(!field){
+ if(episodeKey==='mirror'){world.background=new T.Color(0x142235);backdrop.visible=false;rain.visible=false}else if(!field){
   for(let x=-5;x<=5;x+=2)box(world,x,1.64,-1.83,.088,3.25,.14,trim);
   box(world,0,.48,-1.83,13,1,.18,dark);box(world,0,2.68,-1.83,13,.67,.18,dark);
   if(!bus){
@@ -5031,7 +5022,7 @@ function filmSet(canvas,place,c,stat,episodeKey){
   if(radio){
    box(world,0,1.89,-1.59,1.29,.4,.13,dark);
    plaque(world,0,1.89,-1.51,1.18,.31,'ON AIR','#d12a10','#fff5c4');
-   lamp(0,1.89,-1.25,0xff260c,1,2);
+   lamp(0,1.89,-1.25,0xff260c,.46,2);
    plaque(world,0,1.45,-1.62,1.03,.24,'WBRK   106.7','#101925','#f2d89e')
   }
   if(bus)for(let i=-3;i<=3;i++){
@@ -5050,7 +5041,7 @@ function filmSet(canvas,place,c,stat,episodeKey){
     for(let s of [-1,1]){
      const x=s*.37;
      link(world,[x,1,.46],[x,1.31,.46],.013,dark);link(world,[x,.995,.46],[x,1.04,.46],.081,trim);
-     const mic=group(world,x,1.37,.46);mic.rotation.y=-s*.64;mic.rotation.x=.89;
+     const mic=group(world,x,1.305,.46);mic.rotation.y=-s*.64;mic.rotation.x=.89;
      link(mic,[0,-.105,0],[0,.09,0],.052,dark);orb(mic,0,.084,0,.055,.065,.055,trim);
      for(let j=0;j<6;j++)link(mic,[0,.04+j*.014,0],[0,.044+j*.014,0],.055,night);
      link(mic,[0,.01,0],[0,.021,0],.054,'!#ff7440')
@@ -5077,7 +5068,7 @@ function filmSet(canvas,place,c,stat,episodeKey){
  const ctx=canvas.getContext('2d'),saved={ratio:renderer.getPixelRatio(),w:gl.width,h:gl.height};
  renderer.setPixelRatio(1);
  let focus=0,aspect=0,prev=-1;
- function draw(state,gain){
+ function draw(state,gain,bright=.5){
   const t=state.life,u=state.time;
   const a=clamp(canvas.clientWidth/Math.max(1,canvas.clientHeight),.48,2.5);
   if(Math.abs(aspect-a)>.005){
@@ -5090,7 +5081,7 @@ function filmSet(canvas,place,c,stat,episodeKey){
   if(prev!==state.index){focus=cut;prev=state.index}
   focus+=(cut-focus)*.14;
   const mood=state.mood??0;
-  left(t,u,speaking===-1,gain,mood);right(t,u,speaking===1,gain,mood);
+  left(t,u,speaking===-1,gain,mood,bright);right(t,u,speaking===1,gain,mood,bright);
   if(bus)backdrop.position.x=(t*1.9%5)-2.5;
   const coords=weather.attributes.position;for(let i=1;i<drops.length;i+=3)coords.array[i]=(drops[i]+4000-t*1.65)%4;coords.needsUpdate=true;
   const near=state.index%3===1,push=Math.min(1,u/6),side=focus*Math.cos(t*.31);
@@ -5098,7 +5089,8 @@ function filmSet(canvas,place,c,stat,episodeKey){
   camera.fov=two?33:near?26:30;
   camera.position.set(-focus*(near?.19:.25)+.095*Math.sin(t*.43),level+.047+side*.042,
    (two?Math.max(2.28,4.05/a):near?1.72:1.98)-push*.13+Math.max(0,.94-a)*1.26);
-  camera.lookAt(focus*.622,y+.032*Math.sin(t*.42),.07);camera.updateProjectionMatrix();
+  camera.lookAt(focus*.622,y+.032*Math.sin(t*.42),.07);if(episodeKey==='mirror'){camera.fov=29;camera.position.set(.68,1.57,1.17);camera.lookAt(.68,1.506,.03)}
+  camera.updateProjectionMatrix();
   renderer.render(world,camera);ctx.drawImage(gl,0,0);
   const vignette=ctx.createRadialGradient(canvas.width*.5,canvas.height*.43,canvas.height*.16,canvas.width*.5,canvas.height*.46,Math.max(canvas.height*.8,canvas.width*.64));
   vignette.addColorStop(0,'transparent');vignette.addColorStop(1,'#020414ba');ctx.fillStyle=vignette;ctx.fillRect(0,0,canvas.width,canvas.height)
@@ -5543,6 +5535,41 @@ function person(col,hel,fade){
  const oval=(p,...a)=>item(p,sphere,...a),joint=(p,x,y,z)=>{let j=new THREE.Group();p.add(j);j.position.set(x,y,z);return j};
  const rod=(p,pts,r,m)=>{const key='wire'+JSON.stringify([pts,r]);if(!shapes.has(key))shapes.set(key,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(a=>new THREE.Vector3(...a))),pts.length*3,r,6,false));return item(p,shapes.get(key),m)};
  const torso=u.spine=joint(g,0,1,0),head=u.head=joint(torso,0,.935,-.045);
+ const cuff=hero?mat(0xe1e7f0):null;
+ if(hero){
+  const fiber=mat(0x211b1a),locks=joint(head,0,0,0);
+  for(let j=-4;j<=4;j++){
+   const x=j*.035;
+   oval(locks,fiber,x,-.209,.205-Math.abs(x)*.36,.022,.122-.003*Math.abs(j),.025).rotation.z=j*.069
+  }
+  const clearFace=joint(head,0,0,0),pupil=mat(0x372716),mouthShade=mat(0x562f22);
+  for(let side of [-1,1]){
+   const eye=joint(clearFace,side*.056,-.015,-.174);
+   eye.rotation.y=-side*.34;
+   oval(eye,white,0,0,0,.033,.012,.008);
+   oval(eye,pupil,0,0,-.007,.012,.012,.005);
+   oval(eye,black,0,0,-.012,.006,.007,.002);
+   oval(eye,fiber,0,.026,-.004,.043,.007,.006).rotation.z=-side*.13;
+   oval(eye,black,0,-.026,.001,.035,.009,.005).rotation.z=-side*.14
+  }
+  oval(clearFace,skin,0,-.047,-.183,.023,.042,.022);
+  oval(clearFace,mouthShade,0,-.101,-.174,.042,.006,.005);
+  visor.transparent=true;
+  const beard=oval(head,fiber,0,-.143,-.113,.126,.071,.076);
+  const nape=oval(head,fiber,0,-.136,.128,.148,.063,.075);
+  u.dress=(p)=>{
+   const l=playerLook(p?.look);
+   skin.color.set(p?skinPalette[l.skin]:0xad6b43);fiber.color.set(hairPalette[l.hair]);
+   clearFace.visible=!!p;visor.opacity=p&&l.glass===0?.21:1;
+   pupil.color.set(eyePalette[l.eyes]);mouthShade.color.set(skinPalette[l.skin]).multiplyScalar(.44);
+   locks.visible=!!p&&l.cut===3;beard.visible=!!p&&l.beard>0;nape.visible=!!p&&l.cut!==0;
+   beard.scale.y=l.beard===2?.078:.049;
+   realFace.scale.x=.153*(p?[.93,1,1.05][l.face]:1);
+   torso.scale.x=p?buildScale[l.build]:1;head.scale.x=1/torso.scale.x;
+   cuff.color.set(p?[skinPalette[l.skin],0xe1e7f0,0x131a28,jersey.color][l.sleeve]:0xe1e7f0);
+   visor.color.set(p?shieldPalette[l.glass]:0xffffff);if(p)visor.emissive.set(shieldPalette[l.glass]).multiplyScalar(.17)
+  }
+ }
  const label=mat(0xffffff,9,{bumpMap:knit,bumpScale:.0013});
  const cloth=paintMap(hero?2048:768,hero?768:288,()=>{});label.map=cloth;
  item(torso,loft([[-.06,.2,.132],[0,.246,.161],[.056,.247,.161],[.095,.24,.16],[.12,.249,.163],[.14,.229,.15],[.2,.244,.162],[.23,.25,.17],[.27,.245,.174],[.38,.28,.191],[.51,.327,.208,-.007,.82],[.629,.365,.21,-.009,.76],[.692,.386,.199,0,.78],[.75,.332,.163],[.795,.176,.126],[.8,.09,.07]],32),label);
@@ -5555,7 +5582,7 @@ function person(col,hel,fade){
  // Helmet opening wraps the cheeks and leaves room for the facemask.
  item(head,loft([[-.146,.145,.141,.036],[-.108,.185,.187,.016],[-.02,.203,.214,.003],[.073,.203,.22],[.094,.195,.212]],28,1.04,Math.PI*2-1.04),lid);
  item(head,loft([[.056,.205,.236,-.011],[.088,.202,.236,-.01],[.139,.187,.211,-.005],[.186,.15,.169],[.216,.096,.115],[.231,.035,.039],[.232,.001,.001]],36),lid);
- oval(head,skin,0,-.03,-.035,.153,.174,.153);
+ const realFace=oval(head,skin,0,-.03,-.035,.153,.174,.153);
  item(head,loft([[-.061,.166,.183,-.041],[-.039,.191,.198,-.041],[.029,.197,.206,-.04],[.065,.197,.2,-.04]],32,-1.18,1.18),visor);
  rod(head,[[-.169,.05,-.146],[0,.058,-.247],[.169,.05,-.146]],.009,metal);
  rod(head,[[0,.078,-.249],[0,.17,-.195],[0,.232,-.037],[0,.211,.135],[0,.105,.214]],.015,jersey);
@@ -5581,17 +5608,18 @@ function person(col,hel,fade){
   item(arm,loft([[-.39,.064,.067],[-.297,.086,.09],[-.236,.094,.112],[-.144,.107,.117],[-.03,.109,.104],[.045,.056,.064]]),skin);
   item(arm,loft([[-.176,.108,.122],[-.14,.123,.143],[-.047,.141,.179],[.037,.141,.176],[.105,.116,.132],[.134,.067,.091],[.14,.01,.012]]),jersey);
   for(let j=0;j<2;j++)item(arm,loft([[-.157+j*.044,.121+j*.012,.139+j*.018],[-.14+j*.044,.128+j*.011,.148+j*.017]]),white);
-  item(fore,loft([[-.32,.043,.048],[-.226,.054,.055],[-.109,.073,.079],[-.038,.076,.081],[.024,.061,.065]]),id%3===0?white:skin);
+  item(fore,loft([[-.32,.043,.048],[-.226,.054,.055],[-.109,.073,.079],[-.038,.076,.081],[.024,.061,.065]]),hero?cuff:id%3===0?white:skin);
   item(fore,loft([[-.302,.052,.056],[-.251,.058,.061]]),black);
   const glove=hero?skin:id%2?black:white;
   oval(hand,glove,0,-.045,0,.048,.076,.064);oval(hand,glove,-s*.038,-.052,-.041,.025,.054,.028);
   if(hero)for(let j=0;j<4;j++)oval(hand,skin,-s*.012,-.115,.029*j-.044,.022,.056,.015).rotation.z=-s*.24;
   else oval(hand,glove,-s*.012,-.11,0,.039,.047,.059)
  }
- u.paint=()=>{
-  const color=matchColors()[homeTeam!==!!S.defending?0:1];jersey.color.set(color);if(homeTeam)visor.emissive.set(profile.visor).multiplyScalar(.3);
+ u.paint=(preview=null)=>{
+  const color=preview?preview.color:matchColors()[homeTeam!==!!S.defending?0:1];jersey.color.set(color);if(homeTeam)visor.emissive.set(profile.visor).multiplyScalar(.3);
   const side=homeTeam!==!!S.defending?0:1;
-  const paintKey=[color,profile.num,profile.name,profile.team,match?.season&&season?.career?.num,match?.teams[side].code,match?.season,hero&&!!S.st,match?.season?seasonName(match.teams[side].schoolId??cities.indexOf(match.teams[side]),hero&&S.st?22:id):''].join('|');
+  if(hero)u.dress(preview||(match?.season&&!S.defending&&!S.st?season?.career:null));
+  const paintKey=[preview?.name,preview?.num,color,profile.num,profile.name,profile.team,match?.season&&season?.career?.num,match?.teams[side].code,match?.season,hero&&!!S.st,match?.season?seasonName(match.teams[side].schoolId??cities.indexOf(match.teams[side]),hero&&S.st?22:id):''].join('|');
   if(u.paintKey===paintKey)return;
   u.paintKey=paintKey;
   const c=cloth.image.getContext('2d');c.setTransform(cloth.image.width/2048,0,0,cloth.image.height/768,0,0);
@@ -5599,8 +5627,8 @@ function person(col,hel,fade){
   const ink=new THREE.Color(color);c.fillStyle=(ink.r+ink.g+ink.b)>2?'#122439':'#fff';
   c.strokeStyle='#071b36';c.lineWidth=12;c.lineJoin='round';c.textAlign='center';
   for(let x of [0,1024,2048]){
-    c.font='900 423px Arial';c.strokeText(hero?(match?.season?(S.st?3:season?.career&&!S.defending?season.career.num:12):profile.num):squad[id],x,585,460);c.fillText(hero?(match?.season?(S.st?3:season?.career&&!S.defending?season.career.num:12):profile.num):squad[id],x,585,460);
-    c.font='bold 65px Arial';c.fillText(x===1024?(match?.teams[homeTeam!==!!S.defending?0:1].name||(homeTeam?profile.team:'WOLVES')).toUpperCase():match?.season?seasonName(match.teams[homeTeam!==!!S.defending?0:1].schoolId??cities.indexOf(match.teams[homeTeam!==!!S.defending?0:1]),hero&&S.st?22:id).toUpperCase():hero?profile.name:['COLE','DAY','BELL','REED','HILL','FOX','WEST'][id%7],x,199,390)
+    c.font='900 423px Arial';c.strokeText(preview?preview.num:hero?(match?.season?(S.st?3:season?.career&&!S.defending?season.career.num:12):profile.num):squad[id],x,585,460);c.fillText(preview?preview.num:hero?(match?.season?(S.st?3:season?.career&&!S.defending?season.career.num:12):profile.num):squad[id],x,585,460);
+    c.font='bold 65px Arial';c.fillText(preview?(x===1024?preview.team:preview.name.trim().split(/\s+/).at(-1)).toUpperCase():x===1024?(match?.teams[homeTeam!==!!S.defending?0:1].name||(homeTeam?profile.team:'WOLVES')).toUpperCase():match?.season?seasonName(match.teams[homeTeam!==!!S.defending?0:1].schoolId??cities.indexOf(match.teams[homeTeam!==!!S.defending?0:1]),hero&&S.st?22:id).toUpperCase():hero?profile.name:['COLE','DAY','BELL','REED','HILL','FOX','WEST'][id%7],x,199,390)
   }
   for(let i=0;i<40;i++){c.fillStyle='rgba(0,0,0,.09)';c.beginPath();let x=i*53;c.moveTo(x,720);c.lineTo(x+40,693);c.lineTo(x+50,490+i%7*30);c.fill()}
   cloth.needsUpdate=true
