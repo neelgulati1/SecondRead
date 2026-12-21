@@ -443,7 +443,20 @@ body:has(#game:not([hidden])){overflow:hidden}
 
 #res .decisionLine{display:grid;gap:4px;text-align:left;font:600 15px/1.3 system-ui;padding:7px 10px;margin-bottom:8px;border-left:4px solid #fcd13d;background:#15263c}
 #res .decisionLine b{color:#ffdb56;text-transform:uppercase;font-size:14px}
-#gameBook{color:#eff5fb;text-align:left;padding-bottom:24px}.finalKicker,.statHdr,.clipList small,#clipStamp{font:bold 11px monospace;letter-spacing:1px;text-transform:uppercase}.finalKicker{color:#bac6d2;margin:15px 0 8px}.finalScore,.bookGrid{display:grid;grid-template-columns:1fr 1fr;gap:4px}.finalScore>div{display:flex;align-items:center;background:linear-gradient(106deg,var(--ink),#08121f 98%);padding:15px;gap:10px;font:bold clamp(18px,3vw,32px) Arial;letter-spacing:-1px;border-top:4px solid var(--ink)}.finalScore svg{width:24%;transform:rotate(-7deg)}.finalScore small{display:block;font:700 12px Arial;letter-spacing:1px;text-transform:uppercase}.finalScore strong{margin-left:auto;font:bold clamp(36px,6vw,76px) Arial;letter-spacing:-2px}.finalLinks,.filmKeys,.statHdr,.compareLine,.clipList button{display:flex;align-items:center;justify-content:space-between;gap:7px}.finalLinks{flex-wrap:wrap;margin:16px 0}.finalLinks h2{margin:0 auto 0 0;font-size:22px}.bookGrid{grid-template-columns:1.65fr 1fr;gap:18px}.bookGrid>div{min-width:0}.playback{position:relative;background:#101c28}#reelScreen{display:block;width:100%;height:auto;aspect-ratio:16/9}#clipStamp{position:absolute;top:10px;left:10px;color:#09172a;background:#d4fa68;padding:6px 10px}.filmKeys{margin:10px 0}.filmKeys input{min-width:0;flex:1;accent-color:#ccfa69}.filmKeys button{min-width:55px}.clipList button{cursor:pointer;background:#15263b;color:white;border:0;border-left:3px solid transparent;padding:12px;width:100%;margin:3px 0;text-align:left}.clipList button[aria-pressed=true]{border-color:#cefb68;background:#233951}.clipList b{color:#cdf967;min-width:35px}.clipList span{flex:1}.statBook{background:#101d2c;padding:12px}.lineScore{border-collapse:collapse;width:100%;font:bold 13px monospace;text-align:right}.lineScore :is(td,th){padding:7px 3px;text-align:right;color:#fafafa}.lineScore th:first-child{text-align:left}.lineScore thead th,.compareLine span{color:#adc0d3;font:600 12px Arial}.lineScore td:last-child,.statHdr{color:#d5fa70}.statHdr{margin:18px 0 3px;padding:9px;background:#21364c}.compareLine{padding:10px;border-bottom:1px solid #27374b;font:bold 14px monospace}.compareLine strong{flex:1}.compareLine strong:last-child{text-align:right}@media(max-width:720px){.bookGrid{grid-template-columns:1fr}.finalScore>div{padding:8px;gap:4px}.finalScore svg{display:none}.finalScore small{font-size:10px}.finalLinks h2{width:100%}#gameBook .btn{font-size:12px;padding:8px}}#backIn{width:100%;border:1px solid #b1da62;color:#d4fa68;background:#142235;font-weight:700;white-space:pre-wrap;padding:12px;cursor:pointer;border-radius:6px;margin-top:12px}#backIn:hover{background:#1d344d}.saveNote{font-size:13px;color:#d3dfed}#breakTime{color:#f6f8ff;background:#0c1b2d;border:1px solid #36506c;width:min(440px,94vw);padding:22px;border-radius:12px;max-height:90dvh;overflow:auto}#breakTime::backdrop{background:#020812b8}#pauseKeys{margin:18px 0}#pauseKeys p{display:flex;gap:15px;align-items:center;padding:9px 0;border-bottom:1px solid #233a51;margin:0;color:#e8eff6;font-size:14px}#breakTime kbd{color:#cbfa6c;min-width:92px;font-weight:bold}#pauseSave{display:block;color:#bbc9dc;margin-top:12px}#pauseTitle{font-size:22px;margin:16px 0 0}.cardModal{border:1px solid #304257;background:#091827;padding:12px;text-align:center;max-width:95vw}.cardModal img{display:block;width:min(88vw,60vh,520px);height:auto;margin-bottom:12px;user-select:auto;-webkit-touch-callout:default}.cardModal .btn{margin:0 5px;display:inline-block;text-decoration:none}.cardModal::backdrop{background:#010714ce}</style>
+#gameBook{color:#eff5fb;text-align:left;padding-bottom:24px}.finalKicker,.statHdr,.clipList small,#clipStamp{font:bold 11px monospace;letter-spacing:1px;text-transform:uppercase}.finalKicker{color:#bac6d2;margin:15px 0 8px}.finalScore,.bookGrid{display:grid;grid-template-columns:1fr 1fr;gap:4px}.finalScore>div{display:flex;align-items:center;background:linear-gradient(106deg,var(--ink),#08121f 98%);padding:15px;gap:10px;font:bold clamp(18px,3vw,32px) Arial;letter-spacing:-1px;border-top:4px solid var(--ink)}.finalScore svg{width:24%;transform:rotate(-7deg)}.finalScore small{display:block;font:700 12px Arial;letter-spacing:1px;text-transform:uppercase}.finalScore strong{margin-left:auto;font:bold clamp(36px,6vw,76px) Arial;letter-spacing:-2px}.finalLinks,.filmKeys,.statHdr,.compareLine,.clipList button{display:flex;align-items:center;justify-content:space-between;gap:7px}.finalLinks{flex-wrap:wrap;margin:16px 0}.finalLinks h2{margin:0 auto 0 0;font-size:22px}.bookGrid{grid-template-columns:1.65fr 1fr;gap:18px}.bookGrid>div{min-width:0}.playback{position:relative;background:#101c28}#reelScreen{display:block;width:100%;height:auto;aspect-ratio:16/9}#clipStamp{position:absolute;top:10px;left:10px;color:#09172a;background:#d4fa68;padding:6px 10px}.filmKeys{margin:10px 0}.filmKeys input{min-width:0;flex:1;accent-color:#ccfa69}.filmKeys button{min-width:55px}.clipList button{cursor:pointer;background:#15263b;color:white;border:0;border-left:3px solid transparent;padding:12px;width:100%;margin:3px 0;text-align:left}.clipList button[aria-pressed=true]{border-color:#cefb68;background:#233951}.clipList b{color:#cdf967;min-width:35px}.clipList span{flex:1}.statBook{background:#101d2c;padding:12px}.lineScore{border-collapse:collapse;width:100%;font:bold 13px monospace;text-align:right}.lineScore :is(td,th){padding:7px 3px;text-align:right;color:#fafafa}.lineScore th:first-child{text-align:left}.lineScore thead th,.compareLine span{color:#adc0d3;font:600 12px Arial}.lineScore td:last-child,.statHdr{color:#d5fa70}.statHdr{margin:18px 0 3px;padding:9px;background:#21364c}.compareLine{padding:10px;border-bottom:1px solid #27374b;font:bold 14px monospace}.compareLine strong{flex:1}.compareLine strong:last-child{text-align:right}@media(max-width:720px){.bookGrid{grid-template-columns:1fr}.finalScore>div{padding:8px;gap:4px}.finalScore svg{display:none}.finalScore small{font-size:10px}.finalLinks h2{width:100%}#gameBook .btn{font-size:12px;padding:8px}}#backIn{width:100%;border:1px solid #b1da62;color:#d4fa68;background:#142235;font-weight:700;white-space:pre-wrap;padding:12px;cursor:pointer;border-radius:6px;margin-top:12px}#backIn:hover{background:#1d344d}.saveNote{font-size:13px;color:#d3dfed}#breakTime{color:#f6f8ff;background:#0c1b2d;border:1px solid #36506c;width:min(440px,94vw);padding:22px;border-radius:12px;max-height:90dvh;overflow:auto}#breakTime::backdrop{background:#020812b8}#pauseKeys{margin:18px 0}#pauseKeys p{display:flex;gap:15px;align-items:center;padding:9px 0;border-bottom:1px solid #233a51;margin:0;color:#e8eff6;font-size:14px}#breakTime kbd{color:#cbfa6c;min-width:92px;font-weight:bold}#pauseSave{display:block;color:#bbc9dc;margin-top:12px}#pauseTitle{font-size:22px;margin:16px 0 0}.cardModal{border:1px solid #304257;background:#091827;padding:12px;text-align:center;max-width:95vw}.cardModal img{display:block;width:min(88vw,60vh,520px);height:auto;margin-bottom:12px;user-select:auto;-webkit-touch-callout:default}.cardModal .btn{margin:0 5px;display:inline-block;text-decoration:none}.cardModal::backdrop{background:#010714ce}#contestCode{border:1px solid #658099;background:#11253c;color:white;font:bold 15px monospace;border-radius:6px;padding:10px;width:min(72%,310px);margin-right:8px}#contestResult:not([hidden]){display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;padding:15px;background:#0e2338;color:#fff;border-left:3px solid #c2fa62;margin:15px auto}#contestResult p{font-size:12px;margin:4px 0}#contestResult code{color:#cdff79;font-size:16px;user-select:all}.cardModal p{font:12px Arial;color:#bfcfe2;max-width:min(88vw,60vh,520px);margin:12px auto 0}
+@media(max-width:560px){
+ #game #dock #pre:not([hidden]):has(#checkBtns:not([hidden])){display:contents}
+ #game #dock #checkBtns:not([hidden]){flex:0 0 100%;display:flex;justify-content:center;gap:5px}
+ #game #dock #checkBtns button{flex:1;padding:8px 3px;min-height:36px;max-width:144px}
+ #game #dock #passChoice .passSwitch button{padding:6px 7px}
+ #game #dock #bSnap:not([disabled]){padding:9px}
+ #game #dock .btn{min-height:36px}
+ #game #dock #qbOptions{padding:6px}
+ #game #dock{gap:5px}
+ .finalScore span{font-size:15px}
+ .finalScore strong{font-size:30px}
+ #contestResult{padding:12px;gap:9px}
+}</style>
 </head>
 <body><aside id="cinema" hidden><button class="btn alt" onclick="endScene()">Skip · Space</button><div><small></small><h2></h2><p></p></div><i></i></aside>
 <main>
@@ -466,7 +479,8 @@ body:has(#game:not([hidden])){overflow:hidden}
 
 
 
-  <div class="homeTools"><details><summary>Controls</summary>
+  <div class="homeTools"><details id="enterContest"><summary>Enter challenge code</summary><form id="contestForm"><p>Face the same six plays and coverages as a friend. Paste their Practice code or result below.</p><input id="contestCode" placeholder="SR-…" aria-label="Practice challenge code" autocapitalize="characters" maxlength="400"><button class="btn sm">Load</button><p id="contestError" role="status"></p></form></details><details><summary>Controls</summary>
+<p><b>Pre-snap</b> · A calls an audible. R changes routes. Press H for a hard count, then snap if the defense jumps. Repeated attempts risk a false start. Escape pauses the game.</p>
 <p><b>Offense</b> · Space snaps the ball. Move with WASD and hold Shift to sprint. You can throw until you cross the line.</p>
 <p><b>Passing</b> · Hold the mouse or a receiver number and release to throw. Tap for loft, hold for a bullet. Use WASD to lead a numbered pass.</p>
 <p><b>Catching</b> · Let the receiver catch automatically or press C to take control and Space to catch. Choose a catch with 6–9.</p>
@@ -549,7 +563,7 @@ body:has(#game:not([hidden])){overflow:hidden}
   <h2>Final result</h2>
   <div class="big" id="tot"></div>
   <p id="grade" class="sub"></p>
-  <div class="score" id="list"></div>
+  <div class="score" id="list"></div><div id="contestResult" hidden></div>
   <p class="mut">Scores are expected points versus the model. Higher is better.</p>
   <div class="row">
     <button class="btn" id="bShare">Share result</button>
@@ -725,10 +739,12 @@ function scrambleDrill(P,t){
  buildRoutes(P);
  if(settings.sound)tone(740,.08,'sine',.04);
 }
-function makePlay(seed,forced,starIndex,custom,call){
+function makePlay(seed,forced,starIndex,custom,call,seen=null){
   const R=rng(seed),pick=a=>a[Math.floor(R()*a.length)];
   const kind=call&&ROLLOUT.includes(call)?"rollout":custom?"dropback":pick(['dropback','dropback','dropback','dropback','dropback','stepup','slide','slide','rollout','rollout','scramble']);
-  const C=call||(kind=='rollout'?pick(ROLLOUT):pick(CON)),fm=custom?"doubles":pick(['doubles','ace']),mir=!custom&&R()<.5;
+  const pool=kind==='rollout'?ROLLOUT:CON;
+  const fresh=seen?pool.filter(c=>!seen.has(c.n)):pool;
+  const C=call||pick(fresh.length?fresh:pool),fm=custom?"doubles":pick(['doubles','ace']),mir=!custom&&R()<.5;
   const dir=call?.run?call.dir||1:kind=='rollout'?(mir?-1:1):(R()<.5?-1:1),scn={k:kind,dir,t:1.9+R()*.4};
   const down=pick([1,2,2,3,3,3,4]),ytg=down==1?10:2+Math.floor(R()*11),cov=forced||pick(['cover0','cover1','cover1','cover2man','cover2','cover2','cover3','cover3','cover4','blitz3','bracket']);
   const rec=ROLES.map(role=>{
@@ -968,10 +984,10 @@ function tutor(n){
 /* =====================================================================
    GAME FLOW
    ===================================================================== */
-function startSet(kind){
+function startSet(kind,rival=null){
   audio();ambience(true);
-  const tut=kind=='tut',n=tut?3:6,base=Math.floor(Math.random()*1e9);
-  S={conditions:tut?null:scheduleWeather(),tut,n,i:0,scores:[],ph:'idle',plays:Array.from({length:n},(_,i)=>makePlay(base+i*7919))};
+  const tut=kind=='tut',n=tut?3:6,base=rival?.seed??Math.floor(Math.random()*1e9);
+  S={practice:tut?null:{seed:base,rival},conditions:tut?null:practiceSky(base),tut,n,i:0,scores:[],ph:'idle',plays:practiceSet(base,n,tut)};
   show('game');fit();startSnap();
 }
 // All contact coordinates are in yards. Resolve overlapping bodies along the
@@ -4206,9 +4222,9 @@ function recordSeries(m,gain,ret,loose){
  if(m.d===3){inc('third');if(!ret&&gain>=m.need)inc('made')}
  if(!ret&&gain>=m.need)inc('first');
  const verb=loose?(ret?'Fumble recovery':'Fumble'):ret?'Interception':S.sackT?'Sack':S.qbRun?'Scramble':S.P.C.n;
- const tag=td?'Touchdown':ret?'Takeaway':S.sackT?'Pressure':gain>=m.need?'First down':'Replay';
+ const tag=td?'Touchdown':ret?'Takeaway':S.sackT?'Pressure':S.F?.beaten?'Broken tackle':gain>=m.need?'First down':'Replay';
  const yards=ret?Math.round((S.F.spotZ??S.F.runner.z)-(S.F.startZ??S.F.runner.z)):gain;
- const rank=(td?95:0)+(ret?65:0)+(S.sackT?26:0)+(m.d===4&&gain>=m.need?25:0)+Math.max(0,yards)+(m.q>=4?4:0);
+ const rank=(td?95:0)+(ret?65:0)+(S.sackT?26:0)+(S.F?.beaten?16:0)+(m.d===4&&gain>=m.need?25:0)+Math.max(0,yards)+(m.q>=4?4:0);
  if(td||ret||S.sackT||gain>0)saveHighlight(m,tag+' · '+verb+' · '+yards+' yd',rank,team)
 }
 function quarterBook(m){
@@ -4314,7 +4330,7 @@ function scoreCard(){
  img.src=a.href=c.toDataURL();img.alt=scoreText(m)+' · Final';
  a.textContent='Download PNG';a.className='btn sm';done.className='btn sm alt';done.textContent='Close';
  done.onclick=()=>modal.close();modal.onclose=()=>modal.remove();
- modal.append(img,a,done);document.body.append(modal);modal.showModal()
+ const help=document.createElement('p');help.textContent='You can also right-click or hold the image to save it.';modal.append(img,a,done,help);document.body.append(modal);modal.showModal()
 
 }
 function readQuick(){
@@ -4468,6 +4484,73 @@ function cleats(F,c,h){
  }
 }
 
+// The code contains a formation seed and an optional target in hundredths
+// of a point. It never contains a name, profile, or saved game.
+function practiceSky(seed){
+ const r=rng(seed^0x6784)();
+ return scheduleWeather(null,r<.12?'Snow':r<.25?'Rain':r<.33?'Fog':r<.62?'Night':'Day')
+}
+function practiceCode(seed,total){
+ const base='SR-'+seed.toString(36).toUpperCase().padStart(6,'0');
+ if(total==null)return base;
+ const points=Math.round(total*100);
+ return base+'-'+(points<0?'M':'P')+Math.abs(points).toString(36).toUpperCase()
+}
+function parseContest(text){
+ const found=String(text).toUpperCase().match(/SR-([0-9A-Z]{6})(?:-([PM])([0-9A-Z]{1,5}))?(?![0-9A-Z-])/);
+ if(!found)return null;
+ const seed=parseInt(found[1],36),target=found[2]?parseInt(found[3],36)*(found[2]==='M'?-1:1):null;
+ if(seed>=1e9||Math.abs(target)>99999)return null;
+ return {seed,target}
+}
+function invite(q){
+ const t=q.target;
+ menu('Six snaps',`<p class="mut">${weatherLabel(practiceSky(q.seed))} &nbsp; / &nbsp; ${practiceCode(q.seed)}</p>
+ <h2>${t==null?'Open challenge':'Beat '+sgn(t/100)+' EPA'}</h2><p>Same plays, coverage and weather. Your reads decide the score. Each snap is graded against the model.</p><button class="btn" id="takeContest">Take the field →</button>`);
+ $('#takeContest').onclick=()=>{panel.close();startSet('prac',q)}
+}
+function checkInvite(){
+ if(!$('#home').hidden)return;
+ const q=parseContest(location.hash);if(q)invite(q)
+}
+$('#contestForm').onsubmit=e=>{
+ e.preventDefault();const q=parseContest($('#contestCode').value);
+ $('#contestError').textContent=q?'':'Check the code. It should start with SR- and six letters or numbers.';
+ if(q)invite(q)
+};
+addEventListener('hashchange',checkInvite);
+function contestMessage(tot){
+ const code=practiceCode(S.practice.seed,tot);
+ const link=/^https?:$/.test(location.protocol)?' \n'+location.origin+location.pathname+'#'+code:'';
+ return 'Second Read • Beat '+sgn(Math.round(tot*100)/100)+' EPA in six snaps · \n'+code+link
+}
+function contestResult(tot){
+ $('#shareFallback')?.remove();
+ const p=S.practice,host=$('#contestResult');host.hidden=!p;
+ $('#bShare').textContent=p?'Copy challenge':'Share result';
+ if(!p)return;
+ const target=p.rival?.target,points=Math.round(tot*100);
+ const records=store.get('sr.practice.records'),list=Array.isArray(records)?records.filter(r=>Number.isFinite(r?.best)):[];
+ const previous=list.find(r=>r.seed===p.seed)?.best,best=Math.max(points,previous??points);
+ store.set('sr.practice.records',[{seed:p.seed,best},...list.filter(r=>r.seed!==p.seed)].slice(0,24));
+ const result=target==null?previous!=null&&points>previous?'New personal best':'Challenge a friend':points>target?'You won by '+((points-target)/100).toFixed(2):points===target?'Tie game':'Short by '+((target-points)/100).toFixed(2);
+ host.innerHTML=`<div><b>${result}</b><p>Best on this set &nbsp; ${sgn(best/100)} EPA${target==null?'':' &nbsp; / &nbsp; Target '+sgn(target/100)}</p></div>
+ <code>${practiceCode(p.seed,tot)}</code><button id="sameSix" class="btn sm alt">Retry this set</button>`;
+ $('#sameSix').onclick=()=>startSet('prac',p.rival||{seed:p.seed,target:best})
+}
+function practiceSet(base,n,tut){
+ const seen=new Set();
+ return Array.from({length:n},(_,i)=>{
+  const seed=base+i*7919;
+  let p=makePlay(seed,null,null,false,null,tut?null:seen);
+  if(!tut&&seen.has(p.C.n)){
+   const fresh=CON.filter(c=>!seen.has(c.n)&&!ROLLOUT.includes(c));
+   if(fresh.length)p=makePlay(seed,null,null,false,fresh[seed%fresh.length])
+  }
+  seen.add(p.C.n);return p
+ })
+}
+
 function broadcastHUD(){contactHUD();
  $('#flagBug').hidden=!S.flag||!!S.ruling;
  const m=S.match,d=S.drive,k=S.st,bug=$('#bug'),hud=$('#hud');
@@ -4528,6 +4611,7 @@ function end(){
   $('#grade').textContent=tot>=.5?'First-round pick':tot>=0?'Starter':tot>=-1?'Solid backup':'Practice squad';
   $('#list').innerHTML=S.scores.map(s=>'<span>'+s.name+'</span><b class="'+(s.d>=0?'pos':'neg')+'">'+sgn(s.d)+'</b>').join('');
   if(S.drive)$('#grade').textContent=(S.drive.win?'Touchdown':'Stopped')+' • '+S.drive.name+' • '+S.scores.length+' snaps';
+  contestResult(tot);
   $('#bAgain').textContent=S.drive?'New drive':S.challenge?'Design another':'Play 6 more';
   home()
 }
@@ -5516,8 +5600,8 @@ bind('#bSound',()=>{settings.sound=!settings.sound;if(!settings.sound)stopRefere
 $('#look').onclick=e=>{const b=e.target.closest('button');if(b)view.yawT=+b.dataset.y};
 bind('#bPrac',()=>startSet('prac'));bind('#bTut',()=>startSet('tut'));bind('#bAgain',()=>S.drive?drive(S.drive.i,S.drive.career):S.challenge?designer():startSet('prac'));
 bind('#bShare',async()=>{
-  const tot=S.scores.reduce((a,s)=>a+s.d,0),txt='Second Read '+(S.tut?'tutorial':'practice')+'\n🏈 '+sgn(tot)+' EPA vs the model\n'+S.scores.map(s=>s.d>=0?'🟩':'🟥').join('');
-  try{await navigator.clipboard.writeText(txt);$('#bShare').textContent='Copied'}catch(e){$('#bShare').textContent='Copy failed'}
+  const tot=S.scores.reduce((a,s)=>a+s.d,0),txt=S.practice?contestMessage(tot):'Second Read '+(S.tut?'tutorial':'practice')+'\n🏈 '+sgn(tot)+' EPA vs the model\n'+S.scores.map(s=>s.d>=0?'🟩':'🟥').join('');
+  try{await navigator.clipboard.writeText(txt);$('#bShare').textContent='Copied'}catch(e){$('#bShare').textContent='Select to copy';const field=document.createElement('textarea');field.readOnly=true;field.value=txt;field.rows=4;field.style.width='100%';$('#shareFallback')?.remove();field.id='shareFallback';$('#bShare').parentNode.after(field);field.select()}
 });
 const stages=['High school','College','Combine','Draft night','Pro debut','Championship','Hall of fame'];
 const situations=[['Two-minute drill',75,120,1],['Down four',42,38,1],['Goal line',6,8,4],['Overtime',25,40,1],['Backed up',99,110,1],['Hail Mary',38,4,1]];
@@ -7730,7 +7814,7 @@ $('#screenBtn').hidden=!document.fullscreenEnabled;
 $('#screenBtn').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{}};
 document.addEventListener('fullscreenchange',()=>{$('#screenBtn').textContent=document.fullscreenElement?'Window':'Full screen';fit()});
 
-fit();home();requestAnimationFrame(loop);
+fit();home();requestAnimationFrame(loop);checkInvite();
 </script>
 </body>
 </html>
