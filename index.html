@@ -456,7 +456,9 @@ body:has(#game:not([hidden])){overflow:hidden}
  .finalScore span{font-size:15px}
  .finalScore strong{font-size:30px}
  #contestResult{padding:12px;gap:9px}
-}</style>
+}#episode{position:fixed;inset:0;background:#060b12;color:#f7e9d3;z-index:500;text-align:left;overflow:auto}#episode canvas{width:100%;height:100%;position:absolute;inset:0;object-fit:cover;cursor:pointer}#episode header,#episode footer,#episode .slate{position:absolute;left:0;right:0;padding:3vh 6vw}#episode header{top:0;display:flex;justify-content:space-between;align-items:center;background:linear-gradient(#03070de6,transparent);font:bold 14px monospace;letter-spacing:3px}#episode .slate{top:9%;pointer-events:none;text-shadow:0 2px 5px #050812}#episode .slate h2{font:italic bold clamp(24px,4vw,62px) Georgia;margin:6px 0}#episode small,#script b,.serial small{color:#ffbd80;font:700 13px monospace;letter-spacing:2px;text-transform:uppercase}#episode footer{bottom:0;padding-top:10vh;background:linear-gradient(transparent,#060a12ee 33%,#060a12);display:flex;gap:18px;align-items:flex-end;flex-wrap:wrap}#script{flex:1;min-width:min(440px,100%)}#script p{font:500 clamp(18px,2vw,29px)/1.34 Georgia;margin:8px 0;color:#fff7e9;max-width:940px}#episode button{cursor:pointer;border:1px solid #ffffff50;background:#0b1422d9;color:white;padding:12px 16px;font:bold 14px Arial;border-radius:4px;text-align:left}#answers:not(:empty){display:flex;gap:12px;flex:1 0 100%}#answers button{flex:1}#answers span{display:block;color:#f8b880;margin-top:6px;font:13px Arial}#episode button:hover,#episode button:focus{border-color:#ffbc83;background:#37251e}#episode button:disabled{opacity:.42}.serial{border-left:4px solid #f5854d;background:#151e2c;padding:19px;margin:16px 0}.serial summary{cursor:pointer;color:#ffce9c;padding:8px 0}.serial button{margin:4px}.serial h3{margin:10px 0}
+@media(max-width:620px){#episode canvas{height:66%;object-fit:cover}#episode footer{flex-direction:column;align-items:stretch;gap:6px;padding:10vh 5vw 4vh}#answers:not(:empty){flex-direction:column;gap:6px}#episode header{font-size:11px;letter-spacing:1px}#episode .slate{top:10%}#episode button{padding:10px}}
+@media(max-height:500px){#episode footer{gap:5px}#script p{font-size:16px}#episode .slate{top:12%}#episode button{padding:7px}}.ballotRow{display:grid;grid-template-columns:1.5fr 1fr 56px;gap:10px;padding:7px 0;align-items:center}.ballotRow.you{color:#ffbe7b;font-weight:bold}.ballotRow meter{width:100%}.radioPoster{padding:25px;margin:18px 0;border-left:6px solid #ff7044;background:repeating-linear-gradient(0deg,#0002 0 1px,transparent 1px 4px),radial-gradient(ellipse at 86% 116%,#f27f49,#753d45 22%,#19304a 57%,#0a1727 94%)}.radioPoster h2{font:italic 700 clamp(45px,7vw,90px)/1 Georgia;color:#fff0d7;margin:13px 0}.radioPoster small{letter-spacing:2px;color:#ffce9c;font:bold 12px monospace}.radioPoster p{max-width:410px;color:white}#episode .slate{transition:opacity .45s}</style>
 </head>
 <body><aside id="cinema" hidden><button class="btn alt" onclick="endScene()">Skip · Space</button><div><small></small><h2></h2><p></p></div><i></i></aside>
 <main>
@@ -1795,7 +1797,7 @@ function careerOpen(){
   const name=c?'#'+c.num+' '+c.name:'New quarterback';
   return `<button class="slotRow" onclick="loadQB(${i})"><small>0${i}</small><span><strong>${name}</strong>${c?chapter(c)+' · '+teamName(careerClub(s.id,c.level||'pro'))+' · '+(s.live?clockLabel(s.live):weekName(s.week)):'Start in high school'}</span><b>${c?'Resume':'Create'} →</b></button>`
  }).join('');
- seasonPage(`<h2>Quarterback careers</h2>${rows}<p>Autosaved on this device.</p>`,false)
+ seasonPage(`<div class="radioPoster"><small>SECOND READ ORIGINAL &nbsp; / &nbsp; QB CAREER</small><h2>Dead Air</h2><p>Four Friday nights to earn a scholarship. One last season on the air with your sister.</p></div>${rows}<p>Autosaved on this device.</p>`,false)
 }
 function loadQB(i){
  const file=!saveOK&&season?.career&&i===qbSlot?season:store.get(slotKey(i));
@@ -1805,7 +1807,7 @@ function loadQB(i){
 }
 function careerCreate(){
  season=null;
- seasonPage(`<div class="seasonHero" style="--club:#38746c"><small>FRIDAY NIGHTS &nbsp; / &nbsp; CLASS OF '27</small><h2>Four games left in high school</h2><p>Pick your school. Put together a highlight reel, earn college offers and play six college games before the draft. You control only the quarterback.</p></div>
+ seasonPage(`<div class="seasonHero" style="--club:#38746c"><small>SECOND READ ORIGINAL &nbsp; / &nbsp; DEAD AIR</small><h2>Your sister has the mic. You have four Fridays.</h2><p>Pick your school. Put together a highlight reel, earn college offers and play six college games before the draft. You control only the quarterback.</p></div>
  <form id="signQB" class="qbCard">
  <div class="row"><label>Player name <input maxlength="23" required id="qbName" value="Jordan Reed"></label>
  <label>Number <input type="number" id="qbNo" required value="12" min="0" max="19"></label>
@@ -1832,7 +1834,7 @@ function careerResult(s,g){
  c.trust=clamp(c.trust+(won?6:-3)+(goal?7:0)+td*2-lost*4,0,100);
  c.xp+=xp;c.focus=null;
  c.log.unshift({level:c.level||'pro',week:s.week,year:c.year,club:s.id,o,score,against,won,att,cmp,pass,td,rush,lost,xp,goal});
- c.report=true
+ storyGrade(s,c.log[0]);c.report=true
 }
 function qbTraining(i,buy){
  const c=season.career;if(season.live||!fixture(season))return;
@@ -1853,15 +1855,16 @@ function careerHub(){
  hideTempo();
  const s=season,c=s.career,t=careerClub(s.id),last=c.log[0];
  if(c.report){c.report=false;saveSeason();startScene(last.won?'win':'loss',careerHub);return}
+ if(storyCue(s))return;
  const g=fixture(s),table=standings(s),rank=table.findIndex(r=>r.id===s.id),me=table[rank],done=s.week===16,other=g&&careerClub(g.ids.find(id=>id!==s.id));
  const role=c.trust>=80?'Captain':c.trust>=50?'Starter':'Provisional starter';
  const sum=k=>c.log.reduce((n,r)=>n+r[k],0);
  const options=[s.id,...table.filter(r=>r.id!==s.id).reverse().slice(0,1+Math.floor(c.trust/20)).map(r=>r.id)];
  const headline=done?(s.champ===s.id?'League champions':teamName(cities[s.champ])+' win the title'):!g?'Eliminated':s.live?clockLabel(s.live)+' • '+s.live.score.join(' – '):weekName(s.week)+' vs '+other.city;
  const html=`<div class="seasonHero" style="--club:${t.color}"><small>${chapter(c)} &nbsp; / &nbsp; ${teamName(t)} &nbsp; / &nbsp; ${me.w}–${me.l} &nbsp; / &nbsp; RANK ${rank+1}</small>
- <h2>#${c.num} ${c.name}</h2><p>${buildsQB[c.style]} • ${role} • ${c.trust}/100 coach trust • ${c.rings} titles</p>
+ <h2>#${c.num} ${c.name}</h2><p>${buildsQB[c.style]} • ${role} • ${c.trust}/100 coach trust • ${c.rings} pro titles</p>
  <div class="qbStats"><span>${sum('pass')} pass yd</span><span>${sum('rush')} rush yd</span><span>${sum('td')} TD</span><span>${sum('lost')} INT</span><span>${sum('att')?Math.round(100*sum('cmp')/sum('att')):0}% complete</span></div></div>
- <button class="btn alt sm" onclick="careerOpen()">Career slots · 0${qbSlot}</button> ${g?weatherLabel(s.live?.conditions||scheduleWeather(s)):''} ${pathBoard()}<section class="qbCard"><small>${saveOK?'Saved on this device':'Storage unavailable • progress unsaved'}</small>
+ <button class="btn alt sm" onclick="careerOpen()">Career slots · 0${qbSlot}</button> ${g?weatherLabel(s.live?.conditions||scheduleWeather(s)):''} ${storyCard(s)}${pathBoard()}<section class="qbCard"><small>${saveOK?'Saved on this device':'Storage unavailable • progress unsaved'}</small>
  <h2>${!g&&s.week===s.weeks.length&&!done?'Season complete':headline}</h2>
  ${g?`<p>Coach goal • ${careerGoal(s.week)} for 25 bonus XP</p><button class="btn" onclick="careerPlay()">${s.live?'Resume game':'Play game'} →</button>`:done?`<p>Offseason offers • Higher trust opens more teams. Moving costs 25% of your trust.</p><div class="row">${options.map(id=>`<button class="btn alt" onclick="careerYear(${id})">${id===s.id?'Re-sign with ':'Join '}${cities[id].city}</button>`).join('')}</div>`:s.week===s.weeks.length?'':'<button class="btn" onclick="finishWeek();careerHub()">Advance playoffs →</button>'}
  ${last?`<p>Last game • ${last.won?'W':'L'} ${last.score}–${last.against} vs ${careerClub(last.o,last.level||'pro').code} • ${last.goal?'Goal met':'Goal missed'} • +${last.xp} XP</p>`:''}</section>
@@ -1898,7 +1901,7 @@ function startScene(kind,done){
   college:['LETTER OF INTENT',club.city,'Signed   /   '+c.name+'   •   '+club.style],
   draft:[draft?.label||'Draft day',club.city+' '+club.name,c.name+'   /   QB   /   '+(c.school!=null?careerClub(c.school,'college').city:'')],
   pro:['PLAYER PERSONNEL   /   YEAR '+c.year,c.name,teamName(club)+'   •   QB '+c.num],
-  game:[chapter(c)+'   /   '+weekName(s.week),club.code+'  vs  '+careerClub(opp).code,careerGoal(s.week)],
+  game:[chapter(c)+'   /   '+weekName(s.week),club.code+'  vs  '+careerClub(opp).code,c.serial?.task?storyGoals[c.serial.task.test]:careerGoal(s.week)],
   win:[s.champ===s.id?'CHAMPIONS':'FINAL   /   WIN',club.code+' '+last?.score+' – '+last?.against+' '+careerClub(opp).code,c.name+'   /   '+last?.pass+' YDS   /   '+last?.td+' TD'],
   loss:['FINAL   /   LOSS',club.code+' '+last?.score+' – '+last?.against+' '+careerClub(opp).code,last?.cmp+' of '+last?.att+'   /   '+last?.pass+' YDS   /   '+last?.lost+' INT']
  };
@@ -2034,7 +2037,7 @@ function gradeTape(c){
 }
 const collegeCut=[0,20,32,43,54,63,72,82];
 function draftBoardQB(c){
- const grade=gradeTape(c),pick=grade<26?0:clamp(1+Math.round((88-grade)*.88),1,56);
+ const grade=clamp(gradeTape(c)+(c.serial?.stock||0),0,99),pick=grade<26?0:clamp(1+Math.round((88-grade)*.88),1,56);
  const id=pick?(pick-1)%8:(c.style+season.id+3)%8;
  return {grade,pick,id,label:pick?'Round '+Math.ceil(pick/8)+' · Pick '+pick:'Undrafted · Camp invitation'}
 }
@@ -2043,18 +2046,18 @@ function pathBoard(){
  if(!prep&&!college)return c.draft?`<p class="tapeLine">${careerClub(c.prep,'prep').city} → ${careerClub(c.school,'college').city} → ${cities[c.draft.id].city} / ${c.draft.label}</p>`:'';
  const grade=gradeTape(c),ready=s.week===s.weeks.length,report=draftBoardQB(c);
  const intro=`<section class="tapeBoard"><small>${prep?'RECRUITING FILE':'SCOUT REPORT'} &nbsp; / &nbsp; GAME ${s.week} OF ${s.weeks.length}</small><h2>${grade} <small>/ 99 &nbsp; FILM GRADE</small></h2><p>Earn a higher grade with yards, completions, touchdowns, wins and weekly goals. Interceptions hurt your grade.</p>`;
- if(prep)return intro+`<h3>${ready?'Signing day':'College interest'}</h3><p>${ready?'Pick an offer to commit.':'Offers become final after four games.'}</p><div class="offersQB">${collegeCut.map((cut,i)=>{
+ if(prep)return intro+`<h3>${ready?'Signing day':'College interest'}</h3><p>${ready?'Signing is permanent. Each program improves one skill by up to four points.':'Offers become final after four games.'}</p><div class="offersQB">${collegeCut.map((cut,i)=>{
  const t=careerClub(i,'college'),open=grade>=cut;
- return `<button style="--ink:${t.color}" ${ready&&open?'':'disabled'} onclick="advancePath(${i})"><strong>${teamName(t)}</strong><span>${t.style}</span><b>${!open?'Needs '+cut:ready?'Sign →':cut?'In range':'Open tryout'}</b></button>`
+ return `<button style="--ink:${t.color}" ${ready&&open?'':'disabled'} onclick="advancePath(${i})"><strong>${teamName(t)}</strong><span>${t.style} · +4 ${skillsQB[campusTracks[i][0]]}</span><b>${!open?'Needs '+cut:ready?'Sign →':cut?'In range':'Open tryout'}</b></button>`
  }).join('')}</div></section>`;
- return intro+`<h3>${ready?teamName(cities[report.id]):'Draft projection'}</h3><p>${s.week?report.label:'Play your first college game for a projection.'}</p>${ready?'<button class="btn" onclick="advancePath()">Join '+cities[report.id].city+' →</button>':'<p>Six games to impress scouts. Eight picks per round. A grade below 26 earns a tryout instead.</p>'}</section>`
+ return intro+`<p>Draft grade ${report.grade}/99 including pressure performances and honors.</p><h3>${ready?'Draft night':'Draft projection'}</h3><p>${ready?'Your tape is in. Find out who calls.':s.week?report.label:'Play your first college game for a projection.'}</p>${ready?'<button class="btn" onclick="advancePath()">Enter the draft →</button>':'<p>Six games to impress scouts. Eight picks per round. A grade below 26 earns a tryout instead.</p>'}</section>`
 }
 function advancePath(id){
  const s=season,c=s.career;if(s.week!==s.weeks.length)return;
  const prep=c.level==='prep';
  if(prep){
   if(!campusClubs[id]||gradeTape(c)<collegeCut[id])return;
-  c.prep=s.id;c.school=id;c.level='college'
+  campusTraining(id);c.prep=s.id;c.school=id;c.level='college'
  }else if(c.level==='college'){
   c.draft=draftBoardQB(c);id=c.draft.id;c.level='pro';c.year=1
  }else return;
@@ -4373,7 +4376,7 @@ function openPause(){
  const m=S.match||S.calling&&match;
  $('#pauseTitle').textContent=m?scoreText(m)+'  ·  '+clockLabel(m):'Game paused';
  $('#pauseKeys').innerHTML=pauseKeys().map(([k,v])=>`<p><kbd>${k}</kbd>${v}</p>`).join('');
- $('#pauseSave').textContent=m&&!m.over?'Exit returns you to the last completed play when you resume.':'';
+ $('#pauseSave').textContent=promiseProgress()||(m&&!m.over?'Exit returns you to the last completed play when you resume.':'');
  $('#pauseQuit').textContent=m?.season?'Exit to season':'Main menu';
  pauseAudioLabel();breakTimeDialog.showModal();$('#unpause').focus()
 }
@@ -4549,6 +4552,349 @@ function practiceSet(base,n,tut){
   }
   seen.add(p.C.n);return p
  })
+}
+
+function serial(c){
+ return c.serial??={seen:[],bond:0,stock:0,awards:[],history:[],choices:{}}
+}
+function storyGrade(s,r){
+ const c=s.career,b=serial(c),task=b.task;
+ if(!task||task.stage!==c.level||task.week!==s.week)return;
+ const ok=[r.won,r.td>0,r.won&&!r.lost,r.cmp>=4,r.td>=2,r.won&&r.td>=2][task.test];
+ const trust=ok?task.risk:-Math.ceil(task.risk*.6);
+ c.trust=clamp(c.trust+trust,0,100);
+ if(ok){c.xp+=task.risk*3;r.xp+=task.risk*3}
+ if(c.level==='college')b.stock+=ok?Math.ceil(task.risk/4):-1;
+ b.last={...task,ok,trust};b.task=null
+}
+function ballot(s){
+ const table=standings(s);
+ const race=cities.map((_,id)=>{
+  let td=0,yd=0,int=0;
+  for(const week of s.weeks){
+   const game=week.find(g=>g.ids.includes(id)),q=game?.box?.[game.ids.indexOf(id)]?.[21]||{};
+   td+=(q.ptd||0)+(q.rtd||0);yd+=(q.pass||0)+(q.rush||0);int+=q.lost||0
+  }
+  return {id,yd,total:yd+td*45-int*40+table.find(t=>t.id===id).w*35}
+ }).sort((a,b)=>b.total-a.total||b.yd-a.yd||a.id-b.id);
+ return race
+}
+function campusAwards(s){
+ const c=s.career,b=serial(c);if(b.final)return;
+ const race=ballot(s),rank=standings(s).findIndex(a=>a.id===s.id)+1;
+ if(rank===1)b.awards.push('Conference champions');
+ if(race[0].id===s.id)b.awards.push('Golden Signal • QB of the Year');
+ const best=race.slice().sort((a,b)=>b.yd-a.yd)[0];
+ if(best.id===s.id&&best.yd>0)b.awards.push('Total offense leader');
+ b.final={rank,winner:race[0].id,place:race.findIndex(x=>x.id===s.id)+1};
+ b.stock+=b.awards.length*2;c.xp+=40*b.awards.length
+}
+const storyGoals=['Win the game','Score a passing or rushing TD','Win without an interception','Complete four passes','Score two touchdowns','Win with two touchdowns'];
+function storyCue(s){
+ const c=s.career,b=serial(c),w=s.week,k=c.level==='prep'?'H'+w:c.level==='college'?'C'+w:'P'+(c.year||1)+'-'+w;
+ if(s.live||b.seen.includes(k))return false;
+ if(k==='C6'&&!b.final)campusAwards(s);
+ const last=c.log[0],grade=gradeTape(c),school=careerClub(s.id),home=b.bond>0,call=b.choices.H2===0;
+ const stat=last?(last.won?'W':'L')+'  '+last.score+'–'+last.against+'   /   '+last.pass+' YD   /   '+last.td+' TD':'';
+ const d=c.draft,win=last?.won;
+ const scenes={
+ H0:['The red bulb','WBRK • 11:48 PM',0,
+ 'JUNE|Test. Test. Say something a quarterback would say.',
+ 'YOU|You’re sitting on my helmet.',
+ 'JUNE|Perfect. Four Fridays until signing day. Four broadcasts for my station internship. One working microphone.',
+ 'YOU|Dad left two.',
+ 'JUNE|He took the good one. So. What do I tell the town you’re going to do tomorrow?',
+ ['Promise the win',0,10,0],['Give June the first interview',3,5,1]],
+ H1:['Open channel','Bus home • Mile 19',1,
+ 'JUNE|'+(win?'They’re playing my call of the final whistle at the diner.':'I let the crowd noise run for eleven seconds after we lost. Couldn’t find a word.'),
+ 'YOU|You left the mic on at halftime. Everybody heard me ask if Dad was there.',
+ 'JUNE|I know. The station wants that clip for the morning promo. I can pull it.',
+ ['Keep it between us',1,5,1],['Run it. I’ll answer on air',4,10,-1]],
+ H2:['Caller seven','WBRK • Lines open',0,
+ 'JUNE|Line seven. I know that cough.',
+ 'DAD|Hey, kid. I heard the game from the truck. I still have the tape of your first touchdown.',
+ 'YOU|That was six years ago. You said you’d be back by playoffs.',
+ 'DAD|Can we talk somewhere your sister can’t put it on the radio?',
+ ['Take his number',2,10,-1],['Finish the show with June',3,5,1]],
+ H3:['Last Friday','Locker tunnel • Senior night',2,
+ 'JUNE|'+(call?'I saw his number on the fridge. He called me too.':'He sent the tape anyway. I haven’t played it.'),
+ 'COACH|The scouts leave at nine. The band gets the field at ten. Somewhere in there you get one last home crowd.',
+ 'YOU|June, when I come out, turn the mic toward the bleachers. I want to keep that sound.',
+ ['Go for the big finish',5,12,0],['Play for the team',0,6,1]],
+ H4:['The envelopes','Kitchen table • Signing day',3,
+ 'JUNE|Film grade, '+grade+'. I laid the offers out by distance from the house.',
+ 'YOU|You put your internship letter underneath them.',
+ 'JUNE|They said yes. If we leave on the same day, who gets the car?',
+ 'YOU|You. I know how to sleep on a bus.'],
+ C0:['A borrowed key',school.city+' • Move-in day',1,
+ 'JUNE|I called the campus station. They already have a play-by-play guy. He’s seventy-three.',
+ 'YOU|Then we’ll outlast him.',
+ 'COACH|'+campusTracks[s.id][1],
+ 'COACH|Six games. Finish first in the standings and the conference is ours. Every scout in the building gets the uncut tape.',
+ ['Claim the starting job',2,10,0],['Build a rhythm',3,5,1]],
+ C1:['The edit','Student radio • 6:10 AM',0,
+ 'JUNE|My producer cut your answer in half. Now it sounds like you blamed the line.',
+ 'YOU|I said I held it too long. You have the whole thing.',
+ 'JUNE|If I leak the raw tape I could lose my shift.',
+ ['Take the heat yourself',0,9,1],['Ask June to release it',1,6,-1]],
+ C2:['The empty seat','Visitor lot • Rain delay',1,
+ 'DAD|Your sister sent me a ticket. I watched from the car.',
+ 'YOU|You drove all this way for the radio?',
+ 'DAD|She’s really good. I never told her.',
+ ['Bring him into the booth',4,10,1],['Keep the weekend quiet',3,5,0]],
+ C3:['Dead air','WBRK • Archived cassette 06',0,
+ 'JUNE|I played Dad’s tape. After your first touchdown there’s two minutes of nothing.',
+ 'DAD|Keep listening.',
+ 'TAPE • JUNE, AGE 11|Touchdown! Wait. Was I supposed to say who scored?',
+ 'DAD|You called every play from the back seat. I parked outside the house so you could finish.',
+ 'JUNE|You kept my first broadcast.',
+ ['Dedicate the game to June',2,10,1],['Let her tell it her way',1,5,1]],
+ C4:['The shortlist','Athletic offices • Week five',3,
+ 'COACH|Golden Signal voters count yards, scores, wins and picks. Nobody votes for a good interview.',
+ 'JUNE|The station offered me a job out west. I won’t be here for your last game.',
+ 'YOU|'+(home?'Then I want the last thing you call here to be worth keeping.':'I thought you’d at least ask when I play.'),
+ ['Chase the award',5,12,-1],['Help June pack',3,5,1]],
+ C5:['Sixth Saturday','Stadium • Final conference game',2,
+ 'COACH|Final week. You’re ranked #'+(standings(s).findIndex(t=>t.id===s.id)+1)+'. Ties go to point differential.',
+ 'JUNE|I left you a spare headset in the booth. Put it on after the game. Whatever happens.',
+ ['Call your shot',5,12,0],['Protect the football',2,7,1]],
+ C6:['The ballot','Awards night • Campus theater',3,
+ 'ANNOUNCER|The Golden Signal goes to '+careerClub(b.final?.winner??s.id,'college').city+'.',
+ 'JUNE|'+(b.awards.length?b.awards.join('  /  ')+'. I wrote that on the cassette.':'No trophy tonight. I saved your last drive anyway.'),
+ 'YOU|I’m wearing the headset. Where are you?',
+ 'JUNE|A thousand miles west. Turn the dial one click. That’s me calling my first game.'],
+ 'P1-0':['The call','Draft weekend • '+school.city,3,
+ 'AGENT|'+(d?.pick?'Pick '+d.pick+'. '+school.city+' just turned in your card.':'All the picks are in. '+school.city+' wants you in camp. You’ll have to earn a locker.'),
+ 'JUNE|'+(home?'I took the red-eye. Open the door.':'I only have a minute before the news. Congratulations, kid.'),
+ 'YOU|I kept the bad microphone.',
+ 'JUNE|Good. Now tell me what the rookie is going to do.',
+ ['Guarantee a debut win',0,12,0],['Promise a clean start',3,6,1]],
+ 'P1-1':['Playback','First pro game • After midnight',0,
+ 'JUNE|'+(win?'You won your debut. Somebody ought to tell your face.':'I know that silence. I used to fill it with scores from other games.'),
+ 'YOU|'+(call?'Dad left me a voicemail. He said he heard both of us.':'I sent Dad the broadcast. It was easier than calling.'),
+ 'JUNE|'+(home?'I kept your seat in the booth. We go live in ten.':'I’m still mad at you. I’m also still your sister. Call me Sunday.'),
+ 'YOU|Test. Test. You’re sitting on my helmet.']
+ };
+ let page=scenes[k];
+ if(c.level==='pro'&&w===14)page=['January','Team plane • Year '+c.year,1,'JUNE|'+(fixture(s)?'Two wins from a ring. I got the playoff assignment.':'Season’s over. Meet me at the diner. You can have the window seat.'),'YOU|Bring the recorder.'];
+ if(c.level==='pro'&&w===16)page=['The last word','Season finale • Year '+c.year,2,'JUNE|'+(s.champ===s.id?'Champions. I let the crowd do the talking. Eleven seconds.':'Another team lifts the trophy. You get a choice about next year.'),'YOU|Run the tape back to the start.'];
+ if(c.level==='pro'&&c.year===1&&w===5)page=['The job','Team hotel • 1:14 AM',1,
+ 'AGENT|The network wants a family reunion. You, June, your dad. Live, before kickoff.',
+ 'YOU|What do they want us to say?',
+ 'AGENT|They have a writer for that.',
+ 'JUNE|'+(home?'We finally talk without a microphone between us. We could keep it that way.':'You could try asking what I want before you sign my name.'),
+ ['Decline the special',3,6,1],['Go live without a script',2,12,-1]];
+ if(c.level==='pro'&&c.year===1&&w===10)page=['The good microphone','WBRK • Last night on air',0,
+ 'JUNE|The owners sold the building. I’m boxing up the booth. Look what came in the mail.',
+ 'YOU|Dad’s mic. He put a return address on it this time.',
+ 'JUNE|'+(b.choices['P1-5']===1?'He watched that interview. All he wanted to know was why they made you sit so far apart.':'He heard you turned down the network. He says he owes us a real conversation.'),
+ ['Invite him to the game',0,10,1],['Send him the old tape',1,6,0]];
+ if(c.level==='pro'&&c.year===1&&w===16){
+  const ring=s.champ===s.id;
+  page=[home?'Both sides of the glass':'The number on the box','One month later • Opening day',0,
+  'JUNE|'+(ring?'You left your championship ring in the car.':'I erased the last game. You can have that one back someday.'),
+  'YOU|What’s all this?',
+  'JUNE|A folding table, two mics, a borrowed transmitter. We’re calling the kids’ game at the park.',
+  'DAD|'+(b.choices['P1-10']===0?'Is this seat taken?':'Got your tape. If you ever want to call, you have the number.'),
+  'YOU|'+(home?'You want me on color?':'I was hoping we could start over.'),
+  'JUNE|'+(home?'I want you to tell me who scored.':'Start with the mic check. We’ll take it from there.'),
+  'YOU|Test. Test. You’re sitting on my helmet.'];
+ }
+ if(!page)return false;
+ if(b.last&&b.last.stage===c.level&&b.last.week===w-1&&last){
+  const r=b.last,statLine=last.pass+' yards, '+last.td+' touchdowns, '+last.lost+' interceptions.';
+  const reaction=r.ok?['You got the win. I owe you the front page.','There’s the touchdown you promised.','A win and a clean sheet. Coach saved the game ball.','Four completions in the book. You can breathe now.','I saved both touchdown calls.','Two scores and a win. I ran out of tape.'][r.test]:
+  ['A loss after a guarantee. Coach is waiting outside.','No touchdown. I’ll take the first call tonight.','That clean win slipped away. Coach wants the film.','Fewer than four completions. Let’s find the easy throws.','You wanted two touchdowns. I know.','We needed two scores and a win. We fell short.'][r.test];
+  page.splice(3,0,'JUNE • POSTGAME|'+reaction+' '+statLine)
+ }
+ runEpisode(k,page,stat);return true
+}
+function storyCard(s){
+ const b=serial(s.career),p=b.task,r=b.last;
+ const race=s.career.level==='college'&&s.week?ballot(s):null;
+ return `<section class="serial"><small>DEAD AIR  /  ${b.history.length} SCENES  ·  JUNE + YOU  /  ${b.bond>2?'Close':b.bond<0?'Strained':'Finding your feet'}</small>
+ ${b.training&&s.career.level==='college'?'<p>Signing bonus · '+b.training+'</p>':''}
+ ${p?`<h3>${storyGoals[p.test]}</h3>+${p.risk*3} XP and +${p.risk} trust if you deliver. Miss and lose ${Math.ceil(p.risk*.6)} trust.`:''}
+ ${r?`<p>Last promise · ${storyGoals[r.test]} · ${r.ok?'Kept +':'Missed '}${r.trust} trust</p>`:''}
+ ${b.final?`<p>Conference #${b.final.rank} · QB ballot #${b.final.place} / 8 · ${b.awards.join(' · ')||'No honors'}</p>`:s.career.level==='college'?'<p>Finish first for the conference title. Each college honor earns 40 XP and two draft points.</p>':''}
+ ${race?ballotPanel(s,race):''}<details><summary>Episode archive</summary>${b.history.map((x,i)=>`<button class="btn sm alt" onclick="replayEpisode(${i})">${i+1} / ${x.page[0]}</button>`).join(' ')}</details></section>`
+}
+function replayEpisode(i){
+ const item=serial(season.career).history[i];if(item)runEpisode(item.k,item.page,item.stat,item)
+}
+let episode=null;
+function runEpisode(k,page,stat,archive=null){
+ const s=season,c=s.career,b=serial(c),lines=page.slice(3).filter(x=>typeof x==='string'),choices=page.filter(Array.isArray);
+ hideTempo();match=null;S={ph:'idle'};show('league');ambience(false);
+ const host=$('#league');
+ host.innerHTML=`<article id="episode"><canvas width="1280" height="720"></canvas><header><span>DEAD AIR &nbsp; / &nbsp; ${String(archive?b.history.indexOf(archive)+1:b.history.length+1).padStart(2,'0')}</span><button id="skipStory">Skip scene ›</button></header>
+ <div class="slate"><small></small><h2></h2></div><footer><div id="script"><b></b><p></p></div><div id="answers"></div><button id="lineNext">Next ›</button></footer></article>`;
+ const root=$('#episode'),art=root.querySelector('canvas'),ctx=art.getContext('2d');
+ root.querySelector('.slate small').textContent=page[1];root.querySelector('h2').textContent=page[0];
+ const state=episode={index:0,time:0,life:0,hold:false};let prev=0;
+ function finish(choice){
+  if(episode!==state)return;
+  episode=null;
+  if(!archive){
+   b.seen.push(k);b.history.push({k,page,stat,choice});
+   if(choice!=null){
+    const [,test,risk,bond]=choices[choice];b.choices[k]=choice;b.bond+=bond;
+    b.task={stage:c.level,week:s.week,test,risk}
+   }
+   saveSeason()
+  }
+  careerHub()
+ }
+ function display(){
+  const i=state.index,[speaker,line]=lines[i].split('|');state.time=0;
+  root.querySelector('.slate').style.opacity=i?'0':'1';
+  state.speaker=speaker;$('#script b').textContent=speaker;$('#script p').textContent=line;
+  $('#script').animate([{opacity:0,transform:'translateY(5px)'},{opacity:1,transform:'none'}],220);
+  state.hold=i===lines.length-1&&choices.length>0;
+  $('#lineNext').hidden=state.hold;$('#skipStory').hidden=state.hold;
+  if(state.hold){
+   choices.forEach(([caption,test,risk,bond],j)=>{
+    const btn=document.createElement('button');btn.innerHTML=`<strong>${caption}</strong><span>${storyGoals[test]} · +${risk*3} XP / −${Math.ceil(risk*.6)} trust on miss</span>`;
+    if(archive){btn.disabled=j!==archive.choice;if(!btn.disabled)btn.querySelector('strong').textContent+='  ✓  Return'}
+    btn.onclick=()=>finish(j);$('#answers').append(btn)
+   })
+  }else $('#lineNext').textContent=i===lines.length-1?'Continue →':'Next ›';
+  if(i===0||i===lines.length-1)tone(i?146.83:110,.68,'sine',.05,0);
+  paintEpisode(ctx,page[2],state,stat,c)
+ }
+ function next(skip=false){
+  if(state.hold)return;
+  if(skip&&!choices.length||state.index===lines.length-1)return finish(null);
+  state.index=skip?lines.length-1:state.index+1;display()
+ }
+ state.next=next;$('#lineNext').onclick=()=>next();$('#skipStory').onclick=()=>next(true);
+ art.onclick=()=>next();
+ function frame(ts){
+  if(episode!==state||!root.isConnected)return;
+  const dt=prev&&!document.hidden?clamp((ts-prev)/1000,0,.08):0;prev=ts;
+  state.time+=dt;state.life+=dt;
+  if(!state.hold&&state.life>(state.noteAt||0)){
+   const beat=state.beat||0;
+   const melody=[146.83,220,293.66,329.63,261.63,196,164.81,220];
+   const hz=melody[(beat+place*2)%8];
+   tone(hz,1.7,'sine',.027,0);if(beat%4===0)tone(hz/2,2.4,'triangle',.016,0);
+   state.beat=beat+1;state.noteAt=state.life+(beat%4===3?1.7:.78)
+  }
+  if(!state.hold&&state.time>Math.max(3.6,lines[state.index].length*.061+.85))next();
+  if(episode===state){paintEpisode(ctx,page[2],state,stat,c);requestAnimationFrame(frame)}
+ }
+ display();requestAnimationFrame(frame)
+}
+document.addEventListener('keydown',e=>{
+ if(!episode||e.repeat||!['Escape',' ','Enter'].includes(e.key))return;
+ if(episode.hold)return;
+ e.preventDefault();episode.next(e.key==='Escape')
+});
+function paintEpisode(g,place,state,stat,c){
+ const t=state.life,shot=state.index%3,bus=place===1,field=place===2,room=place===3;
+ const bg='#080f1b',paper='#ffe6ae',red='#ff5a38',light=bus?'#ffa050':field?'#f7e9ad':room?'#ffc580':'#73dece';
+ const rect=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h)};
+ function oval(x,y,w,h,col,a=0){g.beginPath();g.ellipse(x,y,w,h,a,0,Math.PI*2);g.fillStyle=col;g.fill()}
+ function path(col,...pts){g.beginPath();for(let i=0;i<pts.length;i+=2)g.lineTo(pts[i],pts[i+1]);g.closePath();g.fillStyle=col;g.fill()}
+ function words(v,x,y,n,col=paper){g.fillStyle=col;g.font='bold '+n+'px monospace';g.fillText(v,x,y)}
+ function glow(x,y,n,col){const gr=g.createRadialGradient(x,y,0,x,y,n);gr.addColorStop(0,col);gr.addColorStop(1,'transparent');rect(x-n,y-n,n*2,n*2,gr)}
+ g.save();rect(0,0,1280,720,bg);
+ const narrow=innerWidth<620;
+ const zoom=(narrow?.91:[1,1.31,1.17][shot])+.012*Math.min(state.time,7);
+ g.translate(640,360);g.scale(zoom,zoom);g.translate(-640+(narrow?(bus?-208:room?0:state.speaker==='YOU'?-265:245):[0,-98,86][shot])+Math.sin(t*.47)*14,-360);
+ const sky=g.createLinearGradient(0,35,0,470);sky.addColorStop(0,bg);sky.addColorStop(.58,room?'#89464a':'#22516a');sky.addColorStop(1,bus?'#f48851':field?'#686968':'#355d62');
+ rect(-60,0,1430,700,sky);
+ const travel=bus?t*64:0;
+ for(let i=0;i<40;i++){
+  const x=(i*44+travel*.38)%1760-180,y=215+Math.sin(i*3.78)*63;
+  rect(x,y,40,254,'#142438');
+  for(let j=0;j<7;j++)if((i+j)%3)rect(x+5+j%2*15,y+9+19*j,8,4,j%2?'#cf9563':'#396878')
+ }
+ for(let i=0;i<5;i++){
+  let x=(i*360+travel)%1800-225;
+  rect(x,205,6,256,bg);
+  for(let j=0;j<10;j++)oval(x-31+j%5*15,206+Math.floor(j/5)*13,5,5,paper);
+  glow(x,215,95,'#ffe7a271')
+ }
+ rect(-60,397,1480,145,'#214748');
+ for(let i=0;i<15;i++)rect(i*110-65,414,2,88,'#93b6a9');
+ if(!field){
+  for(let i=0;i<110;i++){
+   let x=(i*131+travel*1.4)%1490-108,y=(i*37+t*224)%490;
+   path('#bee9f035',x,y,x+2,y,x-7,y+26)
+  }
+  for(let x=10;x<1460;x+=398)rect(x,0,24,540,bg);
+  rect(-55,450,1450,280,bg)
+ }
+ if(bus){
+  for(let j=0;j<7;j++){const x=(j*245+travel*3)%1715-180;glow(x,355,66,'#ff9e4885');oval(x,355,17,8,'#ffbb70')}
+  rect(-50,42,1400,47,bg);rect(100,432,1160,12,'#7f5040')
+ }
+ if(field){rect(-50,500,1430,240,'#1b302a');for(let i=0;i<4;i++)rect(32,500+i*40,1250,4,'#f1dccd77')}
+ function figure(x,y,size,right,headphones){
+  g.save();g.translate(x,y);g.scale(right?size:-size,size);g.translate(0,2*Math.sin(t*2+x));
+  path(bg,-176,280,-154,136,-113,96,-37,76,-26,13,33,12,38,73,94,100,148,268);
+  path('#254154',-130,122,-57,80,-12,104,75,81,116,144,64,127,-81,156);
+  path(light,36,73,94,99,113,135,88,104);
+  g.rotate(Math.sin(t*1.9+x)*.03);
+  oval(-6,-30,73,93,bg,.07);
+  path(bg,47,-84,64,-40,83,-8,67,-3,58,36,29,46,-3,21);
+  path(light,51,-88,66,-39,84,-8,77,-9,61,-36);
+  oval(-18,-92,62,41,bg);
+  if(headphones){
+   oval(-65,-32,40,56,bg);oval(-25,-29,35,43,'#202f3c');oval(-23,-28,26,35,bg);
+   rect(-31,-38,17,4,red);rect(-31,-29,17,4,red);
+   g.strokeStyle='#34465a';g.lineWidth=10;g.beginPath();g.arc(-8,-64,69,Math.PI,6.05);g.stroke()
+  }else{path('#334657',-81,-89,-48,-132,29,-129,95,-89);rect(-70,-96,172,8,light);g.save();if(!right)g.scale(-1,1);words('#'+c.num,-23,-104,18);g.restore()}
+  g.restore()
+ }
+ if(bus){figure(866,328,1.49,false,false);rect(970,283,295,455,'#0a1424')}
+ else if(room){
+  figure(1010,334,1.22,false,false);rect(355,201,436,283,'#12212a');rect(372,216,402,232,'#24394a');
+  glow(568,306,234,'#ec7d4050');words(stat||'SIGNING DAY',396,323,20);words('CHANNEL  06',394,254,16,light);
+  for(let j=220;j<449;j+=4)rect(372,j,402,1,'#06132162');
+  path('#745144',200,484,1050,484,1380,670,-120,670);path(paper,442,498,737,498,700,558,382,558)
+ }else if(field){figure(510,332,1.28,true,false);figure(908,352,1.16,false,true)}
+ else{
+  figure(355,327,1.28,true,true);figure(1030,326,1.18,false,false);
+  rect(554,127,214,74,bg);rect(561,134,200,60,'#a62a22');words('ON AIR',602,175,34,'#fff2bc');glow(661,161,123,'#ff573d55');
+  path('#0d1723',300,489,964,489,1240,715,12,715);
+  for(let i=0;i<2;i++){
+   const x=i?797:549;rect(x,320,8,182,bg);oval(x,316,24,46,'#17212c');rect(x-24,299,48,30,bg);
+   for(let j=0;j<6;j++)rect(x-18,293+j*7,36,2,'#56707a')
+  }
+  for(let j=0;j<34;j++){let h=7+Math.abs(Math.sin(t*5+j*2.31))*25;rect(474+j*11,547-h,7,h,j%6?light:red)}
+ }
+ for(let j=0;j<220;j++)rect((j*317+t*11)%1380-50,(j*231.8)%705,1.5,1.5,'#ffe7ac42');
+ g.restore()
+}
+function ballotPanel(s,race){
+ const rank=race.findIndex(x=>x.id===s.id);
+ return `<details><summary>Golden Signal &nbsp; / &nbsp; #${rank+1} on the QB ballot</summary><p>One point per passing or rushing yard, 45 per touchdown and 35 per win. Each interception costs 40 points.</p>
+ ${race.map((q,i)=>`<div class="ballotRow ${q.id===s.id?'you':''}"><span>${i+1} &nbsp; ${careerClub(q.id,'college').city}</span><meter value="${q.total+500}" min="0" max="${Math.max(501,race[0].total+500)}"></meter><b>${q.total}</b></div>`).join('')}</details>`
+}
+function promiseProgress(){
+ if(!qbOnly()||!match.box)return '';
+ const task=season.career.serial?.task;if(!task)return '';
+ const q=match.box[0][21]||{},td=(q.ptd||0)+(q.rtd||0);
+ const count=[scoreText(match),td+' / 1 TD',(q.lost||0)+' INT',(q.cmp||0)+' / 4 completions',td+' / 2 TD',td+' / 2 TD'][task.test];
+ return storyGoals[task.test]+' · '+count
+}
+const campusTracks=[
+ [2,'The equipment manager found you a locker. It still has the last walk-on’s name on it.'],
+ [1,'The starter transferred on Sunday. They had your number sewn on by Monday.'],
+ [0,'The Bison alumni bought every seat for opening day. We owe them a third-down conversion.'],
+ [2,'When the fog comes in off the bay, you’d better know where the sticks are.'],
+ [1,'The wind here eats a soft throw. We’ll spend mornings throwing into it.'],
+ [0,'Your old playbook had wristbands. Ours has a midterm.'],
+ [2,'Those stairs cut into the canyon? Meet the rest of the offense there at sunrise.'],
+ [1,'The last two quarterbacks here went in the first round. They left you a key to the film room.']
+];
+function campusTraining(id){
+ const c=season.career,b=serial(c),ix=campusTracks[id][0];
+ if(b.training)return;
+ const gain=Math.min(4,Math.max(0,99-c.ratings[ix]));
+ c.ratings[ix]+=gain;b.training=skillsQB[ix]+' +'+gain
 }
 
 function broadcastHUD(){contactHUD();
@@ -6811,6 +7157,7 @@ function finishWeek(){
   if(s.week<=14)cpuMarket();
   makeOffers()
  }
+ if(s.career?.level==='college'&&s.week===6)campusAwards(s);
  if(s.week===14){
   const ids=standings(s).map(r=>r.id);
   s.weeks.push([{ids:[ids[0],ids[3]]},{ids:[ids[1],ids[2]]}])
