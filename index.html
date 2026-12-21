@@ -3073,7 +3073,7 @@ function stadiumRender(){
  const v=venue,film=!S.review&&S.ph==='res'&&v.highlight;
  fieldStaff();
  let visible=false;
- if(v.showFeed){
+ if(v.showFeed||film){
   const center=new THREE.Vector3();cam.updateMatrixWorld();
   for(const b of v.boards){
    b.unit.getWorldPosition(center);center.project(cam);
@@ -3081,7 +3081,7 @@ function stadiumRender(){
   }
  }
  if(frameCost>.037)v.slow=true;else if(frameCost<.028)v.slow=false;
- const feed=!!film||visible&&!v.slow;
+ const feed=!!(film&&S.booth)||visible&&!v.slow;
  if(!feed)v.lastVideo=-1;
  if(feed&&(v.lastVideo<0||v.time-v.lastVideo>(frameCost>.022?.2:.10))){
   const target=renderer.getRenderTarget(),camera=v.camera;
@@ -3095,10 +3095,11 @@ function stadiumRender(){
   try{
    if(film){
     projectTape(film);
-    const p=ball.position;
+    const contact=S.booth?.penalty;
+    const p=contact?{x:contact.x,y:1.12,z:contact.z}:ball.position;
     camera.position.set(p.x+(S.defending?-13:13),p.y+4.4,p.z+6);
     if(S.booth){
-     const side=S.booth.x>0?-1:1;
+     const side=(contact?.x??S.booth.x)>0?-1:1;
      camera.position.set(p.x+side*6.7,3.2+p.y,p.z+4.5)
     }
     camera.lookAt(p.x,Math.max(1,p.y),p.z)
@@ -3113,20 +3114,14 @@ function stadiumRender(){
  }
  for(const b of v.boards)b.video.visible=feed;
  if(S.ruling||S.booth?.stage==='verdict')return officialView();
- if(film){
-  const board=v.boards[2].unit,view=v.cutaway||(v.cutaway=new THREE.PerspectiveCamera(50,1,.1,320));
-  view.aspect=cam.aspect;view.fov=50;view.updateProjectionMatrix();
-  const dist=Math.max(24,37/view.aspect)+1.7*Math.max(0,2-(v.time-v.finish));
-  view.position.copy(board.localToWorld(new THREE.Vector3(0,-4,dist)));
-  view.lookAt(board.localToWorld(new THREE.Vector3(0,-dist*.115,0)));
-  if(S.booth){
-   view.fov=Math.min(84,Math.max(50,42/view.aspect));view.updateProjectionMatrix();
-   view.position.set(-21.5,.94,bowl.position.z);
-   view.lookAt(-45.8,13,bowl.position.z);
-   const hidden=[...people,...tagSprites.map(o=>o.s),...markers,ball,myRing,proRing,passRing,selectedRing,hintRing,routeGroup,arcLine].filter(o=>o.visible);
-   hidden.forEach(o=>o.visible=false);
-   try{renderer.render(scene,view)}finally{hidden.forEach(o=>o.visible=true)}
-  }else renderer.render(scene,view)
+ if(film&&S.booth){
+  const view=v.cutaway||(v.cutaway=new THREE.PerspectiveCamera(50,1,.1,320));
+  view.aspect=cam.aspect;view.fov=Math.min(84,Math.max(50,42/view.aspect));view.updateProjectionMatrix();
+  view.position.set(-21.5,.94,bowl.position.z);
+  view.lookAt(-45.8,13,bowl.position.z);
+  const hidden=[...people,...tagSprites.map(o=>o.s),...markers,ball,myRing,proRing,passRing,selectedRing,hintRing,routeGroup,arcLine].filter(o=>o.visible);
+  hidden.forEach(o=>o.visible=false);
+  try{renderer.render(scene,view)}finally{hidden.forEach(o=>o.visible=true)}
  }else renderer.render(scene,cam)
 }
 // Each pair of flag shapes is shared by every stand. Only the fabric moves.
@@ -3457,7 +3452,7 @@ function projectTape(frame){
 
 // One decision per scrimmage down. Use an independent officiating stream so
 // forecasting pass windows and simulating protection cannot generate flags.
-const foulNames={hold:'Offensive holding',dpi:'Defensive pass interference',off:'Offsides',falseStart:'False start'};
+const foulNames={rough:'Roughing the passer',mask:'Facemask',defHold:'Defensive holding',illegal:'Illegal contact',hold:'Offensive holding',dpi:'Defensive pass interference',off:'Offsides',falseStart:'False start'};
 function beginCadence(){
  const a=S.match||S.drive;
  if(!a||S.st||a.conversion)return false;
@@ -3482,12 +3477,12 @@ function beginCadence(){
 }
 function raiseFlag(type,p){
  if(S.flag)return;
- const a=S.match||S.drive,def=type==='dpi'||type==='off',side=(a.side||0)^Number(def);
+ const a=S.match||S.drive,def=!['hold','falseStart'].includes(type),side=(a.side||0)^Number(def);
  const who=a.teams?.[side].code||(def?'Defense':'Offense');
  const point=Math.max(1,Math.round(-p.z));
  const distance=def?(type==='dpi'?Math.min(a.y-1,point):Math.min(5,Math.floor(a.y/2))):-Math.min(type==='hold'?10:5,Math.floor((100-a.y)/2));
- const first=type==='dpi'||distance>=a.need,y=a.y-distance;
- S.flag={type,def,side,who,x:p.x,z:p.z,time:venue.time,distance,y,d:first?1:a.d,need:first?Math.min(10,y):a.need-distance,first};
+ const first=def&&type!=='off'||distance>=a.need,y=a.y-distance;
+ S.flag={type,def,side,who,at:S.t,personal:type==='rough'||type==='mask',x:p.x,z:p.z,time:venue.time,distance,y,d:first?1:a.d,need:first?Math.min(10,y):a.need-distance,first};
  tone(795,.105,'sine',.035,-110)
 }
 function watchBlocks(dt){
@@ -3519,10 +3514,16 @@ function watchCoverage(dt){
 }
 function penaltyChoice(msg,ev){
  const f=S.flag;
+ if(f.personal)enforcePersonal(f);
+ const evidence=penaltyEvidence(f);
+ if(!f.checked&&evidence?.close&&S.frames?.length){
+  f.checked=true;S.flag=null;
+  return offerChallenge({type:foulNames[f.type],at:f.at,penalty:f,auto:'Flag review',finding:evidence},msg,ev)
+ }
  S.ruling={msg,ev,start:venue.time};S.ph='res';
  hideTempo();cancelPass();resetPad();ui();
  const box=$('#res');box.hidden=false;
- const move=f.distance?(f.distance>0?'+':'')+f.distance+' yd':'At the 1';
+ const move=f.personal&&f.earned?f.earned+' yd + '+f.extra+' yd':f.distance?(f.distance>0?'+':'')+f.distance+' yd':'At the 1';
  const down=ord(f.d)+' & '+(f.need===f.y?'Goal':f.need);
  if(f.side===0){
   const a=S.match||S.drive,take=cpuPenalty(f,a);
@@ -3531,7 +3532,7 @@ function penaltyChoice(msg,ev){
   return
  }
  box.innerHTML=`<div class="ruling" role="group" aria-label="Penalty decision"><strong>FLAG &nbsp; / &nbsp; ${f.who} &nbsp; · &nbsp; ${foulNames[f.type]}</strong>
- <div><button class="btn" id="takeFlag">Accept · ${move}<small>${down} · ${positionText(f.y)}${f.type==='dpi'?' · Automatic first down':''}</small></button>
+ <div><button class="btn" id="takeFlag">Accept · ${move}<small>${down} · ${positionText(f.y)}${f.def&&f.type!=='off'?' · Automatic first down':''}</small></button>
  <button class="btn alt" id="keepPlay">Decline<small></small></button></div></div>`;
  $('#keepPlay small').textContent=msg;
  $('#takeFlag').onclick=()=>ruleOnFlag(true);$('#keepPlay').onclick=()=>ruleOnFlag(false);
@@ -3543,11 +3544,14 @@ function ruleOnFlag(take){
  const f=S.flag,{msg,ev}=S.ruling,a=S.match||S.drive,dead=f.type==='falseStart';
  S.ruling=null;S.flag=null;venue.finish=null;
  const call=f.who+' • '+foulNames[f.type]+(take?' accepted':' declined');
- if(S.match)logPlay(call+(take?` (${f.distance} yd)`:''));
+ if(S.match)logPlay(call+(take?` (${f.personal?f.extra:f.distance} yd)`:'' ));
  if(!take&&!dead){finish(msg,ev);$('#res').insertAdjacentHTML('afterbegin','<small>'+call+'</small>');return}
  // An enforced foul replaces settlement. Never book the erased play or its stats.
  S.annulled=true;
  const seconds=dead?0:playSeconds();
+ if(take&&f.personal&&f.earned&&S.match&&!lostPossession()){
+  trackSnap(a,f.earned);a.plays[a.side]++;a.yards[a.side]+=f.earned
+ }
  if(take)Object.assign(a,{y:f.y,d:f.d,need:f.need});
  if(S.match){
   a.cpuPlan=null;
@@ -3574,7 +3578,13 @@ function signalArm(s,age,type){
  }
  const k=smooth(clamp((age-.39)/.34,0,1)),a=age*7+(s<0?Math.PI:0);
  let e,h;
- if(type==='hold'){
+ if(type==='mask'){
+  e=[s*.32,1.15,.14];h=s>0?[.09,1.69+.06*Math.sin(age*6),.33]:[-.3,.92,.15]
+ }else if(type==='rough'){
+  e=[s*.34,1.38,.13];h=s>0?[.21,1.68,.32]:[-.39,1.32,.48]
+ }else if(type==='illegal'){
+  e=[s*.33,1.26,.23];h=[s*.28,1.4,.48+.1*Math.sin(age*5)]
+ }else if(type==='hold'||type==='defHold'){
   e=[s*.25,1.17,.24];h=s>0?[.12,1.69,.38]:[.11,1.45,.38]
  }else if(type==='throw'){
   e=[s*.33,1.13,.08];h=[s*.31,.9,.18]
@@ -3619,30 +3629,51 @@ function reviewablePlay(){
  const f=S.F,h=S.th,k=S.out?.kind,a=S.match||S.drive;
  if(!a||!S.frames?.length||S.reviewDone||a.conversion)return;
  const score=f?.ended==='Touchdown',pick=!S.st&&k==='int',turn=lostPossession()||pick;
- const downs=!S.st&&!turn&&!score&&a.d===4&&snapNet()<a.need;
+ const gain=snapNet(),downs=!S.st&&!turn&&!score&&a.d===4&&gain<a.need;
  const late=a.q>4||halfRemaining(a)<=120;
  const auto=score?'Touchdown':turn?'Turnover':downs?'Turnover on downs':late?(a.q>4?'Overtime':'Final two minutes'):'';
- const at=playSeconds(),runner=f?.runner;
- let c;
- if(f?.spill)c={type:'Fumble',...f.spill};
- else if(pick)c={type:'Interception',at:h.ta,x:wx(h.x),z:wz(h.y)};
- else if(score)c={type:'Touchdown',at:S.t-S.tc+f.deadAt,x:runner.x,z:runner.z,side:runner.side};
- else if(f?.edge&&runner)c={type:'Out of bounds',...f.edge};
- else if(!S.st&&h&&!S.P.C.run&&!S.qbRun&&!S.run&&['inc','miss','none'].includes(k))
+ const at=playSeconds(),runner=f?.runner,goal=S.st?.y??S.P.goal;
+ const pass=!S.st&&h&&!S.P.C.run&&!S.qbRun&&!S.run;
+ const receive=pass&&k==='comp',depth=h?-wz(h.y):0;
+ const big=pass&&(depth>=15||depth>=goal-.5||a.d>=3&&depth>=a.need-.5);
+ const nearLine=!S.st&&runner&&a.d>=3&&Math.abs(-(f.spotZ??runner.z)-a.need)<.55;
+ const boundary=h&&(Math.abs(wx(h.x))>25.85||depth>goal+9.4);
+ let c,close=false;
+ if(f?.spill){
+  c={type:'Fumble',...f.spill};
+  close=c.diving>.18||Math.abs(c.x)>26||c.wrapped&&c.held>.24&&c.behind>.19
+ }else if(pick){
+  c={type:'Interception',at:h.ta,x:wx(h.x),z:wz(h.y)};
+  close=boundary||S.out.jr>=0&&h.sep<1.2
+ }else if(receive&&boundary&&(score||big||gain>=15)){
+  c={type:'Completed pass',at:h.ta,x:wx(h.x),z:wz(h.y)};close=true
+ }else if(score){
+  c={type:'Touchdown',at:S.t-S.tc+f.deadAt,x:runner.x,z:runner.z,side:runner.side};
+  close=Math.abs(c.x)>25.9||!!f.wrap||!!f.dive
+ }else if(f?.edge&&runner&&(nearLine||gain>=15||Math.abs(f.edge.z+goal)<1||S.st&&Math.abs(f.edge.z+goal-100)<1)){
+  c={type:'Out of bounds',...f.edge};
+  close=nearLine||c.stopped||Math.abs(c.z+goal)<.6
+ }else if(big&&k==='inc'&&h.catchable&&!S.tip&&S.out.jr===h.i){
   c={type:'Incomplete pass',at:h.ta,x:wx(h.x),z:wz(h.y)};
- else if(downs||late&&!S.st&&runner&&Math.abs(snapNet()-a.need)<=1)
+  close=h.controlMargin>=-.105||boundary
+ }else if(downs||nearLine){
   c={type:'Line to gain',at,x:runner?.x??0,z:f?.spotZ??runner?.z??0};
- else if(late&&!S.st&&k==='comp'&&!S.P.C.run&&!S.qbRun&&!S.run)
+  close=nearLine&&gain<a.need
+ }else if(receive&&(big||gain>=15)){
   c={type:'Completed pass',at:h.ta,x:wx(h.x),z:wz(h.y)};
+  close=h.controlMargin>=0&&h.controlMargin<.035&&h.sep<3
+ }
  if(!c)return;
- if(auto)return {...c,auto};
- // An incomplete pass hurts the offense. At the sideline the team
- // disadvantaged by the original spot gets the challenge window.
+ // A clear ruling falls straight through to normal settlement on this tick.
+ // Freeze the evidence before the optional replay moves any of the models.
+ const finding=inspectCall(c);
+ if(!close&&!finding.flip)return;
+ if(auto)return {...c,auto,finding};
  let coach=S.st?1-S.st.team:(a.side||0);
- if(c.type==='Out of bounds'&&!S.st&&snapNet()>=a.need)coach=1-coach;
+ if(c.type==='Completed pass'||c.type==='Out of bounds'&&!S.st&&gain>=a.need)coach=1-coach;
  if(c.type==='Fumble'&&!lostPossession())coach=1-coach;
  if(!mayChallenge(a,coach)||coach===1&&!coachWantsReview(c,a))return;
- return {...c,coach}
+ return {...c,coach,finding}
 }
 // The replay never rolls new odds. Compare recorded contact, ball control
 // and the sideline spot with the original field ruling.
@@ -3719,7 +3750,7 @@ function challengeCall(){
  b.source=reviewSource(b);
  b.stage='film';b.start=venue.time;venue.lastVideo=-1;
  const frames=S.frames;
- b.from=Math.max(frames[0].t,b.at-1.28);b.to=Math.min(frames.at(-1).t,b.at+.48);
+ b.from=Math.max(frames[0].t,b.at-(b.penalty?.65:1.28));b.to=Math.min(frames.at(-1).t,b.at+.48);
  $('#res').innerHTML=`<div class="booth"><b>UNDER REVIEW &nbsp; / &nbsp; ${b.type}</b><p>${b.source}</p><i></i></div>`;
  tone(535,.16,'sine',.04,90)
 }
@@ -3731,7 +3762,7 @@ function boothTape(now){
  return frames.find(frame=>frame.t>=t)||frames.at(-1)
 }
 function announceVerdict(b){
- b.result=inspectCall(b);
+ b.result=b.finding||inspectCall(b);
  if(!b.auto&&!b.result.flip){
   const a=S.match||S.drive;
   a.timeout[b.coach]=Math.max(0,a.timeout[b.coach]-1);
@@ -3766,6 +3797,11 @@ function closeBooth(reviewed){
  if(reviewed){
   S.verdict=b.label;
   if(S.match)logPlay(b.source+' • '+b.type+' • '+b.label+' • '+reviewCost(b));
+  if(b.penalty){
+   S.reviewDone=false;S.verdict=null;
+   if(!b.result.flip){S.flag=b.penalty;return penaltyChoice(msg,ev)}
+   return finish(msg,ev)
+  }
   if(b.result.incomplete){
    S.out={kind:'inc',jd:-1,jr:-1,msg:'Incomplete pass'};
    S.correctedTime=b.at;msg='Incomplete pass';ev=-.25;
@@ -3831,6 +3867,7 @@ function coachWantsReview(c,a){
  const important=a.d>=3||a.y<=12||a.q===4&&Math.abs(a.score[0]-a.score[1])<=8;
  const conserve=a.timeout[1]===1||challengesLeft(a)[1]===1;
  const roll=rng(S.P.seed^0x2cc935)();
+ if(c.type==='Completed pass'||c.type==='Line to gain')return roll<(important?.73:.43)-(conserve?.15:0);
  if(c.type==='Incomplete pass'){
   const h=S.th;
   if(!h.catchable||h.oob||S.tip||S.out.jr!==h.i)return false;
@@ -3854,6 +3891,90 @@ function reviewCost(b){
 }
 
 function challengeCount(a,i){const n=challengesLeft(a)[i];return n+' challenge'+(n===1?'':'s')+' left'}
+
+
+// Check individual receiver/defender pairs before the throw. Sustained
+// restraint and a downfield bump are separate from interference in flight.
+function routeContact(dt){
+ const o=S.official,p=S.P;
+ if(!o||S.flag||p.C.run||S.t<.28||p.escape||Math.abs(S.line.qb.x)>5.8||S.line.qb.z<0)return;
+ o.sample=(o.sample||0)+dt;if(o.sample<.033)return;
+ const span=o.sample;o.sample=0;
+ const paths=at(p,S.t),units=S.defending?S.unit:paths.d.map(([x,z])=>({x:wx(x),z:wz(z)}));
+ const next=new Map();
+ for(let i=0;i<paths.r.length;i++){
+  if(i===2&&p.protect)continue;
+  const r={x:wx(paths.r[i][0]),z:wz(paths.r[i][1])};
+  if(r.z>-.6||Math.abs(r.x)>26.4)continue;
+  for(let j=0;j<paths.d.length;j++){
+   const d=units[j];
+   if(!d||S.line.blitz.has(j)||gap(r,d)>.83)continue;
+   const key=i*16+j,old=o.pairs?.get(key),time=(old?.time||0)+span;
+   const depth=old?.depth??-r.z;
+   next.set(key,{time,depth});
+   const bump=depth>4.85&&d.z<r.z-.16&&time>=.066&&(old?.time||0)<.066;
+   const grab=time>=.167&&(old?.time||0)<.167;
+   if(!bump&&!grab)continue;
+   const forced=S.defending&&j===S.pick;
+   if(o.rand()<(grab?.063:.034)*(forced?1.6:1)){
+    raiseFlag(grab?'defHold':'illegal',r);
+    if(bump)S.flag.evidence=depth;
+    return
+   }
+  }
+ }
+ o.pairs=next
+}
+// A free rusher can carry momentum through the release. Check only
+// real pursuit on the live line, never projected plays or blocked rushers.
+function lateRush(dt){
+ const o=S.official;
+ if(!o||S.flag||o.lateDone||S.t-S.t0>.55)return;
+ const q=S.line.qb;
+ for(const r of S.line.dl){
+  if(r.mark&&gap(r,r.mark)<r.r+r.mark.r+.24)continue;
+  const dist=gap(r,q),speed=Math.hypot(r.vx,r.vz);
+  if(dist>4.8||speed<3.8)continue;
+  const closing=((q.x-r.x)*r.vx+(q.z-r.z)*r.vz)/Math.max(.01,dist);
+  if(closing<speed*.81)continue;
+  const minGap=r.r+q.r+.04;
+  if(dist>minGap){
+   const step=Math.min(dt,(dist-minGap)/closing);
+   r.x+=step*r.vx;r.z+=step*r.vz
+  }
+  if(gap(r,q)>minGap+.015)continue;
+  const elapsed=S.t-S.t0;
+  r.vx=r.vz=0;o.lateDone=true;
+  if(elapsed>=.225&&o.rand()<(r.diveEnd>S.t?.82:.30)){
+   raiseFlag('rough',q);S.flag.evidence=elapsed
+  }
+  return
+ }
+}
+function highGrab(f,hit){
+ if(!S.official||S.st||S.flag||f.runner.side!=='o'||f.firstCarrier||hit.low||hit.height<1.18||hit.speed<3.1)return;
+ const twist=Math.abs(hit.spin);
+ if(twist<.38)return;
+ if(S.official.rand()<Math.min(.08,.026+.012*twist))raiseFlag('mask',f.runner)
+}
+function enforcePersonal(f){
+ const a=S.match||S.drive;
+ const gain=lostPossession()?0:clamp(snapNet(),0,a.y-1);
+ const start=f.type==='mask'&&lostPossession()?clamp(Math.floor(-f.z),0,a.y-1):gain;
+ const extra=Math.min(15,Math.floor((a.y-start)/2));
+ f.earned=start;f.extra=extra;f.distance=start+extra;
+ f.y=a.y-f.distance;f.need=Math.min(10,f.y)
+}
+function penaltyEvidence(f){
+ if(f.type==='rough'&&Number.isFinite(f.evidence)){
+  const late=f.evidence>=.25;
+  return {close:Math.abs(f.evidence-.25)<=.035,flip:!late,reason:late?'The hit came after the passer released the ball.':'The defender was already committed at release. No foul.'}
+ }
+ if(f.type==='illegal'&&Number.isFinite(f.evidence)){
+  const legal=f.evidence<=5;
+  return {close:Math.abs(f.evidence-5)<=.25,flip:legal,reason:legal?'Contact began within five yards. No foul.':'Contact began beyond five yards.'}
+ }
+}
 
 function broadcastHUD(){contactHUD();
  $('#flagBug').hidden=!S.flag||!!S.ruling;
@@ -4070,7 +4191,7 @@ function stepFree(dt){
    return true
   });
   if(!F.wrap&&S.tc>=(F.protectedUntil??0)&&S.tc>=(yac?.245:hasRunner()?.36:.19)&&hits.length){
-    lockTackle(F,hits.sort((a,b)=>gap(a,c)-gap(b,c))[0]);if(tryPunch(F,F.wrap)||stripBall(F,F.contact))return
+    lockTackle(F,hits.sort((a,b)=>gap(a,c)-gap(b,c))[0]);highGrab(F,F.contact);if(tryPunch(F,F.wrap)||stripBall(F,F.contact))return
   }
   if(F.wrap){
    const a=F.wrap;
@@ -4079,7 +4200,7 @@ function stepFree(dt){
    for(const b of hits){
     if(inPile(F,b)||F.gang.length>=2)continue;
     const hit=hitRecord(c,b);
-    if(tryPunch(F,b)||stripBall(F,hit))return;
+    highGrab(F,hit);if(tryPunch(F,b)||stripBall(F,hit))return;
     F.gang.push(b);F.pilePace+=clamp(hit.nz*forward*hit.speed*.23,-1.7,1);
     b.vx=c.vx;b.vz=c.vz;sfx.thud()
    }
@@ -4746,7 +4867,7 @@ function update(dt){
         
         const hit=stepLine(S.P,S.t,until-S.t);watchBlocks(dt);
         if(hit==null)checkFlush(S.P,until,S.line);
-        S.t=hit??until;if(S.defending&&hit==null)coverStep(dt);
+        S.t=hit??until;if(S.defending&&hit==null)coverStep(dt);if(hit==null)routeContact(dt);
         if(!hit&&!S.P.C.run&&qbPx()[1]<=LOS){qbRun();break}
         if(!hit&&S.P.C.run&&S.t>=(S.P.C.delay??.42)){if(S.P.C.keeper)qbRun();else takeHandoff();break}
         if(hit!=null){S.line.contact=hitRecord(S.line.qb,S.line.hit,true);if(sackStrip(S.line.contact))break;S.sackT=S.t;S.ph='sack';sfx.thud();ui()}
@@ -4754,7 +4875,7 @@ function update(dt){
         break;
       case'sack':S.t+=dt;if(S.t-S.sackT>=1.04)finish('SACKED. Lost '+Math.max(1,Math.round(wz(qbPx()[1])))+' yards.',-1.1);break;
       
-case'fly':if(S.wr)stepWR(dt);S.t+=dt;if(S.defending)cpuFlight(dt);else contestLane();watchCoverage(dt);if(S.t>=S.th.ta){S.t=S.th.ta;if(S.wr)meetPass();S.ph='catch';S.tc=0;startFree();ui();sfx.catchBall(S.out.kind)}break;
+case'fly':if(S.wr)stepWR(dt);S.t+=dt;if(S.defending)cpuFlight(dt);else contestLane();lateRush(dt);watchCoverage(dt);if(S.t>=S.th.ta){S.t=S.th.ta;if(S.wr)meetPass();S.ph='catch';S.tc=0;startFree();ui();sfx.catchBall(S.out.kind)}break;
       case'catch':{
         S.t+=dt;S.tc+=dt;stepFree(dt);runHUD();
         if(S.P.C.run&&S.F.runner?.side==='o'&&!S.F.ended&&!S.F.recovery&&!S.F.fumble)watchBlocks(dt);
