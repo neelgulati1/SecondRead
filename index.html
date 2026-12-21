@@ -427,6 +427,15 @@ body:has(#game:not([hidden])){overflow:hidden}
 #game #res .ruling,#game #res .ruling *{font-family:system-ui,sans-serif}
 #game #res .ruling .btn{font-size:16px;font-weight:800}
 @media(max-height:540px){#game #res .ruling .btn{font-size:14px}#game #res .ruling strong{font-size:13px}}
+
+#game #res:has(.booth){top:auto;bottom:max(8px,env(safe-area-inset-bottom));transform:translateX(-50%);animation:none;max-height:41vh;width:min(510px,94vw);background:#061425f7;padding:12px 14px;border:1px solid #6894ab;overflow:auto}
+#res .booth{font:600 15px/1.28 system-ui;color:#f2f8ff;text-align:left}
+.booth b{letter-spacing:1px;color:#c8ff66;font-size:14px;text-transform:uppercase}
+.booth p{margin:5px 0 9px;font-size:14px}
+.booth>div{display:flex;gap:7px}
+.booth .btn{flex:1;font:800 15px system-ui;padding:9px}
+.booth i{display:block;height:3px;background:#bbff56;transform-origin:left;margin:9px 0 0}
+@media(max-height:510px){#game #res:has(.booth){padding:5px 10px}.booth .btn{padding:4px}.booth p{margin:2px 0}.booth i{margin-top:3px}}
 </style>
 </head>
 <body><aside id="cinema" hidden><button class="btn alt" onclick="endScene()">Skip · Space</button><div><small></small><h2></h2><p></p></div><i></i></aside>
@@ -1094,6 +1103,7 @@ function spacePlayers(){
 }
 
 function startSnap(){
+ S.booth=S.correctedTime=S.verdict=null;S.reviewDone=false;
  S.flag=S.official=S.ruling=null;S.annulled=false;
  S.rag=null;S.wr=null;
  S.checkTab='';S.checkNote='';S.slot=0;S.qbRun=false;S.scrambling=false;
@@ -1191,6 +1201,7 @@ function resolvePass(base,i){
  const D=react(P,th.t,[th.x,th.y],th.ta,th.i);
 
   const roll=rng(P.seed+Math.round(th.x*13+th.y*7))();
+  th.controlMargin=th.pi+th.p-roll;
   const nearestDef=(x,y)=>{let b=0,bd=1e9;D.forEach((p,j)=>{if(P.def[j].ty==='b')return;const d=Math.hypot(p[0]-x,p[1]-y);if(d<bd){bd=d;b=j}});return bd<8?b:-1};
   let kind,msg,jr=-1,jd=-1;
   const picker=roll<th.pi?nearestDef(th.x,th.y):-1;
@@ -1216,6 +1227,7 @@ function cancelPass(){
  if(c.id!=null&&gl.hasPointerCapture(c.id))gl.releasePointerCapture(c.id)
 }
 function playSeconds(){
+ if(S.correctedTime!=null)return S.correctedTime;
  if(S.st?.type==='pat'||S.match?.conversion)return 0;
  if(S.st?.ko)return S.F?(S.F.deadAt??S.tc):0;
  if(S.sackT!=null)return S.sackT;
@@ -1226,7 +1238,7 @@ function playSeconds(){
 // Dead-ball timing is separate from the simulation's slow motion and physics substeps.
 const gameTime=t=>t<=10?(Math.ceil(t*10)/10).toFixed(1):clockText(Math.ceil(t));
 function clockTeam(){
- if(S.ruling)return null;
+ if(S.ruling||S.booth)return null;
  const a=S.match||S.drive;
  if(qbOnly()&&a?.side)return null;
  if(!a||a.over||a.done||a.td||a.kick||a.conversion||S.review||S.modal||$('#game').hidden)return null;
@@ -2600,7 +2612,7 @@ function stripBall(f,hit,forced=false){
  const side=Math.random()<.5?-1:1;
  const ball={x:c.x,y:1.14,z:c.z,vx:hit.vx*.29+hit.nx*2.7+side*hit.nz*4.7,
   vy:2.2,vz:hit.vz*.29+hit.nz*2.7-side*hit.nx*4.7,angle:0,w:18*side,bounces:0};
- f.firstCarrier??=c;f.firstSpill??=c.z;
+ spillEvidence(f,c,hit);f.firstCarrier??=c;f.firstSpill??=c.z;
  f.fumble={ball,origin:c.z,time:0};f.press=false;f.boost=false;f.spotZ=null;
  f.wrap=null;f.gang=[];f.tk=0;f.move=null;f.dive=null;
  for(const a of f.all){
@@ -2928,7 +2940,7 @@ function addBoard(stand){
 }
 function stadiumRead(){
  const m=match?.score?match:null,d=S.drive,p=S.P,f=S.F,k=S.st;
- const loc=m||d,done=S.ph==='res'&&!S.ruling,live=S.ph==='live',carrier=f?.runner;
+ const loc=m||d,done=S.ph==='res'&&!S.ruling&&!S.booth,live=S.ph==='live',carrier=f?.runner;
  const offense=k?k.team:+!!S.defending,owner=offense^(carrier?.side==='d'?1:0);
  const home=m?.homeSide||0;
  const seconds=loc?Math.ceil(Math.max(0,loc.t-(done||S.calling?0:playSeconds()))):0;
@@ -2937,7 +2949,8 @@ function stadiumRead(){
  const gain=carrier?Math.floor(-(f.spotZ??carrier.z)):0;
  const stakes=(late?.24:0)+(down>=3?.14:0)+((p?.goal||60)<=20?.12:0);
  let call='',side=offense,peak=.12,heat=stakes;
- if(S.flag||S.annulled){call=S.ruling?foulNames[S.flag.type].toUpperCase():S.flag?'FLAG':'NO PLAY';peak=.45}
+ if(S.booth){call=S.booth.label||(S.booth.stage==='film'?'UNDER REVIEW':'ON THE FIELD');peak=.28}
+ else if(S.flag||S.annulled){call=S.ruling?foulNames[S.flag.type].toUpperCase():S.flag?'FLAG':'NO PLAY';peak=.45}
  else if(S.review){call='REPLAY';peak=.27}
  else if(m?.over){call='FINAL';side=m.score[0]>m.score[1]?0:1;peak=.97}
  else if(cinema){call='SECOND READ';peak=.52}
@@ -3014,7 +3027,7 @@ function stadiumArt(state){
  }
  c.fillStyle=accent;c.fillRect(320,0,384,11);
  label(info,512,106,call?76:68,358,call?'#cdff63':'#fff');
- if(v.highlight)label('▶ REPLAY',512,248,51,340,'#cbff63');else label(time,512,248,56,355,'#eff7ff');
+ if(v.highlight)label(S.booth?'UNDER REVIEW':'▶ REPLAY',512,248,51,340,'#cbff63');else label(time,512,248,56,355,'#eff7ff');
  c.fillStyle='#ffffff1a';for(let y=0;y<288;y+=6)c.fillRect(0,y,1024,1);
  v.score.needsUpdate=true
 }
@@ -3079,6 +3092,10 @@ function stadiumRender(){
     projectTape(film);
     const p=ball.position;
     camera.position.set(p.x+(S.defending?-13:13),p.y+4.4,p.z+6);
+    if(S.booth){
+     const side=S.booth.x>0?-1:1;
+     camera.position.set(p.x+side*6.7,3.2+p.y,p.z+4.5)
+    }
     camera.lookAt(p.x,Math.max(1,p.y),p.z)
    }
    renderer.setRenderTarget(v.feed);renderer.render(scene,camera);v.lastVideo=v.time}
@@ -3090,14 +3107,21 @@ function stadiumRender(){
    renderer.setRenderTarget(target);overlays.forEach((o,i)=>o.visible=shown[i])}
  }
  for(const b of v.boards)b.video.visible=feed;
- if(S.ruling)return officialView();
+ if(S.ruling||S.booth?.stage==='verdict')return officialView();
  if(film){
   const board=v.boards[2].unit,view=v.cutaway||(v.cutaway=new THREE.PerspectiveCamera(50,1,.1,320));
-  view.aspect=cam.aspect;view.updateProjectionMatrix();
+  view.aspect=cam.aspect;view.fov=50;view.updateProjectionMatrix();
   const dist=Math.max(24,37/view.aspect)+1.7*Math.max(0,2-(v.time-v.finish));
   view.position.copy(board.localToWorld(new THREE.Vector3(0,-4,dist)));
   view.lookAt(board.localToWorld(new THREE.Vector3(0,-dist*.115,0)));
-  renderer.render(scene,view)
+  if(S.booth){
+   view.fov=Math.min(84,Math.max(50,42/view.aspect));view.updateProjectionMatrix();
+   view.position.set(-21.5,.94,bowl.position.z);
+   view.lookAt(-45.8,13,bowl.position.z);
+   const hidden=[...people,...tagSprites.map(o=>o.s),...markers,ball,myRing,proRing,passRing,selectedRing,hintRing,routeGroup,arcLine].filter(o=>o.visible);
+   hidden.forEach(o=>o.visible=false);
+   try{renderer.render(scene,view)}finally{hidden.forEach(o=>o.visible=true)}
+  }else renderer.render(scene,view)
  }else renderer.render(scene,cam)
 }
 // Each pair of flag shapes is shared by every stand. Only the fabric moves.
@@ -3268,11 +3292,12 @@ function fieldStaff(){
   });
   v.refs=[]
  }
- if(!S.ruling&&t-v.staffTime<.05&&v.staffPhase===S.ph&&v.lastPlay===S.P)return;
+ const mode=S.ruling?'penalty':S.booth?.stage;
+ if(mode===v.crewMode&&t-v.staffTime<.04&&v.staffPhase===S.ph&&v.lastPlay===S.P)return;
  const reset=v.lastPlay!==S.P||v.staffTime<0,dt=Math.min(.15,t-v.staffTime);
- v.staffTime=t;v.staffPhase=S.ph;v.lastPlay=S.P;
+ v.crewMode=mode;v.staffTime=t;v.staffPhase=S.ph;v.lastPlay=S.P;
  for(const mesh of v.crew)mesh.count=0;
- const flag=S.flag,age=flag?t-(S.ruling?.start??flag.time):0;
+ const flag=S.flag,age=flag?t-flag.time:0;
  const obj=new THREE.Object3D(),up=new THREE.Vector3(0,1,0),col=new THREE.Color(),axis=new THREE.Vector3();
  const white=0xfafaff,black=0x111925,skin=[0xb07450,0x73432a,0xe5a477,0x985934];
  function figure(x,z,yaw,role,i,jersey,cheer,walk=0){
@@ -3325,11 +3350,16 @@ function fieldStaff(){
    const arm=s*(pad?.337:.279),lift=coach&&s<0?.34:cheer;
    const ey=1.09+lift*.59,ez=.09+Math.sin(lift*3)*.19,hy=ey-.25+.58*lift,hz=coach&&s<0?.36:ez+.14;
    part(1,shirt,arm,1.4,0,pad?.31:.2,pad?.31:.235,.32);
+   if(ref&&i===0&&S.booth?.stage==='verdict'){
+    const u=smooth(clamp((t-S.booth.start)*2,0,1)),flip=S.booth.result.flip;
+    const e=[s*.33,1.10+.22*u,.11],h=[s*lerp(.30,flip?.64:.12,u),.87+u*(flip?.48:.62),.16+.17*u];
+    joint(black,[arm,1.43,0],e,.15);joint(face,e,h,.127);part(1,face,...h,.16,.17,.15);continue
+   }
    if(ref&&i===0&&flag){
-    const [elbow,hand]=signalArm(s,age,flag.type);
+    const [elbow,hand]=signalArm(s,age,S.ruling?flag.type:'throw');
     joint(black,[arm,1.43,0],elbow,.15);joint(face,elbow,hand,.127);
     part(1,face,...hand,.165,.17,.15);
-    if(s>0){
+    if(s>0&&age<1.6){
      const u=clamp((age-.21)/.82,0,1),p=signalArm(1,.21,flag.type)[1];
      const X=u?lerp(p[0],1.36,u):hand[0],Y=u?lerp(p[1],.113,u)+4*u*(1-u)*.45:hand[1],Z=u?lerp(p[2],1.16,u):hand[2];
      part(1,0xffbe00,X,Y,Z,.22,.19,.21);
@@ -3349,25 +3379,58 @@ function fieldStaff(){
    figure(s*(coach?28.1:29.6+.54*Math.sin(i*23)),z,-s*Math.PI/2+.24*Math.sin(i+t*.6),coach?1:0,i,v.kits[side],cheer)
   }
  }
- const base=bowl.position.z,focus=S.F?.runner||ball.position;
- const offset=S.calling||S.ph==='pre'||!Number.isFinite(focus.z)?0:focus.z;
- const td=!S.flag&&!S.annulled&&S.F?.ended==='Touchdown'||S.st?.resultSign==='GOOD';
- [[8,9],[-11,-5],[-24,0],[24,0],[-19,-16],[19,-16],[1,-24]].forEach(([x,d],i)=>{
-  let z=clamp(offset-base+d,-58,58);
-  if(td&&i>=4)z=offset-base<0?-50:50;
-  const r=v.refs[i]=reset?{x,z}:v.refs[i]||{x,z},old=r.z;
-  for(const g of people)if(g.visible){
-   const dx=r.x-g.position.x,dz=r.z+base-g.position.z;
-   if(dx*dx+dz*dz<10)x=r.x+(dx<0?-3:3)
+ const base=bowl.position.z,focus=S.F?.fumble?.ball||S.F?.runner||ball.position;
+ const quiet=S.calling||S.ph==='pre',end=S.ph==='res',film=S.booth?.stage==='film',address=S.ruling||S.booth?.stage==='verdict';
+ const targetZ=quiet||!Number.isFinite(focus.z)?0:focus.z;
+ const td=!S.booth&&!S.flag&&!S.annulled&&(S.F?.ended==='Touchdown'||S.st?.resultSign==='GOOD');
+ // Give each official a lane. Hold the chosen escape side until traffic
+ // clears instead of reversing the steering decision on every contact.
+ const positions=[];
+ [[8,9],[-11,-5],[-25,0],[25,0],[-19,-16],[19,-16],[3,-24]].forEach(([home,d],i)=>{
+  const sideline=i===2||i===3;
+  const z=clamp(td&&i>=4?(targetZ-base<0?-50:50):targetZ-base+d,-57,57);
+  const r=v.refs[i]=reset||!v.refs[i]?{x:home,z,avoid:0,phase:0}:v.refs[i];
+  if(film){
+   if(i<2)figure(-24.45,i?1.65:-1.65,-Math.PI/2,2,i,black,0);
+   return
   }
-  r.x+=clamp(x-r.x,-dt*6,dt*6);r.z+=clamp(z-r.z,-dt*8,dt*8);
-  if(!i&&S.ruling){r.x=10;r.z=clamp(8-base,-54,54)}
-  figure(r.x,r.z,!i&&S.ruling?0:Math.atan2((focus.x||0)-r.x,offset-base-r.z),2,i,black,td&&i>=2?1:0,Math.min(.2,Math.abs(old-r.z))*Math.sin(t*14))
+  if(address&&!i){
+   v.speaker={x:10,z:clamp(8-base,-54,54)};
+   figure(v.speaker.x,v.speaker.z,0,2,i,black,0);return
+  }
+  const oldX=r.x,oldZ=r.z;
+  if(!end&&!quiet){
+   let nearest=16,other;
+   for(const g of people)if(g.visible){
+    const p=g.position,dist=(r.x-p.x)**2+(r.z+base-p.z)**2;
+    if(dist<nearest){nearest=dist;other=p}
+   }
+   if(other){
+    if(!r.avoid)r.avoid=sideline?Math.sign(home):(r.x<other.x?-1:1);
+    r.clear=t+.5
+   }else if(t>r.clear)r.avoid=0;
+   const x=clamp(home+r.avoid*(sideline?2.2:4.4),-27.2,27.2);
+   const dx=x-r.x,dz=z-r.z,travel=Math.hypot(dx,dz);
+   const step=Math.min(1-Math.exp(-dt*4.4),8*dt/Math.max(.01,travel));
+   r.x+=dx*step;r.z+=dz*step
+  }
+  const walked=Math.hypot(r.x-oldX,r.z-oldZ);
+  r.phase+=walked*2.65;
+  const yaw=Math.atan2((quiet?0:focus.x||0)-r.x,targetZ-base-r.z);
+  r.yaw=r.yaw==null?yaw:r.yaw+Math.atan2(Math.sin(yaw-r.yaw),Math.cos(yaw-r.yaw))*(1-Math.exp(-dt*7));
+  const p={x:r.x,z:r.z+base};
+  if(!address&&Math.hypot(cam.position.x-p.x,cam.position.z-p.z)<2.9&&cam.position.y<5.5)return;
+  if(people.some(g=>g.visible&&gap(g.position,p)<1.15)||positions.some(a=>gap(a,p)<1.2))return;
+  positions.push(p);
+  figure(r.x,r.z,r.yaw,2,i,black,td&&i>=2?1:0,Math.min(.22,walked*.78)*Math.sin(r.phase))
  });
+
  for(const mesh of v.crew){mesh.instanceMatrix.needsUpdate=mesh.instanceColor.needsUpdate=true}
 }
 
 function boardReplay(now){
+ if(S.booth)return S.booth.stage==='film'?boothTape(now):null;
+ if(S.verdict)return null;
  if(S.ruling||S.annulled||cinema||S.calling||S.review||S.ph!=='res'||!S.frames?.length)return null;
  const f=S.F,k=S.st,frames=S.frames,last=frames.at(-1).t;
  const big=f?.ended==='Touchdown'||f?.ended==='Safety'||S.sackT!=null||S.out?.kind==='int'||f?.recovery||
@@ -3451,7 +3514,7 @@ function watchCoverage(dt){
 }
 function penaltyChoice(msg,ev){
  const f=S.flag;
- S.ruling={msg,ev,start:venue.time};venue.staffTime=-1;S.ph='res';
+ S.ruling={msg,ev,start:venue.time};S.ph='res';
  hideTempo();cancelPass();resetPad();ui();
  const box=$('#res');box.hidden=false;
  const move=f.distance?(f.distance>0?'+':'')+f.distance+' yd':'At the 1';
@@ -3466,7 +3529,7 @@ function penaltyChoice(msg,ev){
 function ruleOnFlag(take){
  if(!S.ruling)return;
  const f=S.flag,{msg,ev}=S.ruling,a=S.match||S.drive,dead=f.type==='falseStart';
- S.ruling=null;S.flag=null;venue.finish=null;venue.staffTime=-1;
+ S.ruling=null;S.flag=null;venue.finish=null;
  const call=f.who+' • '+foulNames[f.type]+(take?' accepted':' declined');
  if(S.match)logPlay(call+(take?` (${f.distance} yd)`:''));
  if(!take&&!dead){finish(msg,ev);$('#res').insertAdjacentHTML('afterbegin','<small>'+call+'</small>');return}
@@ -3501,6 +3564,8 @@ function signalArm(s,age,type){
  let e,h;
  if(type==='hold'){
   e=[s*.25,1.17,.24];h=s>0?[.12,1.69,.38]:[.11,1.45,.38]
+ }else if(type==='throw'){
+  e=[s*.33,1.13,.08];h=[s*.31,.9,.18]
  }else if(type==='dpi'){
   e=[s*.27,1.42,.31];h=[s*.24,1.48,.56+.1*Math.sin(age*6)]
  }else if(type==='off'){
@@ -3511,7 +3576,7 @@ function signalArm(s,age,type){
  return [elbow.map((v,i)=>lerp(v,e[i],k)),hand.map((v,i)=>lerp(v,h[i],k))]
 }
 function officialView(){
- const v=venue,r=v.refs[0],view=v.refCam||(v.refCam=new THREE.PerspectiveCamera(39,1,.05,250));
+ const v=venue,r=v.speaker,view=v.refCam||(v.refCam=new THREE.PerspectiveCamera(39,1,.05,250));
  view.aspect=cam.aspect;view.updateProjectionMatrix();
  const z=bowl.position.z+r.z,dist=Math.max(4.45,2.8/view.aspect);
  view.position.set(r.x+dist*.37,1.66,z+dist);
@@ -3521,6 +3586,136 @@ function officialView(){
  try{renderer.render(scene,view)}finally{hide.forEach(o=>o.visible=true)}
 }
 
+
+// Store the dead-ball evidence before the runner is stopped or recovery
+// changes possession. Times are simulation times, just like the film frames.
+function boundaryEvidence(f,c){
+ const side=Math.sign(c.x),speed=Math.hypot(c.vx,c.vz);
+ const dt=speed>.1?clamp((Math.abs(c.x)-26.28)/Math.max(.1,side*c.vx),0,.10):0;
+ const z=c.z-c.vz*dt;
+ // Track the ball at the outside foot plant, including a forward reach.
+ const nose=z+(speed>.1?c.vz/speed*.43:0);
+ f.edge={at:S.t,x:c.x,z:c.z,side:c.side,nose:f.wrap?(f.direction>0?Math.max:Math.min)(nose,f.bestZ):nose,stopped:!!f.wrap&&f.struggle>.48&&Math.abs(c.z-f.bestZ)>.38}
+}
+function spillEvidence(f,c,hit){
+ if(f.spill)return;
+ f.spill={at:S.t,x:c.x,z:c.z,side:c.side,progress:f.bestZ,
+  wrapped:!!f.wrap,held:f.struggle||0,diving:f.dive?S.tc-f.dive.start:0,
+  low:hit.low,behind:f.wrap?(f.bestZ-c.z)*f.direction:0}
+}
+function reviewablePlay(){
+ const f=S.F,h=S.th,k=S.out?.kind;
+ if(!f||!h||!S.frames?.length||S.reviewDone||S.match?.conversion||!(S.match||S.drive))return;
+ if(f.spill)return {type:'Fumble',...f.spill};
+ if(f.edge&&f.runner&&!f.firstCarrier)return {type:'Out of bounds',...f.edge};
+ if(!S.st&&!S.P.C.run&&!S.qbRun&&!S.run&&['inc','miss','none'].includes(k))
+  return {type:'Incomplete pass',at:h.ta,x:wx(h.x),z:wz(h.y)}
+}
+// The replay never rolls new odds. Compare recorded contact, ball control
+// and the sideline spot with the original field ruling.
+function inspectCall(c){
+ const f=S.F,h=S.th,goal=S.st?.y??S.P.goal,returning=c.side==='d';
+ const stands=reason=>({reason,flip:false});
+ const reverse=(spot,reason,ended)=>({flip:true,reason,ended,gain:returning?clamp(Math.round(spot),1-goal,100-goal):clamp(Math.floor(-spot+.0001),goal-99,goal)});
+ if(c.type==='Fumble'){
+  if(c.diving>=.24)return reverse(c.z,'The runner was down before the ball came loose.','Down by contact');
+  if(c.wrapped&&c.held>=.34&&c.behind>.32)return reverse(c.progress,'Forward progress stopped before the strip.','Forward progress');
+  if(Math.abs(c.x)>=26.30)return reverse(c.z,'The runner stepped out before losing control.','Out of bounds');
+  return stands('The ball came loose while the runner was still live.')
+ }
+ if(c.type==='Out of bounds'){
+  const corrected=reverse(c.nose,'The ball crossed the plane before the runner stepped out.','Touchdown');
+  if(returning?c.nose>=100-goal:corrected.gain===goal)return corrected;
+  if(returning)corrected.gain=Math.min(99-goal,corrected.gain);
+  if(c.stopped)return {...corrected,reason:'Forward progress ended in bounds before the runner went out.',ended:'Forward progress'};
+  if(corrected.gain!==(returning?Math.round(f.spotZ??c.z):f.gain))return {...corrected,reason:'The ball was spotted incorrectly at the sideline.',ended:'Out of bounds'};
+  return stands('The runner stepped out at the original spot.')
+ }
+ if(!h.catchable||h.oob||S.tip||S.out.jr!==h.i)return stands('The receiver never secured the pass.');
+ const a=f.o[h.i];
+ if(Math.abs(c.x)>26.28||Math.abs(a.x)>26.28||c.z< -goal-9.8)return stands('No inbounds catch.');
+ if(Math.hypot(a.x-c.x,a.z-c.z)>.68||!(h.controlMargin>=-.055))return stands('Control was lost before the catch was complete.');
+ return reverse(c.z,'The receiver secured the ball in bounds before it came out.',-c.z>=goal?'Touchdown':'Catch confirmed')
+}
+function offerChallenge(c,msg,ev){
+ S.booth={...c,msg,ev,stage:'offer',start:venue.time};
+ S.ph='res';hideTempo();cancelPass();resetPad();
+ if(S.st){S.st.phase='done';for(const id of ['pad','moves','defControls','special'])$('#'+id).hidden=true}
+ else ui();
+ const box=$('#res');box.hidden=false;
+ box.innerHTML=`<div class="booth"><b>ON THE FIELD &nbsp; / &nbsp; ${c.type}</b><p></p>
+ <div><button class="btn" id="challengeCall">Challenge call</button><button class="btn alt" id="leaveCall">Keep call</button></div><i></i></div>`;
+ $('#res p').textContent=msg;
+ $('#challengeCall').onclick=challengeCall;
+ $('#leaveCall').onclick=()=>closeBooth(false);
+ box.scrollTop=0
+}
+function challengeCall(){
+ const b=S.booth;if(b?.stage!=='offer')return;
+ b.stage='film';b.start=venue.time;venue.lastVideo=-1;
+ const frames=S.frames;
+ b.from=Math.max(frames[0].t,b.at-1.28);b.to=Math.min(frames.at(-1).t,b.at+.48);
+ $('#res').innerHTML=`<div class="booth"><b>UNDER REVIEW &nbsp; / &nbsp; ${b.type}</b><p>Checking the replay</p><i></i></div>`;
+ tone(535,.16,'sine',.04,90)
+}
+function boothTape(now){
+ const b=S.booth;
+ const u=clamp((now-b.start)/3.9,0,1),frames=S.frames;
+ const t=lerp(b.from,b.to,Math.min(1,u*1.08));
+ return frames.find(frame=>frame.t>=t)||frames.at(-1)
+}
+function announceVerdict(b){
+ b.result=inspectCall(b);b.stage='verdict';b.start=venue.time;
+ b.label=b.result.flip?'OVERTURNED':'CALL STANDS';
+ const line=b.result.flip?'After review, the ruling on the field is overturned.':'After review, the ruling on the field stands.';
+ $('#res').innerHTML=`<div class="booth" role="status"><b>${b.label} &nbsp; / &nbsp; ${b.type}</b><p>${b.result.reason}</p><button id="applyReview" class="btn">Continue</button></div>`;
+ $('#applyReview').onclick=()=>closeBooth(true);
+ if(settings.sound&&window.speechSynthesis&&window.SpeechSynthesisUtterance){
+  const local=speechSynthesis.getVoices().find(v=>v.localService&&/^en[-_]/i.test(v.lang));
+  if(local&&!speechSynthesis.speaking){
+   const speech=new SpeechSynthesisUtterance(line);speech.voice=local;speech.rate=1.12;speech.volume=.78;
+   speechSynthesis.speak(speech)
+  }
+ }
+ tone(b.result.flip?760:430,.18,'triangle',.055,-60)
+}
+function boothTick(){
+ const b=S.booth;if(!b)return;
+ const age=venue.time-b.start;
+ if(b.stage==='verdict'){if(age>=4.1)closeBooth(true);return}
+ const total=b.stage==='offer'?7:3.9;
+ const bar=$('#res .booth i');if(bar)bar.style.transform='scaleX('+clamp(1-age/total,0,1)+')';
+ if(age>=total){if(b.stage==='offer')closeBooth(false);else announceVerdict(b)}
+}
+function closeBooth(reviewed){
+ const b=S.booth;if(!b||b.stage!==(reviewed?'verdict':'offer'))return;
+ S.booth=null;S.reviewDone=true;venue.finish=null;venue.lastVideo=-1;venue.highlight=null;
+ let {msg,ev}=b;
+ if(reviewed){
+  S.verdict=b.label;
+  if(S.match)logPlay('Challenge • '+b.type+' • '+b.label);
+  if(b.result.flip){
+   const f=S.F,{gain,ended}=b.result;
+   if(b.type==='Incomplete pass'){
+    S.out.kind='comp';f.loose=null;f.runner=f.o[S.th.i];f.car=['o',S.th.i];f.startZ=b.z;
+    f.runner.x=b.x;f.runner.z=b.z;f.direction=-1
+   }else if(b.type==='Fumble'){
+    f.runner=f.firstCarrier;f.car=[b.side,f[b.side].indexOf(f.runner)];f.direction=b.side==='o'?-1:1;
+    f.runner.x=b.x;f.runner.z=b.z;f.firstCarrier=f.firstSpill=f.recovery=f.fumble=f.stripSack=null;
+    f.changed=false;f.tk=0;f.wrap=null;f.gang=[]
+   }
+   f.spotZ=b.side==='d'?gain:-gain;f.gain=b.side==='d'?0:gain;f.ended=ended;f.deadAt=Math.max(0,b.at-(S.t-S.tc));
+   S.correctedTime=S.st?.ko?f.deadAt:b.at;
+   if(b.side==='d'){
+    msg=(S.st?'Return':'Interception return')+' • '+Math.round(gain-f.startZ)+' yd • '+ended;ev=-3
+   }else{msg=ended+' • '+gain+' yd';ev=gain*.05+(gain>=S.P.ytg?.5:0)}
+   S.frames=S.frames.filter(frame=>frame.t<=b.at+.035)
+  }
+ }
+ if(S.st)finishKick(msg);else finish(msg,ev);
+ if(reviewed)$('#res').insertAdjacentHTML('afterbegin','<small>REVIEW • '+b.label+'</small>')
+}
+
 function broadcastHUD(){contactHUD();
  $('#flagBug').hidden=!S.flag||!!S.ruling;
  const m=S.match,d=S.drive,k=S.st,bug=$('#bug'),hud=$('#hud');
@@ -3528,7 +3723,7 @@ function broadcastHUD(){contactHUD();
   if(!bug.hidden){bug.hidden=true;hud.classList.remove('broadcast')}
   return
  }
- const done=S.ph==='res'&&!S.ruling,elapsed=done?0:playSeconds(),ot=m&&m.q>4;
+ const done=S.ph==='res'&&!S.ruling&&!S.booth,elapsed=done?0:playSeconds(),ot=m&&m.q>4;
  const remaining=Math.max(0,(m||d).t-elapsed);
  const clock=ot?'OT '+(m.q-4):remaining<=10?(Math.ceil(remaining*10)/10).toFixed(1):clockText(Math.ceil(remaining));
  const quarter=m?(ot?'ROUND':'Q'+m.q):'LEFT';
@@ -3557,6 +3752,7 @@ function throwTo(power=passPower(),target=-1){
 }
 function finish(msg,ev){
   if(S.flag)return penaltyChoice(msg,ev);
+  const appeal=reviewablePlay();if(appeal)return offerChallenge(appeal,msg,ev);
   if(S.P.steps||S.P.drill||S.P.fakes.length||S.P.escape||S.P.eyes.some(v=>Math.abs(v)>1))S.P.pro=bestPro(S.P);
   const P=S.P,d=ev-P.pro.ev,last=S.i==S.n-1;
   if(!msg.startsWith('SACKED'))S.sackT=null;
@@ -3572,7 +3768,7 @@ function finish(msg,ev){
   $('#res').insertAdjacentHTML('beforeend',' <button class="btn alt" id="watch">Film room</button>'+(S.drive||S.match||S.duel?'':' <button class="btn alt" id="retry">Retry</button>'));bind('#watch',review);if($('#retry'))bind('#retry',retry);
   if(S.match&&!match.over)$('#bNext').textContent=match.td||match.kick?'Special teams →':match.side?'Call defense →':'Playbook →';if(!S.match)$('#bNext').textContent+=matchMedia('(pointer:coarse)').matches?'':' · Space';$('#bNext').onclick=next;$('#bNext').focus({preventScroll:true});$('#res').scrollTop=0;ui();
 }
-function next(){if(S.ruling||S.ph!=='res'||S.review)return;hideTempo();if(S.match)return huddle();if(S.duel)return advanceDuel();if(S.drive&&!S.drive.done){S.i++;driveSnap()}else if(S.i<S.n-1){S.i++;startSnap()}else end()}
+function next(){if(S.booth||S.ruling||S.ph!=='res'||S.review)return;hideTempo();if(S.match)return huddle();if(S.duel)return advanceDuel();if(S.drive&&!S.drive.done){S.i++;driveSnap()}else if(S.i<S.n-1){S.i++;startSnap()}else end()}
 function end(){
   if(S.tut)return quit();
   const tot=S.scores.reduce((a,s)=>a+s.d,0);
@@ -3648,7 +3844,7 @@ function checkBoundary(F){
  if((c.side==='o'&&c.z<=-goal)||(c.side==='d'&&c.z>=100-goal)){
   c.z=c.side==='o'?-goal:100-goal;endRun(F,'Touchdown')
  }else if(c.side==='o'&&(F.wrap?F.bestZ:c.z)>=100-goal){endRun(F,'Safety')}else if(Math.abs(c.x)>=26.48){
-  c.x=Math.sign(c.x)*26.48;endRun(F,'Out of bounds')
+  boundaryEvidence(F,c);c.x=Math.sign(c.x)*26.48;endRun(F,'Out of bounds')
  }
 }
 function stepFree(dt){
@@ -4186,6 +4382,7 @@ function computeTarget(dt){
    ===================================================================== */
 function render(dt){
   if(S.calling)return drawHuddle();
+  if(S.booth)boothTick();
   if(S.st)return renderKick(dt);
   selectedRing.visible=passRing.visible=false;
   atmosphere(dt);if(S.review){replay(dt);return}
@@ -4360,7 +4557,7 @@ function render(dt){
   stadiumRender();
 }
 function banner(){
-  if(S.ruling||S.annulled){$('#ban').hidden=true;return}
+  if(S.booth||S.ruling||S.annulled){$('#ban').hidden=true;return}
   if(S.calling)return;
   if(S.st)return;
   const P=S.P,p=S.ph;let t='',n='',s='',c='';const hint=numbered()&&P&&!P.C.run?'1–'+targets(P).length+' or tap a receiver button • '+'Hold + WASD to lead':(settings.assist?'Aim at gold • ':'')+'Tap for loft • Hold for bullet';
@@ -4393,6 +4590,7 @@ $('#bt').textContent=t;$('#bn').textContent=n;$('#bs').textContent=s;$('#ban').c
    ===================================================================== */
 function update(dt){
   if(S.calling)return;
+  if(S.booth)return;
   if(S.st)return stepKick(dt);
   if(S.review)return; if(S.ph==='fly')dt*=canSwitchWR()?lerp(.48,.83,smooth((S.th.ta-S.t)/.62)):lerp(.62,1,smooth((S.th.ta-S.t)/.48));else if(S.ph==='catch')dt*=lerp(.62,1,smooth(S.tc/.48));   // slow-mo on the catch
   if(!S.modal){
@@ -5380,7 +5578,8 @@ function cpuFlight(dt){
  if(f<1)return;
  const a=unit.slice().sort((a,b)=>gap(a,{x,z})-gap(b,{x,z}))[0],dist=gap(a,{x,z});
  if(!ai.contest&&!th.oob&&dist<1.2&&ai.random()<(ai.hot?.21:.115))return intercept(a);
- if(!th.catchable||ai.random()>clamp(.96+.1*(S.P.rec[th.i].hands||0)-(ai.hot?.125:0)-Math.max(0,2.25-dist)*.27-(th.dist>85?.09:0),.2,.98)){
+ if(th.catchable)th.controlMargin=clamp(.96+.1*(S.P.rec[th.i].hands||0)-(ai.hot?.125:0)-Math.max(0,2.25-dist)*.27-(th.dist>85?.09:0),.2,.98)-ai.random();
+ if(!th.catchable||th.controlMargin<0){
   Object.assign(out,{kind:'inc',msg:dist<1.5?'Pass broken up.':'Incomplete.',jd:dist<1.5?a.index:-1})
  }
 }
@@ -5590,6 +5789,9 @@ function startReturn(){
  sfx.catchBall('comp');runHUD();updateKickUI()
 }
 function finishKick(result,good=false,blocked=false){
+ if(S.st.phase==='return'){
+  const appeal=reviewablePlay();if(appeal)return offerChallenge(appeal,result,0)
+ }
  const m=match,k=S.st,who=m.teams[k.team].code;
  k.resultSign=blocked?'BLOCKED':k.posts?(good?'GOOD':'NO GOOD'):result==='Touchback'?'TOUCHBACK':'';
  k.resultSide=good?k.team:1-k.team;
