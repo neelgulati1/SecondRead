@@ -641,7 +641,7 @@ body.posing43 #game :is(#res,#tempo,#checks,#pad,#moves,#look,#dock){visibility:
   </div>
 </section>
 </main>
-<script src="vendor/three.min.js"></script><script src="look41.js"></script><script src="league42.js"></script><script src="booth43.js"></script><script src="radio44_0.js"></script><script src="radio44_1.js"></script><script src="stadium44.js"></script><script src="cast0.js"></script><script src="cast1.js"></script>
+<script src="vendor/three.min.js"></script><script src="look41.js"></script><script src="league42.js"></script><script src="booth43.js"></script><script src="radio44_0.js"></script><script src="radio44_1.js"></script><script src="radio45_0.js"></script><script src="radio45_1.js"></script><script src="radio45_2.js"></script><script src="bonus45_0.js"></script><script src="stadium45.js"></script><script src="cast0.js"></script><script src="cast1.js"></script>
 <script>
 const $=s=>document.querySelector(s),W=180,H=280,LOS=190,YD=3.4,QX=90,QY=216;
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -4479,7 +4479,7 @@ function openPause(){
  $('#pauseKeys').innerHTML=pauseKeys().map(([k,v])=>`<p><kbd>${k}</kbd>${v}</p>`).join('');
  $('#pauseSave').textContent=promiseProgress()||(m&&!m.over?'Exit returns you to the last completed play when you resume.':'');
  $('#pauseQuit').textContent=m?.season?'Exit to season':'Main menu';
- pauseAudioLabel();breakTimeDialog.showModal();$('#unpause').focus()
+ clearAir();pauseAudioLabel();breakTimeDialog.showModal();$('#unpause').focus()
 }
 function closePause(exit=false){
  breakTimeDialog.close();tempoStamp=null;lastTs=performance.now();physicsDebt=0;
@@ -6357,7 +6357,7 @@ function settle(){
  if(S.match)return settleMatch();if(S.duel)return duelScore();const a=S.drive;if(!a)return '';
  const h=S.th,k=S.out?.kind,comp=k==='comp',r=S.run,gain=Math.min(a.y,r?r.gain:comp?(S.F.gain??Math.floor(-S.F.o[h.i].z)):!h?-Math.max(1,Math.round(wz(qbPx()[1]))):0);
  const loose=S.F?.fumble||S.F?.recovery;
- const ret=loose?!!loose.lost:k==='int',report=resultCall(a,gain,ret,loose);highlightEvent({...a,side:0,homeSide:0},gain,ret,loose);
+ const ret=loose?!!loose.lost:k==='int',report=resultCall(a,gain,ret,loose);highlightEvent({...a,side:0,homeSide:0},gain,ret,loose);selectAnalysis(a,report,gain,ret,loose);
  a.history.push({i:h&&k!=='away'?h.i:-1,deep:h?.yds>16,late:(h?.t||S.t)>2.6,run:!!r||!!S.qbRun||!!S.P.C.run});
  a.t=Math.max(0,a.t-playSeconds());a.y-=gain;
  if(gain>=a.need){a.d=1;a.need=Math.min(10,a.y)}else{a.need-=gain;a.d++}
@@ -6721,7 +6721,7 @@ function settleMatch(){
  const completed=k==='comp'||!!S.run||!!S.sackT;
  const secs=playSeconds();
  const spotlight=m.conversion?'TWO-POINT TRY':loose?(S.F.ended==='Touchdown'?'TOUCHDOWN':S.F.stripSack?'STRIP SACK':ret?'FUMBLE LOST':'FUMBLE RECOVERED'):ret?'INTERCEPTION':gain>=m.y?'TOUCHDOWN':S.sackT?'SACK':gain>=m.need?(m.d===4?'FOURTH DOWN CONVERSION':gain>=20?'BIG PLAY':'FIRST DOWN'):m.d===4?'TURNOVER ON DOWNS':null;
- const report=resultCall(m,gain,ret,loose);highlightEvent(m,gain,ret,loose);recordSeries(m,gain,ret,loose);rememberSnap(m,gain);trackSnap(m,gain);finishWork(m,m.side);m.prev.push(S.P.C.n);
+ const report=resultCall(m,gain,ret,loose);highlightEvent(m,gain,ret,loose);recordSeries(m,gain,ret,loose);rememberSnap(m,gain);trackSnap(m,gain);selectAnalysis(m,report,gain,ret,loose);finishWork(m,m.side);m.prev.push(S.P.C.n);
  if(m.conversion){
    m.conversion=false;const good=gain>=2&&!ret;
    if(good)m.score[0]+=2;
