@@ -641,7 +641,7 @@ body.posing43 #game :is(#res,#tempo,#checks,#pad,#moves,#look,#dock){visibility:
   </div>
 </section>
 </main>
-<script src="vendor/three.min.js"></script><script src="look41.js"></script><script src="league42.js"></script><script src="booth43.js"></script><script src="radio44_0.js"></script><script src="radio44_1.js"></script><script src="radio45_0.js"></script><script src="radio45_1.js"></script><script src="radio45_2.js"></script><script src="bonus45_0.js"></script><script src="dialog46_0.js"></script><script src="dialog46_1.js"></script><script src="peer47.js"></script><script src="online48.js"></script><script src="stadium46.js"></script><script src="cast0.js"></script><script src="cast1.js"></script>
+<script src="vendor/three.min.js"></script><script src="look41.js"></script><script src="league42.js"></script><script src="booth43.js"></script><script src="radio44_0.js"></script><script src="radio44_1.js"></script><script src="radio45_0.js"></script><script src="radio45_1.js"></script><script src="radio45_2.js"></script><script src="bonus45_0.js"></script><script src="dialog46_0.js"></script><script src="dialog46_1.js"></script><script src="peer47.js"></script><script src="online50.js"></script><script src="stadium46.js"></script><script src="cast0.js"></script><script src="cast1.js"></script>
 <script>
 const $=s=>document.querySelector(s),W=180,H=280,LOS=190,YD=3.4,QX=90,QY=216;
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -734,9 +734,9 @@ function pocketOffset(P,t){
  return [lerp(a[lo].x,a[hi].x,f),lerp(a[lo].z,a[hi].z,f)]
 }
 const thumb={x:0,z:0,id:null};
-function steerPocket(P,t,dt){
+function steerPocket(P,t,dt,padInput){
  if(P.C.run||dt<=0)return;
- const [x,z]=S.charge?.numbered?[0,0]:[+(keys.d||keys.l||0)-+(keys.a||keys.j||0)+thumb.x,+(keys.s||keys.k||0)-+(keys.w||keys.i||0)+thumb.z];
+ const [x,z]=padInput?padInput.xy:S.charge?.numbered?[0,0]:[+(keys.d||keys.l||0)-+(keys.a||keys.j||0)+thumb.x,+(keys.s||keys.k||0)-+(keys.w||keys.i||0)+thumb.z];
  const roll=P.rollUntil>t&&Math.hypot(x,z)<.05;
  if(!P.steps&&!x&&!z&&!roll)return;
  if(!P.steps){
@@ -745,7 +745,7 @@ function steerPocket(P,t,dt){
  }
  const prev=P.steps.at(-1);
  const lateral=roll?P.rollDir:x,forward=roll?-.26:z,norm=Math.max(1,Math.hypot(lateral,forward));
- const speed=(keys.shift||S.scrambling||roll?8.5:6.25)*YD*(1+.12*(P.mobility||0))/norm;
+ const speed=((padInput?padInput.sprint:keys.shift||S.scrambling||roll)?8.5:6.25)*YD*(1+.12*(P.mobility||0))/norm;
  const foot={vx:prev.vx,vz:prev.vz,ath:P.mobility};
  plant(foot,lateral*speed,forward*speed*(forward>0?.75:1),dt,13,1.27,YD);
  let {vx,vz}=foot;
@@ -808,7 +808,7 @@ function scrambleDrill(P,t){
  buildRoutes(P);
  if(settings.sound)tone(740,.08,'sine',.04);
 }
-function makePlay(seed,forced,starIndex,custom,call,seen=null){
+function makePlay(seed,forced,starIndex,custom,call,seen=null,skipGrade=false){
   const R=rng(seed),pick=a=>a[Math.floor(R()*a.length)];
   const kind=call&&ROLLOUT.includes(call)?"rollout":custom?"dropback":pick(['dropback','dropback','dropback','dropback','dropback','stepup','slide','slide','rollout','rollout','scramble']);
   const pool=kind==='rollout'?ROLLOUT:CON;
@@ -858,7 +858,7 @@ function makePlay(seed,forced,starIndex,custom,call,seen=null){
   }
   const P={seed,down,ytg,cov,C,fm,rec,def,bust,scn,sack:3.6+R()*1+({stepup:.6,slide:.3,rollout:1.2,scramble:.2}[kind]||0),err:R()*.25};
   ratingSetup(P);sim(P);if(P.arrive!=null)P.sack=Math.max(1.8,Math.min(P.sack,P.arrive+.1));        // blitzers shorten the pocket
-  P.pro=bestPro(P);return P;
+  if(!skipGrade)P.pro=bestPro(P);return P;
 }
 function sim(P,through=200,append=false){
   if(!append){
@@ -1148,9 +1148,9 @@ function stepLine(P,t,dt,L=S.line){
    b.inv=.26+.55*b.strain;
   }
   for(const a of dl){
-   if(L===S.line&&S.defending&&manualDef(a,h))continue;
+   if(L.control?.(a,h)||L===S.line&&S.defending&&manualDef(a,h))continue;
    const b=a.mark;
-   if(L===S.line&&P.rivals)lineFlash(P,a,b,now);
+   if(!L.control&&L===S.line&&P.rivals)lineFlash(P,a,b,now);
    // Find any lineman in the pursuit lane, including unassigned help.
    let wall=null,closest=Infinity;
    for(const m of ol){
@@ -1535,15 +1535,18 @@ function audible(i){
  S.slot=0;S.checkNote='Audible • '+c.n;
  rework();showChecks('');ui();tone(475,.08,'sine',.032,125)
 }
-function hotRoute(type){
- if(!canCheck()||S.P.C.run||!Object.hasOwn(RT,type))return;
- const p=S.P,i=S.slot,role=ROLES[i],r=p.rec[i];
+function editRoute(p,i,type){
+ const role=ROLES[i],r=p.rec[i];
  if(i===2&&p.protect){p.protect=false;p.sack-=.45}
  let [x,y]=r.pts[0];const side=x<QX?1:-1;
  const depth=['hitch','curl','stick','out','dig'].includes(type)?Math.min(type==='dig'?12:type==='curl'?10:type==='out'?8:6,Math.max(3,p.goal+1)):undefined;
  r.pts=[[x,y],...routeSteps(role,type,side,depth).map(([dx,dy])=>[x=clamp(x+dx,5,W-5),y=clamp(y+dy,8,H)])];
  r.hot=true;
  p.C={...p.C,R:{...p.C.R,[role]:[type,depth]}};
+}
+function hotRoute(type){
+ if(!canCheck()||S.P.C.run||!Object.hasOwn(RT,type))return;
+ const role=ROLES[S.slot];editRoute(S.P,S.slot,type);
  S.checkNote=role+' • '+type;rework();showChecks('routes');tone(590,.07,'sine',.026,165)
 }
 $('#checks').onclick=e=>{
@@ -1802,8 +1805,8 @@ function direction(){
  const x=Number(!!keys.d)-Number(!!keys.a)+thumb.x,z=Number(!!keys.s)-Number(!!keys.w)+thumb.z,n=Math.max(1,Math.hypot(x,z));
  return [x/n,z/n]
 }
-function leadPass(i,power){
- const p=S.P,t=S.t,q=qbAt(p,t),[dx,dz]=direction();
+function leadPass(i,power,lead){
+ const p=S.P,t=S.t,q=qbAt(p,t),[dx,dz]=lead||direction();
  // Solve for the first time the ball can meet this receiver. Re-evaluate
  // the route and the steering offset together as flight time changes.
  let x,y;
@@ -2301,9 +2304,9 @@ function kickPoint(k,u){
  const start=k.punt?1.05:.26,end=k.posts?.15:1.41;
  return [k.side*f+k.wind*.489*(u*k.duration+Math.expm1(-k.drag*u*k.duration)/k.drag),lerp(start,end,f)+gravity*rise/k.drag,k.depth-k.len*f]
 }
-function kickLaunch(k){
- if(k.posts&&k.distance>40&&starUnit(k.team)[22]==='ice')flashAbility('ice',22);
- if(!k.ko)liveCall([radioName(k.team,22),k.posts?'kick':'punt'],.42);
+function kickLaunch(k,online=false){
+ if(!online&&k.posts&&k.distance>40&&starUnit(k.team)[22]==='ice')flashAbility('ice',22);
+ if(!online&&!k.ko)liveCall([radioName(k.team,22),k.posts?'kick':'punt'],.42);
  k.drag=k.posts?.132:.172;
  k.duration=k.posts?1.9+1.12*k.power:k.punt?2.95+1.39*k.power:3.2+1.08*k.power;
  k.side=k.aim*(k.posts?k.distance*.26:31)*(1-.25*rate(k.team,22,'skill'))*(k.posts&&k.distance>40&&starUnit(k.team)[22]==='ice'?.78:1);
@@ -5881,6 +5884,29 @@ function computeTarget(dt){
 /* =====================================================================
    FRAME
    ===================================================================== */
+function pocketCamera(dt,ph,following,e,qpw,qv,rig,cameraYaw,cameraPitch,isChase){
+  // Orbit around the passer when scanning. Damp the tracking point separately
+  // from aim so the quarterback stays framed during a reversal or rollout.
+
+  if(!rig.ready||ph==='pre'){
+    Object.assign(rig,{ready:true,x:qpw[0],z:qpw[1],speed:0,yaw:0})
+  }
+  const track=1-Math.exp(-dt*10.5);
+  if(!following){
+    rig.x=lerp(rig.x,qpw[0],track);rig.z=lerp(rig.z,qpw[1],track);
+    rig.speed=lerp(rig.speed,clamp(Math.hypot(...qv)/7,0,1),track*.69);
+    rig.yaw=lerp(rig.yaw,clamp(qv[0]*.012,-.065,.065),track*.58)
+  }
+  const k=clamp(1.6/cam.aspect,1,1.64),high=HIGH.set(0,34*k,32*Math.min(k,1.16));
+  const yaw=cameraYaw+(isChase?rig.yaw:0),sy=Math.sin(yaw),cy=Math.cos(yaw);
+  const distance=6.25+.62*rig.speed;
+  const eyes=isChase?EYES.set(rig.x-sy*distance,4.39+.18*rig.speed,rig.z+cy*distance):EYES.set(qpw[0],4.4,qpw[1]+1.2);
+  const pitch=isChase?clamp(cameraPitch,-.46,-.105):cameraPitch,cp=Math.cos(pitch);
+  lookPoint.copy(eyes).add(DIRV.set(sy*cp,Math.sin(pitch),-cy*cp).multiplyScalar(40));
+  cam.position.lerpVectors(high,eyes,e);
+  cam.quaternion.copy(quatOf(high,LOOK_OVERHEAD,QA)).slerp(quatOf(eyes,lookPoint,QB),e);
+  cam.fov=lerp(clamp(55/Math.min(1,cam.aspect),55,89),isChase?59:66,e);cam.updateProjectionMatrix();cam.updateMatrixWorld(true);
+}
 function render(dt){
   
   if(S.calling)return drawHuddle();
@@ -5898,27 +5924,7 @@ function render(dt){
 
   /* base camera: overhead blended into the quarterback's eyes */
   const qp=qbPx(),qv=qbVel(),qpw=[wx(qp[0]),wz(qp[1])],qxw=qpw[0]+.5,qzw=qpw[1]-.15;
-  // Orbit around the passer when scanning. Damp the tracking point separately
-  // from aim so the quarterback stays framed during a reversal or rollout.
-  const isChase=settings.chase,rig=S.rig;
-  if(!rig.ready||ph==='pre'){
-    Object.assign(rig,{ready:true,x:qpw[0],z:qpw[1],speed:0,yaw:0})
-  }
-  const track=1-Math.exp(-dt*10.5);
-  if(!following){
-    rig.x=lerp(rig.x,qpw[0],track);rig.z=lerp(rig.z,qpw[1],track);
-    rig.speed=lerp(rig.speed,clamp(Math.hypot(...qv)/7,0,1),track*.69);
-    rig.yaw=lerp(rig.yaw,clamp(qv[0]*.012,-.065,.065),track*.58)
-  }
-  const k=clamp(1.6/cam.aspect,1,1.64),high=HIGH.set(0,34*k,32*Math.min(k,1.16));
-  const yaw=view.yaw+(isChase?rig.yaw:0),sy=Math.sin(yaw),cy=Math.cos(yaw);
-  const distance=6.25+.62*rig.speed;
-  const eyes=isChase?EYES.set(rig.x-sy*distance,4.39+.18*rig.speed,rig.z+cy*distance):EYES.set(qpw[0],4.4,qpw[1]+1.2);
-  const pitch=isChase?clamp(view.pitch,-.46,-.105):view.pitch,cp=Math.cos(pitch);
-  lookPoint.copy(eyes).add(DIRV.set(sy*cp,Math.sin(pitch),-cy*cp).multiplyScalar(40));
-  cam.position.lerpVectors(high,eyes,e);
-  cam.quaternion.copy(quatOf(high,LOOK_OVERHEAD,QA)).slerp(quatOf(eyes,lookPoint,QB),e);
-  cam.fov=lerp(clamp(55/Math.min(1,cam.aspect),55,89),isChase?59:66,e);cam.updateProjectionMatrix();cam.updateMatrixWorld(true);
+  pocketCamera(dt,ph,following,e,qpw,qv,S.rig,view.yaw,view.pitch,settings.chase);
   let w=0,ballPos=[qpw[0]+.07,1.55,qpw[1]-.49];
   if(P&&ph!='idle'){
     const t=ph=='pre'?0:S.t,A=at(P,t),B=at(P,t+.05),running=ph=='live'||ph=='fly',alive=true,post=!!F&&(ph=='catch'||ph=='res');
@@ -6473,7 +6479,7 @@ function openLane(f){
  }
  return choice
 }
-function carry(f,h,pace){
+function carry(f,h,pace,controls){
  const c=f.runner;
  if(f.dive&&!f.wrap){
   const coast=Math.exp(-.7*(S.tc-f.dive.start));c.vx=f.dive.x*coast;c.vz=f.dive.z*coast;
@@ -6482,15 +6488,15 @@ function carry(f,h,pace){
  }
  const m=f.move,phase=m?clamp((S.tc-m.start)/m.duration,0,1):1;
  if(phase>=1)f.move=null;
- const x=Number(!!(keys.d||keys.arrowright))-Number(!!(keys.a||keys.arrowleft))+thumb.x;
- const z=Number(!!(keys.s||keys.arrowdown))-Number(!!(keys.w||keys.arrowup))+thumb.z;
+ const x=controls?controls.x:Number(!!(keys.d||keys.arrowright))-Number(!!(keys.a||keys.arrowleft))+thumb.x;
+ const z=controls?controls.z:Number(!!(keys.s||keys.arrowdown))-Number(!!(keys.w||keys.arrowup))+thumb.z;
  const length=Math.hypot(x,z);
  if((f.guideAt??0)<=S.tc){f.guide=openLane(f)*(isReception()?.61:1);f.guideAt=S.tc+.12}
  const steer=Math.abs(x)>.12,back=z>.38;
  let dx=steer?clamp(x,-1,1)*(z<-.3?.62:.81):back?0:f.guide;
  let dz=back?clamp(z,0,1):-Math.sqrt(1-dx*dx);
  if(f.energy<1)f.exhausted=true;if(f.energy>16)f.exhausted=false;
- f.sprinting=!!(keys.shift||f.boost)&&!f.exhausted&&!f.wrap;
+ f.sprinting=!!(controls?controls.sprint:keys.shift||f.boost)&&!f.exhausted&&!f.wrap;
  f.energy=clamp(f.energy+(f.sprinting?-14:13)*h,0,100);
  let speed=starCarry(f)*(isReception()?(f.sprinting?9.5:8.23)*Math.max(.69,pace):(f.sprinting?10.15:8.65)*Math.max(.78,pace))*(1+.115*(c.ath||0)),accel=13+2*(c.tech||0);
  if(f.move){
@@ -6968,8 +6974,8 @@ function toggleDefCam(){
  if(S.st||!S.defending)return;
  settings.defWide=!settings.defWide;saveSettings();defHUD()
 }
-function defenseCamera(dt){
- const a=S.unit[S.pick],b=defTarget(),pre=S.ph==='pre',air=S.ph==='fly',wide=!!settings.defWide;
+function defenseCamera(dt,net=null){
+ const a=net?.a||S.unit[S.pick],b=net?.b||defTarget(),pre=S.ph==='pre',air=S.ph==='fly',wide=net?.wide??!!settings.defWide;
  const scale=clamp(1.28/cam.aspect,1,1.65),dist=gap(a,b);
  const dx=b.x-a.x,dz=b.z-a.z;
  const h=wide?clamp(12+dist*.4,14,25)*scale:(pre?5.9:air?5.65:4.55)*scale;
@@ -6988,6 +6994,7 @@ function defenseCamera(dt){
  cfL.set(r.x+sx*look,wide?0:1.05,r.z+sz*look);
  cam.lookAt(cfL);cam.fov=clamp((wide?60:65)/Math.min(1,cam.aspect),60,88);cam.updateProjectionMatrix();cam.updateMatrixWorld(true);
  cfP.copy(cam.position);
+ if(net)return;
  selectedRing.visible=onDefense();putRing(selectedRing,a.x,a.z,1.18);
  passRing.visible=air&&S.out?.kind!=='away';if(passRing.visible)putRing(passRing,b.x,b.z,1.5);
  if(onDefense())defHUD()
@@ -7160,6 +7167,18 @@ function slideQB(){
 function kickoff(safety=false){
  if(match.q<=4)match.kick=safety?'free':'normal'
 }
+function kickFormation(k,off,def,add){
+ const {ko,posts,punt,y}=k;
+ for(let i=0;i<11;i++){
+  const x=(i-4.5)*4.96;
+  if(ko)add('o',off[i],i===10?-2:x,i===10?6:3);
+  else if(i===10)add('o',off[i],posts?-2.6:0,k.depth+(posts?2.4:0));
+  else if(i===9&&posts)add('o',off[i],.82,k.depth);
+  else add('o',off[i],i<7?(i-3)*1.28:i===9?0:(i===7?-1:1)*(punt?21:5.15),i===9?4:i<7?.38:1.3);
+  if(ko)add('d',def[i],i===10?0:i<6?(i-2.5)*8:(i-7.5)*10,i===10?-y+5:i<6?-16:-36);
+  else add('d',def[i],i===10?0:i<7?(i-3)*1.44:(i===7?-1:1)*(i===9?10:6.36),i===10?(punt?-Math.min(y-3,45):-6):i<7?-.95:i===9?-6:-1.4)
+ }
+}
 function kickSetup(type){
  if(qbOnly()){sidelineKick(type);huddle();return}
  hideTempo();
@@ -7182,15 +7201,7 @@ function kickSetup(type){
   applyBody(a,rosterFor(side==='o'?team:1-team)?.[i===10&&side==='o'?22:people.indexOf(g)]);k[side].push(a)
  }
  const off=[...blockers,...offense,qbFigure],def=[...rushers,...defense];
- for(let i=0;i<11;i++){
-  const x=(i-4.5)*4.96;
-  if(ko)add('o',off[i],i===10?-2:x,i===10?6:3);
-  else if(i===10)add('o',off[i],posts?-2.6:0,k.depth+(posts?2.4:0));
-  else if(i===9&&posts)add('o',off[i],.82,k.depth);
-  else add('o',off[i],i<7?(i-3)*1.28:i===9?0:(i===7?-1:1)*(punt?21:5.15),i===9?4:i<7?.38:1.3);
-  if(ko)add('d',def[i],i===10?0:i<6?(i-2.5)*8:(i-7.5)*10,i===10?-y+5:i<6?-16:-36);
-  else add('d',def[i],i===10?0:i<7?(i-3)*1.44:(i===7?-1:1)*(i===9?10:6.36),i===10?(punt?-Math.min(y-3,45):-6):i<7?-.95:i===9?-6:-1.4)
- }
+ kickFormation(k,off,def,add);
  k.all=[...k.o,...k.d];S.unit=team?k.d:k.o;S.pick=team?(ko?10:7):5;
  $('#h1').textContent=name;$('#h2').textContent=scoreText(m)+' • '+clockLabel(m);
  $('#h3').textContent=m.teams[team].code+' kicking • '+(posts?(y+17)+' yd':ko?'From the '+(100-y):positionText(y));
@@ -7346,12 +7357,13 @@ function finishKick(result,good=false,blocked=false){
  if(S.F?.ended==='Touchdown'){bigMoment('Touchdown',m.side,[19],S.F.runner);cheerButton()}
  else if(k.posts&&k.type!=='pat')stadiumCall(good?[13]:blocked?[18]:[14],(good?k.team:1-k.team)===m.homeSide,.78)
 }
+function kickMeter(t,power){return .5-.5*Math.cos(t*Math.PI/(power?1.6:1.75))}
 function stepKick(dt){
  const k=S.st;
  if(k.phase==='done')return;
  if(['power','accuracy'].includes(k.phase)){
   k.elapsed+=dt;const power=k.phase==='power';
-  const v=.5-.5*Math.cos(k.elapsed*Math.PI/(power?1.6:1.75));
+  const v=kickMeter(k.elapsed,power);
   if(power)k.meter=v;else k.aim=2*v-1;
   $('#powerFill').style.width=100*k.meter+'%';
   $('#aimPin').style.left=(k.aim+1)*50+'%';
@@ -7369,6 +7381,10 @@ function stepKick(dt){
  }
 }
 
+function strikingPose(g,elapsed){
+   const u=g.userData,f=clamp((elapsed+.29)/.62,0,1);
+   u.r.rotation.x=-.76*Math.sin(Math.PI*f*2)+.9*f;u.kr.rotation.x=-.3*(1-f);u.spine.rotation.x=.28*f
+}
 function renderKick(dt){
  const k=S.st,run=!!S.F,air=k.phase==='air',active=S.unit[S.pick];
  frameDt=dt;atmosphere(dt);
@@ -7398,8 +7414,7 @@ function renderKick(dt){
   g.userData.sh.visible=true;g.userData.sh.position.set(a.x,.045,a.z);
   animate(g,a.x,a.z,a.index,a.vx,a.vz,a.side==='o'?0:Math.PI,k.phase!=='done',!k.ko&&!air&&!run&&a.index<7?'b':a.side);
   if(a===k.o[10]&&!run){
-   const u=g.userData,f=clamp((S.t-k.release+.29)/.62,0,1);
-   u.r.rotation.x=-.76*Math.sin(Math.PI*f*2)+.9*f;u.kr.rotation.x=-.3*(1-f);u.spine.rotation.x=.28*f
+   strikingPose(g,S.t-k.release)
   }
   if(k.posts&&a===k.o[9]){g.position.y=-.37;g.userData.spine.rotation.x=-.91;g.userData.kl.rotation.x=-1.6}
   if(a===active&&S.t-k.jump<.58)leap(g,.78*Math.sin(Math.PI*(S.t-k.jump)/.58));
