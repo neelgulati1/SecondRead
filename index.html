@@ -557,11 +557,11 @@ body.posing43 #game :is(#res,#tempo,#checks,#pad,#moves,#look,#dock){visibility:
 <p><b>Defense</b> · C selects the nearest defender. Space tackles or attempts an interception during a pass. B blitzes and P tries a punch-out.</p>
 <p><b>Play calls</b> · Scroll or press ↑/↓ to browse. Pick with 1–4. A opens audibles and R opens hot routes before the snap. Esc exits.</p>
 </details><details><summary>More</summary><div class="archive">
-<button id="season">Season</button><button id="studio">Play designer</button><button id="legacyDrive">Classic drives</button><button onclick="document.getElementById('voices54').showModal()">Voice credits</button>
-<dialog id="voices54" style="max-width:min(460px,86vw);padding:24px;color:white;background:#111b26;text-align:left;line-height:1.55">
-<h2>From the stands</h2><p>Human recordings from Freesound, trimmed and mixed under <a style="color:#9feccc" href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0</a>.</p>
+<button id="season">Season</button><button id="studio">Play designer</button><button id="legacyDrive">Classic drives</button><button onclick="document.getElementById('voices54').showModal()">Game audio</button>
+<dialog id="voices54" style="max-height:85vh;overflow:auto;max-width:min(460px,86vw);padding:24px;color:white;background:#111b26;text-align:left;line-height:1.55">
+<h2>Game audio</h2><label style="display:block;cursor:pointer"><input id="booth55" type="checkbox"> Full commentary with synthetic voices</label><p>Leave unchecked for human recordings only during games. Detailed calls stay on screen. Story scenes have separate voice tracks.</p><p>Human recordings from Freesound, trimmed and mixed under <a style="color:#9feccc" href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0</a>.</p>
 <p>Sadiquecat &nbsp; <a style="color:#9feccc" href="https://freesound.org/people/Sadiquecat/sounds/810902/" target="_blank" rel="noopener">Touchdown</a></p><p>todorrobot &nbsp; <a style="color:#9feccc" href="https://freesound.org/people/todorrobot/sounds/715224/" target="_blank" rel="noopener">First down</a> · <a style="color:#9feccc" href="https://freesound.org/people/todorrobot/sounds/754580/" target="_blank" rel="noopener">Third down</a> · <a style="color:#9feccc" href="https://freesound.org/people/todorrobot/sounds/754575/" target="_blank" rel="noopener">Stadium touchdown</a> · <a style="color:#9feccc" href="https://freesound.org/people/todorrobot/sounds/754574/" target="_blank" rel="noopener">Fumble</a></p>
-<p>Stadium recordings include first and third down after penalty decisions. Remaining booth and referee lines use synthesized speech.</p><button onclick="this.closest('dialog').close()">Close</button></dialog>
+<p><a style="color:#9feccc" href="https://freesound.org/people/phillyfan972/sounds/322927/" target="_blank" rel="noopener">phillyfan972 · Practice and sack</a><br><a style="color:#9feccc" href="https://freesound.org/people/Rosa-Orenes256/sounds/538422/" target="_blank" rel="noopener">Rosa-Orenes256 · Whistle</a><br><a style="color:#9feccc" href="https://freesound.org/people/Nafu/sounds/580971/" target="_blank" rel="noopener">Nafu · Reaction</a><br><a style="color:#9feccc" href="https://freesound.org/people/Sadiquecat/sounds/801213/" target="_blank" rel="noopener">Sadiquecat · Surprise</a><br><a style="color:#9feccc" href="https://freesound.org/people/Sadiquecat/sounds/801386/" target="_blank" rel="noopener">Sadiquecat · Turnover</a><br><a style="color:#9feccc" href="https://freesound.org/people/timmyg62/sounds/328623/" target="_blank" rel="noopener">timmyg62 · College crowd</a><br><a style="color:#9feccc" href="https://freesound.org/people/todorrobot/sounds/754578/" target="_blank" rel="noopener">todorrobot · Cheer</a></p><button onclick="this.closest('dialog').close()">Close</button></dialog>
 </div></details></div><p id="stat" hidden></p>
 
 </section>
@@ -645,8 +645,8 @@ body.posing43 #game :is(#res,#tempo,#checks,#pad,#moves,#look,#dock){visibility:
   </div>
 </section>
 </main>
-<script src="vendor/three.min.js"></script><script src="look41.js"></script><script src="league42.js"></script><script src="booth43.js"></script><script src="booth52_0.js"></script><script src="booth52_1.js"></script><script src="booth52_2.js"></script><script src="booth52_3.js"></script><script src="booth52_4.js"></script><script src="official54_0.js"></script><script src="real54_0.js"></script><script src="motion54.js"></script><script src="peer47.js"></script><script src="grounds53.js"></script><script src="field54.js"></script>
-<script src="online54.js"></script><script src="stadium54.js"></script><script src="cast0.js"></script><script src="cast1.js"></script>
+<script src="vendor/three.min.js"></script><script src="look41.js"></script><script src="league42.js"></script><script src="booth43.js"></script><script src="booth52_0.js"></script><script src="booth52_1.js"></script><script src="booth52_2.js"></script><script src="booth52_3.js"></script><script src="booth52_4.js"></script><script src="official54_0.js"></script><script src="real55_0.js"></script><script src="motion54.js"></script><script src="peer47.js"></script><script src="grounds55.js"></script><script src="field55.js"></script>
+<script src="online54.js"></script><script src="stadium55.js"></script><script src="cast0.js"></script><script src="cast1.js"></script>
 <script>
 const calls54=window.radioCalls;
 Object.assign(calls54,{td:calls54.humanTD,endzone:calls54.humanTD,scoreB:calls54.humanStadium,loose:calls54.humanLoose,strip52:calls54.humanLoose});
@@ -967,8 +967,13 @@ function bestPro(P){
    STATE
    Phases: idle > pre (memorize) > live > fly > catch > res
    ===================================================================== */
-const settings=Object.assign({chase:true,routes:false,assist:true,sound:true},store.get('ppSet2')||{});
+const settings=Object.assign({chase:true,routes:false,assist:true,sound:true,fullBooth:false},store.get('ppSet2')||{});
 const saveSettings=()=>store.set('ppSet2',settings);
+function voiceChoice(){
+ const el=$('#booth55');el.checked=!!settings.fullBooth;
+ el.onchange=()=>{stopPA();stopReferee();settings.fullBooth=el.checked;saveSettings()}
+}
+voiceChoice();
 
 let match=null;let S={ph:'idle'};
 const view={yaw:0,yawT:0,pitch:-.26,auto:0,camK:0,fK:0};
@@ -1040,7 +1045,7 @@ function ambience(on){                       // low crowd murmur under the game
   amb.on=true;amb.g.gain.setTargetAtTime(.035,a.currentTime,.4);
 }
 const sfx={
-  snap:()=>tone(120,.12,'square',.08,-40),throw:()=>noise(.3,.12,1400),thud:padSound,
+  snap:()=>settings.fullBooth?tone(120,.12,'square',.08,-40):FieldAudio.play('humanSnap',.32,0,1350),throw:()=>noise(.3,.12,1400),thud:(speed)=>{padSound(speed);if(!settings.fullBooth)FieldAudio.play('humanHit',.29,0,750)},
   catchBall:k=>{if(k=='comp'||k=='int'){tone(200,.12,'triangle',.18,-80);noise(.12,.12,400)}},
   cheer:()=>noise(1,.1,1000),pause:()=>tone(260,.09,'square',.05,-120),sack:()=>tone(80,.4,'sawtooth',.16,-40)
 };
@@ -3198,7 +3203,7 @@ function stadiumArt(state){
 }
 function stadiumPulse(dt,sky){
  const v=venue,state=stadiumRead(),{m,home,side,peak,heat,done}=state;
- const now=v.time+=dt;waveFlags(now);
+ const now=v.time+=dt;waveFlags(now);Landmarks.tick(now,clamp(heat+peak*.65,0,1));
  if(v.match!==m){v.match=m;v.levels=[.16,.12]}
  if(v.snap!==S.P||v.phase!==S.ph){v.snap=S.P;v.phase=S.ph;v.finish=null;v.lastVideo=-1}
  if(done&&v.finish==null)v.finish=now;
@@ -3440,11 +3445,11 @@ function homePark(id,color){
  }
  const geo=new THREE.BufferGeometry();
  geo.setAttribute('position',new THREE.Float32BufferAttribute(xyz,3));geo.setAttribute('color',new THREE.Float32BufferAttribute(rgb,3));
- if(v.park){v.park.geometry.dispose();v.park.geometry=geo}
- else{v.park=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide}));bowl.add(v.park)}
+ geo.computeVertexNormals();if(v.park){v.park.geometry.dispose();v.park.geometry=geo}
+ else{v.park=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}));bowl.add(v.park)}
  const ctx=v.sign.image.getContext('2d');ctx.fillStyle=color;ctx.fillRect(0,0,1024,64);
  ctx.fillStyle='white';ctx.font='italic 900 53px Arial';ctx.textAlign='center';ctx.fillText(parkNames[id].toUpperCase(),512,51,980);v.sign.needsUpdate=true;
- v.homeID=id
+ v.homeID=id;Landmarks.mount(id)
 }
 
 // Staff are scenery, kept separate from the 22 active players and the film roster.
@@ -3984,7 +3989,7 @@ function announceVerdict(b){
  const line=b.result.flip?'After review, the ruling on the field is overturned.':'After review, the ruling on the field stands.';
  $('#res').innerHTML=`<div class="booth" role="status"><b>${b.label} &nbsp; / &nbsp; ${b.type}</b><p>${b.result.reason}</p><small>${reviewCost(b)}</small><button id="applyReview" class="btn">Continue</button></div>`;
  $('#applyReview').onclick=()=>closeBooth(true);
- if(settings.sound&&window.speechSynthesis&&window.SpeechSynthesisUtterance){
+ if(settings.fullBooth&&settings.sound&&window.speechSynthesis&&window.SpeechSynthesisUtterance){
   const local=speechSynthesis.getVoices().find(v=>v.localService&&/^en[-_]/i.test(v.lang));
   if(local&&!speechSynthesis.speaking){
    const speech=new SpeechSynthesisUtterance(line);speech.voice=local;speech.rate=1.12;speech.volume=.78;
@@ -4199,15 +4204,23 @@ function announceFoul(f){
 }
 let refChain=Promise.resolve(),refEpoch=0;
 function playReferee(ids){
+ if(!settings.fullBooth){
+  const down=ids.find(k=>/^down[1-4]$/.test(k));
+  if(ids.includes('goal'))ids=['humanStadium'];
+  else if(down)ids=FieldAudio.down(+down.at(-1));
+  else if(!ids.includes('yes')&&!ids.includes('no'))ids=['humanWhistle'];
+  else ids=[];
+  if(!ids.length)return
+ }
  const ctx=audio();if(!ctx)return;
  const generation=refEpoch,recorded={down1:'humanFirst',down3:'humanThird',goal:'humanStadium'};
  refChain=refChain.then(async()=>{
-  const buffers=await Promise.all(ids.map(k=>paClip(ctx,'radio:'+(recorded[k]||'ref_'+k))));
+  const buffers=await Promise.all(ids.map(k=>paClip(ctx,'radio:'+(String(k).startsWith('human')?k:recorded[k]||'ref_'+k))));
   if(generation!==refEpoch||!settings.sound)return;
   let t=Math.max(ctx.currentTime+.034,refereeEnd);
   for(const b of buffers){
    const span=speechSpan(b),source=ctx.createBufferSource(),level=ctx.createGain();
-   source.buffer=b;level.gain.value=.84;source.connect(level).connect(ctx.destination);
+   source.buffer=b;level.gain.value=ids.includes('humanWhistle')?.26:.84;source.connect(level).connect(ctx.destination);
    source.start(t,span.start,span.length);t+=span.length+.062;
    refereeQueue.add(source);source.onended=()=>refereeQueue.delete(source)
   }
@@ -4540,6 +4553,7 @@ function touchdownPose(g,f){
  u['f'+free].rotation.x=.32
 }
 function whistle(){
+ if(!settings.fullBooth){FieldAudio.play('humanWhistle',.21,0,920);return}
  const a=audio();if(!a)return;
  for(const hz of [2370,2420,2990]){
   const o=a.createOscillator(),g=a.createGain(),now=a.currentTime;
@@ -5699,6 +5713,7 @@ function person(col,hel,fade){
   FieldDetail.weave(c);cloth.needsUpdate=true
  };u.paint();
  Athletic.equip(g,id,head,torso,skin,jersey,white,black,rod,oval,item);
+ FieldDetail.dress(g);
  u.details=[];if(!hero)g.traverse(o=>{if(o.isMesh&&(o.geometry.type==='TubeGeometry'||o.geometry===cube||o.geometry===sphere&&o.scale.x<.09))u.details.push(o)});
  g.rotation.order='YXZ';
  Object.assign(u,{rot:0,ph:id*.76,ip:0,sh:makeShadow()});scene.add(g);people.push(g);return g
