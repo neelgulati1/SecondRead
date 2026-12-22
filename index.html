@@ -379,7 +379,7 @@ body:has(#game:not([hidden])){overflow:hidden}
 #home .featured small{font:500 14px/1.35 system-ui;letter-spacing:0;margin-top:5px}
 #home .featured span{float:right;font-size:21px;opacity:.78}
 #home button:hover,#home button:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
-.extras,.archive{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.extras #duel{grid-column:1/-1;border-color:#617943;color:#ceff6a}.extras,.archive{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
 .extras button,.archive button,#home #season{display:block;font:bold 15px Arial;border:1px solid #324b62;background:#0c192b;color:#d8e6f5;padding:13px;cursor:pointer;border-radius:8px;grid-column:auto}
 .homeTools{display:flex;gap:18px;border-top:1px solid var(--line);flex-wrap:wrap;justify-content:center}
 #home .homeTools details{margin:0;padding:6px 0;max-width:100%;font-size:14px}
@@ -538,7 +538,7 @@ body.posing43 #game :is(#res,#tempo,#checks,#pad,#moves,#look,#dock){visibility:
 <button id="franchise">Franchise <span>→</span><small>Build and manage a team</small></button>
 <button id="bPrac">Practice <span>→</span><small>Six passing plays</small></button>
 </nav>
-<button id="backIn" hidden onclick="resumeQuick()"></button><nav class="extras" aria-label="Additional modes"><button id="bTut">Tutorial</button><button id="clutch">Clutch Drives</button></nav>
+<button id="backIn" hidden onclick="resumeQuick()"></button><nav class="extras" aria-label="Additional modes"><button id="bTut">Tutorial</button><button id="clutch">Clutch Drives</button><button id="duel">Two Players · Online</button></nav>
 
 <dialog id="panel"><button class="btn alt sm" onclick="this.parentNode.close()" style="float:right">Close</button><div id="body"></div></dialog>
 
@@ -557,7 +557,7 @@ body.posing43 #game :is(#res,#tempo,#checks,#pad,#moves,#look,#dock){visibility:
 <p><b>Defense</b> · C selects the nearest defender. Space tackles or attempts an interception during a pass. B blitzes and P tries a punch-out.</p>
 <p><b>Play calls</b> · Scroll or press ↑/↓ to browse. Pick with 1–4. A opens audibles and R opens hot routes before the snap. Esc exits.</p>
 </details><details><summary>More</summary><div class="archive">
-<button id="season">Season</button><button id="studio">Play designer</button><button id="duel">Two players</button><button id="legacyDrive">Classic drives</button>
+<button id="season">Season</button><button id="studio">Play designer</button><button id="legacyDrive">Classic drives</button>
 </div></details></div><p id="stat" hidden></p>
 
 </section>
@@ -641,7 +641,7 @@ body.posing43 #game :is(#res,#tempo,#checks,#pad,#moves,#look,#dock){visibility:
   </div>
 </section>
 </main>
-<script src="vendor/three.min.js"></script><script src="look41.js"></script><script src="league42.js"></script><script src="booth43.js"></script><script src="radio44_0.js"></script><script src="radio44_1.js"></script><script src="radio45_0.js"></script><script src="radio45_1.js"></script><script src="radio45_2.js"></script><script src="bonus45_0.js"></script><script src="dialog46_0.js"></script><script src="dialog46_1.js"></script><script src="stadium46.js"></script><script src="cast0.js"></script><script src="cast1.js"></script>
+<script src="vendor/three.min.js"></script><script src="look41.js"></script><script src="league42.js"></script><script src="booth43.js"></script><script src="radio44_0.js"></script><script src="radio44_1.js"></script><script src="radio45_0.js"></script><script src="radio45_1.js"></script><script src="radio45_2.js"></script><script src="bonus45_0.js"></script><script src="dialog46_0.js"></script><script src="dialog46_1.js"></script><script src="peer47.js"></script><script src="online47.js"></script><script src="stadium46.js"></script><script src="cast0.js"></script><script src="cast1.js"></script>
 <script>
 const $=s=>document.querySelector(s),W=180,H=280,LOS=190,YD=3.4,QX=90,QY=216;
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -5235,7 +5235,7 @@ function end(){
   home()
 }
 function home(){refresh();$('#stat').textContent=''}
-function quit(){downStamp=null;stopPA();stopReferee();hideTempo();if(match?.season){checkpoint();seasonHub(season.week>=14?'Playoffs':'Standings');return}match=null;ambience(false);S={ph:'idle'};$('#tut').hidden=true;home();show('home')}
+function quit(keepDuel){if(keepDuel!==true)onlineDuel.stop();downStamp=null;stopPA();stopReferee();hideTempo();if(match?.season){checkpoint();seasonHub(season.week>=14?'Playoffs':'Standings');return}match=null;ambience(false);S={ph:'idle'};$('#tut').hidden=true;home();show('home')}
 
 /* =====================================================================
    POST-THROW PLAY: the catch, the run after the catch, and the tackle
@@ -6423,20 +6423,23 @@ function handoff(idx){
  const attack=idx%2+1;
  menu('Round '+(1+Math.floor(idx/2))+' of 3','<p>Player '+(3-attack)+', choose a defense in secret. Hand the device to Player '+attack+' after locking it in.</p><select id="call">'+Object.keys(CNAME).map(c=>'<option value="'+c+'">'+CNAME[c]+'</option>').join('')+'</select> <button class="btn" id="lock">Lock defense</button>');
  bind('#lock',()=>{const cov=$('#call').value;menu('Player '+attack+' on offense','<p>Third and 10. A first down earns 3 points. A shorter completion earns 1. An interception costs 2.</p><button class="btn" id="ready">Ready</button>');bind('#ready',()=>{
+ startDuelSnap(idx,cov) })})
+}
+function startDuelSnap(idx,cov){
  panel.close();const p=makePlay(duel.seed+Math.floor(idx/2)*7919,cov);p.down=3;p.ytg=10;p.pro=bestPro(p);
  S={conditions:duel.conditions,duel:idx+1,ph:'idle',scores:[],i:0,n:1,plays:[p]};audio();ambience(true);show('game');fit();startSnap()
- })})
 }
 function duelScore(){
  const points=(S.F?.fumble||S.F?.recovery)?.lost?-2:S.run?(S.run.gain>=10?3:0):S.out?.kind==='int'?-2:S.out?.kind==='comp'?(-S.F.runner.z>=10?3:1):0;
- duel.score[(S.duel-1)%2]+=points;
+ duel.score[(S.duel-1)%2]+=points;onlineDuel.scored(points);
  return '<p>Player '+((S.duel-1)%2+1)+' earned '+points+' pts • '+duel.score.join(' – ')+'</p>'
 }
 function advanceDuel(){
+ if(onlineDuel.advance())return;
  ambience(false);const i=S.duel;quit();if(i<6)handoff(i);else{const [a,b]=duel.score;menu(a===b?'Tie game':'Player '+(a>b?1:2)+' wins','<p>Final score • '+a+' – '+b+'</p><button class="btn" id="rematch">Rematch</button>');bind('#rematch',beginDuel)}
 }
 function beginDuel(){duel={conditions:scheduleWeather(),score:[0,0],seed:Math.floor(Math.random()*1e9)};handoff(0)}
-bind('#duel',beginDuel);
+bind('#duel',()=>onlineDuel.lobby());
 // Open-field controls use field coordinates; the chase camera stays north-up.
 function hasRunner(){if(S.F?.fumble)return false;
  if(qbOnly()&&(!S.F?.runner||fieldModel(S.F.runner)!==qbFigure))return false;
