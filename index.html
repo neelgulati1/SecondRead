@@ -641,7 +641,7 @@ body.posing43 #game :is(#res,#tempo,#checks,#pad,#moves,#look,#dock){visibility:
   </div>
 </section>
 </main>
-<script src="vendor/three.min.js"></script><script src="look41.js"></script><script src="league42.js"></script><script src="booth43.js"></script><script src="booth52_0.js"></script><script src="booth52_1.js"></script><script src="booth52_2.js"></script><script src="booth52_3.js"></script><script src="booth52_4.js"></script><script src="peer47.js"></script><script src="field52.js"></script>
+<script src="vendor/three.min.js"></script><script src="look41.js"></script><script src="league42.js"></script><script src="booth43.js"></script><script src="booth52_0.js"></script><script src="booth52_1.js"></script><script src="booth52_2.js"></script><script src="booth52_3.js"></script><script src="booth52_4.js"></script><script src="peer47.js"></script><script src="grounds53.js"></script><script src="field53.js"></script>
 <script src="online52.js"></script><script src="stadium46.js"></script><script src="cast0.js"></script><script src="cast1.js"></script>
 <script>
 const $=s=>document.querySelector(s),W=180,H=280,LOS=190,YD=3.4,QX=90,QY=216;
@@ -3034,7 +3034,7 @@ function buildFans(){
   float pose=floor(clamp(stand*(.8+.3*beat)*7.5,0.,7.));
   mark=(uv*.94+.03+vec2(pose,floor(fan.w*4.)))/vec2(8.,4.);
   vec3 jersey=mix(teamA,teamB,fan.x);
-  tint=(fan.y<.16?vec3(.88,.89,.92):fan.y<.34?vec3(.12,.17,.23):jersey)*(.62+.46*fan.w);
+  tint=(fan.y<.11?vec3(.86,.85,.83):fan.y<.36?vec3(.12,.17,.23):jersey)*(.55+.41*fan.w);
  }`,
  fragmentShader:`
  uniform sampler2D atlas;
@@ -3045,7 +3045,8 @@ function buildFans(){
  void main(){
   vec4 pixel=texture2D(atlas,mark);
   if(pixel.a<.46)discard;
-  vec3 col=pixel.g>pixel.r*1.4?tint:pixel.rgb*.89;
+  vec3 col=pixel.g>pixel.r*1.4?tint:pixel.rgb*.76;
+  col*=.79+.21*fract(mark.y*4.);
   float depth=gl_FragCoord.z/gl_FragCoord.w;
   gl_FragColor=vec4(mix(col,fogTint,mix(.5*smoothstep(42.,186.,depth),smoothstep(6.,77.,depth),mist)),1.);
  }`})
@@ -3346,16 +3347,18 @@ function homePark(id,color){
   const [l,h]=ends;quad(...l,t);quad(...h,t);
   for(let i=0;i<4;i++){let j=(i+1)%4;quad(l[i],l[j],h[j],h[i],new THREE.Color(t).multiplyScalar([.56,.84,1,.7][i]))}
  }
+ CityGrounds.build(id,color,beam,quad,triangle);
  for(const s of [-1,1]){
   const pt=(x,y,z=96)=>[x,y,z*s],bar=(a,b,w,t,d)=>beam(pt(...a),pt(...b),w,t,d);
   const pole=(x,y,w,t,z=96)=>bar([x,14,z],[x,y,z],w,t);
   const R=rng(843+id);
   for(let i=-7;i<=7;i++){
-   let x=i*9,y=21+R()*(id===1?21:8);
+   let x=i*9,y=id===1?29+R()*22+(i===-2||i===3?11:0):21+R()*8;
    pole(x,y,8,0x223349,113);
    if(id===1){
     pole(x,y+3,5,steel,113);pole(x,y+6,.35,light,113);
-    for(let j=23;j<y;j+=1.5)for(let k=-2;k<=2;k+=2)if(R()>.33)bar([x+k-.55,j,108.8],[x+k+.55,j,108.8],.4,R()<.6?0xffde98:0xa6d6ff)
+    for(let j=25;j<y;j+=2.1)for(let k=-2;k<=2;k+=2)if(R()>.34)bar([x+k-.68,j,108.8],[x+k+.68,j,108.8],.65,R()<.6?0xffde98:0xa6d6ff);
+    if(i===-2||i===3)bar([x,y+3,113],[x,y+10,113],.55,0xff9850)
    }
   }
   for(const a of [-1,1]){
@@ -3369,8 +3372,8 @@ function homePark(id,color){
     }
     bar([0,30,90],[56*a,30,90],.7,steel);bar([0,29.6,90],[56*a,29.6,90],.18,0xff9933)
    }else if(id===2){
-    quad(pt(a*29,30,0),pt(a*29,30),pt(a*64,22),pt(a*64,22,0),0x748ba4);
-    bar([a*29,30,0],[a*29,30],1,light);
+    
+    
     for(let j=0;j<16;j++){
      const arc=i=>[a*60*i/16,35-12*(i/16)**2,87];
      bar(arc(j),arc(j+1),1.4,0xb1cce2);bar(arc(j),[a*60*j/16,23,87],.18,light)
@@ -5466,20 +5469,22 @@ function moveField(goal){
  const fieldKey=[match?.homeSide,!!S.defending,match?.teams[0].code,match?.teams[1].code,profile.team,...matchColors()].join('|');
  if(turf&&moveField.key===fieldKey){bowl.position.z=turf.position.z=50-goal;return}
  moveField.key=fieldKey;
- const c=document.createElement('canvas');c.width=1060;c.height=2400;const g=c.getContext('2d');g.scale(2,2);
+ const c=document.createElement('canvas');const def=renderer.capabilities.maxTextureSize>=4096?3:1.7;c.width=530*def;c.height=1200*def;const g=c.getContext('2d');g.scale(def,def);
  for(let k=0;k<24;k++){g.fillStyle=k%2?'#285934':'#2e6239';g.fillRect(0,k*50,530,50)}
  const grass=rng(37);for(let i=0;i<110000;i++){g.fillStyle=i%2?'#b5dd8124':'#061c1026';g.fillRect(grass()*530,grass()*1200,.6,.95)}
  g.textAlign='center';g.textBaseline='middle';g.font='900 italic 60px Arial';
  for(const [y,label,color] of [[0,(match?.teams[S.defending?0:1].name||'WOLVES').toUpperCase(),matchColors()[S.defending?0:1]],[1100,(match?.teams[S.defending?1:0].name||profile.team).toUpperCase(),matchColors()[S.defending?1:0]]]){
  g.fillStyle=color;g.fillRect(0,y,530,100);g.fillStyle='#ffffffed';g.fillText(label,265,y+52,455)}
+ const host=match?.teams[match?.homeSide||0];
+ if(host&&CityGrounds.city(host)>=0&&cities.some(t=>t.code===host.code))CityGrounds.field(g,host);
  g.fillStyle='#ffffffe0';g.fillRect(0,0,5,1200);g.fillRect(525,0,5,1200);
  for(let y=100;y<=1100;y+=10){
  if(y%50===0)g.fillRect(0,y-1,530,2);
  for(const x of [12,230,294,508])g.fillRect(x,y,8,1);
  if(y%100||y===100||y===1100)continue;
- g.font='bold 39px Arial';for(const x of [70,460]){g.save();g.translate(x,y);g.rotate(x<100?-Math.PI/2:Math.PI/2);g.fillText(String(Math.min(y-100,1100-y)/10),0,0);g.restore()}
+ g.font='900 36px Arial';for(const x of [70,460]){g.save();g.translate(x,y);g.rotate(x<100?-Math.PI/2:Math.PI/2);g.fillText(String(Math.min(y-100,1100-y)/10),0,0);g.restore()}
  }
- g.font='italic 1000 58px Arial';g.fillStyle='#eaf3ff60';g.fillText(match?.teams[match.homeSide||0].code||'SR',265,600,148);
+ if(!host||!cities.some(t=>t.code===host.code)){g.font='italic 1000 58px Arial';g.fillStyle='#eaf3ff60';g.fillText(host?.code||'SR',265,600,148)}
  if(!turf){turf=new THREE.Mesh(new THREE.PlaneGeometry(53,120),new THREE.MeshLambertMaterial());turf.rotation.x=-Math.PI/2;scene.add(turf)}
  bowl.position.z=turf.position.z=50-goal;turf.material.map?.dispose();turf.material.map=new THREE.CanvasTexture(c);turf.material.map.anisotropy=Math.min(renderer.capabilities.getMaxAnisotropy(),8);turf.material.needsUpdate=true;
 }
@@ -5621,7 +5626,7 @@ function person(col,hel,fade){
    visor.color.set(p?shieldPalette[l.glass]:0xffffff);if(p)visor.emissive.set(shieldPalette[l.glass]).multiplyScalar(.17)
   }
  }
- const label=mat(0xffffff,9,{bumpMap:knit,bumpScale:.0013});
+ const label=mat(0xffffff,7,{bumpMap:knit,bumpScale:.0021});
  const cloth=paintMap(hero?2048:768,hero?768:288,()=>{});label.map=cloth;
  item(torso,loft([[-.06,.2,.132],[0,.246,.161],[.056,.247,.161],[.095,.24,.16],[.12,.249,.163],[.14,.229,.15],[.2,.244,.162],[.23,.25,.17],[.27,.245,.174],[.38,.28,.191],[.51,.327,.208,-.007,.82],[.629,.365,.21,-.009,.76],[.692,.386,.199,0,.78],[.75,.332,.163],[.795,.176,.126],[.8,.09,.07]],32),label);
  item(g,loft([[.839,.16,.08],[.91,.254,.175,.018],[1.05,.243,.159],[1.08,.235,.147]]),white);
@@ -5646,7 +5651,7 @@ function person(col,hel,fade){
   oval(head,black,s*.2,-.024,.014,.009,.028,.029);
   oval(head,metal,s*.176,.114,.046,.013,.014,.052);
   oval(head,black,s*.105,.192,-.067,.013,.012,.046);
-  oval(head,jersey,s*.198,.02,.069,.012,.047,.052);
+  
   const leg=joint(g,s*.136,.986,0),calf=joint(leg,0,-.457,0),foot=joint(calf,0,-.435,.016);
   const arm=joint(torso,s*.363,.618,0),fore=joint(arm,0,-.36,0),hand=joint(fore,0,-.302,0);
   const k=s<0?'l':'r';Object.assign(u,{[k]:leg,['a'+k]:arm,['k'+k]:calf,['f'+k]:fore,['h'+k]:hand,['boot'+k]:foot});
@@ -5656,6 +5661,8 @@ function person(col,hel,fade){
   item(calf,loft([[-.425,.064,.072],[-.28,.076,.088,.022]]),white);
   item(foot,loft([[-.091,.078,.153,-.068,.7],[-.047,.084,.163,-.068,.76],[0,.079,.139,-.054],[.063,.071,.087],[.087,.058,.071]]),black);
   item(foot,cube,white,0,-.073,-.072,.15,.019,.29);
+  item(foot,cube,jersey,0,-.018,-.135,.116,.017,.069);
+  for(const q of [-1,1])item(foot,cube,black,q*.046,-.091,-.131,.023,.017,.03);
   item(arm,loft([[-.39,.064,.067],[-.297,.086,.09],[-.236,.094,.112],[-.144,.107,.117],[-.03,.109,.104],[.045,.056,.064]]),skin);
   item(arm,loft([[-.176,.108,.122],[-.14,.123,.143],[-.047,.141,.179],[.037,.141,.176],[.105,.116,.132],[.134,.067,.091],[.14,.01,.012]]),jersey);
   for(let j=0;j<2;j++)item(arm,loft([[-.157+j*.044,.121+j*.012,.139+j*.018],[-.14+j*.044,.128+j*.011,.148+j*.017]]),white);
@@ -5673,6 +5680,7 @@ function person(col,hel,fade){
   const paintKey=[preview?.name,preview?.num,color,profile.num,profile.name,profile.team,match?.season&&season?.career?.num,match?.teams[side].code,match?.season,hero&&!!S.st,match?.season?seasonName(match.teams[side].schoolId??cities.indexOf(match.teams[side]),hero&&S.st?22:id):''].join('|');
   if(u.paintKey===paintKey)return;
   u.paintKey=paintKey;
+  CityGrounds.kit(u,lid,metal,match?.teams[side],homeTeam,preview);
   const c=cloth.image.getContext('2d');c.setTransform(cloth.image.width/2048,0,0,cloth.image.height/768,0,0);
   c.fillStyle=color;c.fillRect(0,0,2048,768);
   const ink=new THREE.Color(color);c.fillStyle=(ink.r+ink.g+ink.b)>2?'#122439':'#fff';
@@ -5685,7 +5693,7 @@ function person(col,hel,fade){
   FieldDetail.weave(c);cloth.needsUpdate=true
  };u.paint();
  u.details=[];if(!hero)g.traverse(o=>{if(o.isMesh&&(o.geometry.type==='TubeGeometry'||o.geometry===cube||o.geometry===sphere&&o.scale.x<.09))u.details.push(o)});
- g.scale.set(line?1.23:1,line?1:1.02,line?1.26:1);g.rotation.order='YXZ';
+ g.scale.set(line?1.18:1,line?1.015:1.025,line?1.22:1);g.rotation.order='YXZ';
  Object.assign(u,{rot:0,ph:id*.76,ip:0,sh:makeShadow()});scene.add(g);people.push(g);return g
 }
 let frameDt=.016;
@@ -6421,7 +6429,7 @@ drops.setAttribute('position',new THREE.BufferAttribute(particles,3));const weat
 stadium();
 function atmosphere(dt){
  const sky=fieldWeather().sky,night=fieldWeather().night||sky==='Night',snow=sky==='Snow';weather.visible=snow||sky==='Rain';
- scene.background.set(night?0x08152a:sky==='Day'?0x88cfff:0x8095a7);scene.fog.color.copy(scene.background);scene.fog.near=(sky==='Fog'?6:42)+(cam.aspect<1&&S.ph==='pre'?45:0);scene.fog.far=sky==='Fog'?scene.fog.near+59:170;sun.intensity=night?.74:.95;halo.opacity=night?.82:.25;stadiumPulse(dt,sky);
+ scene.background.set(night?0x08152a:sky==='Day'?0x88cfff:0x8095a7);scene.fog.color.copy(scene.background);scene.fog.near=(sky==='Fog'?6:42)+(cam.aspect<1&&S.ph==='pre'?45:0);scene.fog.far=sky==='Fog'?scene.fog.near+59:170;sun.intensity=night?.74:.95;halo.opacity=night?.82:.25;CityGrounds.light(sky,night);stadiumPulse(dt,sky);
  if(weather.visible){weather.material.size=snow?.16:.07;for(let i=1;i<particles.length;i+=3)particles[i]=(particles[i]+30-dt*(snow?3:22))%30;drops.attributes.position.needsUpdate=true}
 }
 const goalLine=stripe(0xffffff,-60);
@@ -6628,7 +6636,7 @@ function setupMatch(){
 }
 function teamPicker(){
  const host=$('#league'),duration=$('#duration')?.value||90,forecast=$('#forecast')?.value||'Random';
- host.innerHTML=`<div class="mast">SECOND READ &nbsp; / &nbsp; CITY LEAGUE <button class="btn alt" onclick="quit()">Menu</button></div>${program('game')}${readQuick()?'<p class="saveNote">Starting a new game replaces the current Quick Play save. <button class="btn sm alt" onclick="resumeQuick()">Resume game</button></p>':''}<div class="row"><b>${parkNames[selected[0]]}</b><label>Weather <select id="forecast"><option>Random</option><option>Day</option><option>Night</option><option>Rain</option><option>Snow</option><option>Fog</option></select></label><label>Quarter length <select id="duration"><option value="90">90 seconds</option><option value="180">3 minutes</option><option value="300">5 minutes</option></select></label><button class="btn" onclick="startMatch(+document.getElementById('duration').value)">Receive first →</button><button class="btn alt" onclick="startMatch(+document.getElementById('duration').value,true)">Defend first</button></div>`;
+ host.innerHTML=`<div class="mast">SECOND READ &nbsp; / &nbsp; CITY LEAGUE <button class="btn alt" onclick="quit()">Menu</button></div>${program('game')}${readQuick()?'<p class="saveNote">Starting a new game replaces the current Quick Play save. <button class="btn sm alt" onclick="resumeQuick()">Resume game</button></p>':''}<div class="row"><button class="btn sm alt" onclick="CityGrounds.preview()">${parkNames[selected[0]]} · View stadium</button><label>Weather <select id="forecast"><option>Random</option><option>Day</option><option>Night</option><option>Rain</option><option>Snow</option><option>Fog</option></select></label><label>Quarter length <select id="duration"><option value="90">90 seconds</option><option value="180">3 minutes</option><option value="300">5 minutes</option></select></label><button class="btn" onclick="startMatch(+document.getElementById('duration').value)">Receive first →</button><button class="btn alt" onclick="startMatch(+document.getElementById('duration').value,true)">Defend first</button></div>`;
  $('#duration').value=duration;$('#forecast').value=forecast
 }
 function pickCity(i){
