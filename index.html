@@ -641,7 +641,7 @@ body.posing43 #game :is(#res,#tempo,#checks,#pad,#moves,#look,#dock){visibility:
   </div>
 </section>
 </main>
-<script src="vendor/three.min.js"></script><script src="look41.js"></script><script src="league42.js"></script><script src="booth43.js"></script><script src="radio44_0.js"></script><script src="radio44_1.js"></script><script src="radio45_0.js"></script><script src="radio45_1.js"></script><script src="radio45_2.js"></script><script src="bonus45_0.js"></script><script src="stadium45.js"></script><script src="cast0.js"></script><script src="cast1.js"></script>
+<script src="vendor/three.min.js"></script><script src="look41.js"></script><script src="league42.js"></script><script src="booth43.js"></script><script src="radio44_0.js"></script><script src="radio44_1.js"></script><script src="radio45_0.js"></script><script src="radio45_1.js"></script><script src="radio45_2.js"></script><script src="bonus45_0.js"></script><script src="dialog46_0.js"></script><script src="dialog46_1.js"></script><script src="stadium46.js"></script><script src="cast0.js"></script><script src="cast1.js"></script>
 <script>
 const $=s=>document.querySelector(s),W=180,H=280,LOS=190,YD=3.4,QX=90,QY=216;
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -2056,6 +2056,7 @@ function sidelineKick(type){
   m.need=10;m.d=1;logPlay(who+' takes over at '+positionText(m.y))
  }else{
   if(type==='punt'){
+   boothBook(m).stops++;
    const net=Math.round(35+Math.random()*17);
    stat(m.box[i],22,'punts');stat(m.box[i],22,'puntY',net);
    logPlay(who+' punts '+net+' yd');changeSide(m.y<=net?80:100-m.y+net)
@@ -2072,7 +2073,7 @@ function sidelineKick(type){
 }
 function sideline(){
  const m=match;
- for(let j=0;!m.over&&(m.td||m.kick||m.side)&&j<180;j++){
+ for(let j=0;!m.breakDue&&!m.over&&(m.td||m.kick||m.side)&&j<180;j++){
   if(m.td||m.kick){sidelineKick(m.td?'pat':'ko');continue}
   if(m.d===4&&m.need>2&&!(m.q===4&&m.score[1]<m.score[0]&&m.t<35)){
    sidelineKick(m.y+17<=kickingRange(1)?'fg':'punt');continue
@@ -2084,7 +2085,7 @@ function sideline(){
   const net=Math.min(gain,m.y),box=m.box[1];
   if(pass){stat(box,21,'att');if(turnover)stat(box,21,'lost');else if(!miss){stat(box,21,'cmp');stat(box,21,'pass',net);if(net===m.y)stat(box,21,'ptd')}}
   else{stat(box,2,'carries');stat(box,2,'rush',net)}
-  playOutcome(gain,urgent?4:6+Math.floor(Math.random()*6),turnover?'Turnover':miss?'Incomplete':(pass?'Pass ':'Run ')+gain+' yd',turnover,m.y,false)
+  countSeries(m,net,turnover);playOutcome(gain,urgent?4:6+Math.floor(Math.random()*6),turnover?'Turnover':miss?'Incomplete':(pass?'Pass ':'Run ')+gain+' yd',turnover,m.y,false)
  }
 }
 
@@ -4309,27 +4310,32 @@ function sidelineDrill(P,t){
 // memory for this game, separate from season and quick-game checkpoints.
 const reels=new WeakMap();
 function saveHighlight(m,label,rank,side){
- if(m.season||!S.frames?.length||rank<=0||S.annulled)return;
+ if((m.season&&m.q>2)||!S.frames?.length||rank<=0||S.annulled)return;
  let list=reels.get(m);if(!list){list=[];reels.set(m,list)}
  if(list.length>=5&&list.at(-1).rank>=rank)return;
  const tape=S.frames.slice(-183);
- list.push({rank,label,side,goal:S.P.goal,defending:!!S.defending,kicking:!!S.st,
+ list.push({rank,label,side,period:m.q,kind:clipKind(),goal:S.P.goal,defending:!!S.defending,kicking:!!S.st,
   clock:clockLabel(m),tape});
  list.sort((a,b)=>b.rank-a.rank);list.length=Math.min(list.length,5)
 }
-function recordSeries(m,gain,ret,loose){
- if(m.season||m.conversion)return;
- const side=m.side,team=ret?1-side:side,t=m.bookStats??=[{},{}],row=t[side];
+function countSeries(m,gain,ret){
+ const t=m.bookStats??=[{},{}],row=t[m.side];
  const inc=k=>row[k]=(row[k]||0)+1;
- const td=S.F?.ended==='Touchdown'||!ret&&gain>=m.y;
  if(ret)inc('lost');
  if(m.d===3){inc('third');if(!ret&&gain>=m.need)inc('made')}
- if(!ret&&gain>=m.need)inc('first');
+ if(!ret&&gain>=m.need)inc('first')
+}
+function recordSeries(m,gain,ret,loose){
+ if(m.conversion)return;
+ countSeries(m,gain,ret);
+ const side=m.side,team=ret?1-side:side;
+ const td=S.F?.ended==='Touchdown'||!ret&&gain>=m.y;
  const verb=loose?(ret?'Fumble recovery':'Fumble'):ret?'Interception':S.sackT?'Sack':S.qbRun?'Scramble':S.P.C.n;
  const tag=td?'Touchdown':ret?'Takeaway':S.sackT?'Pressure':S.F?.beaten?'Broken tackle':gain>=m.need?'First down':'Replay';
  const yards=ret?Math.round((S.F.spotZ??S.F.runner.z)-(S.F.startZ??S.F.runner.z)):gain;
  const rank=(td?95:0)+(ret?65:0)+(S.sackT?26:0)+(S.F?.beaten?16:0)+(m.d===4&&gain>=m.need?25:0)+Math.max(0,yards)+(m.q>=4?4:0);
- if(td||ret||S.sackT||gain>0)saveHighlight(m,tag+' · '+verb+' · '+yards+' yd',rank,team)
+ if(td||ret||S.sackT||gain>0)saveHighlight(m,tag+' · '+verb+' · '+yards+' yd',rank,team);
+ else if(m.q<=2)saveHighlight(m,'Stop · '+verb,1,1-side)
 }
 function quarterBook(m){
  const rows=m.periods??=[];
@@ -4364,52 +4370,7 @@ function quickFinal(m){
  <div class="clipList">${clips.map((c,i)=>`<button data-clip="${i}"><b>${m.teams[c.side].code}</b><span>${c.label}</span><small>${c.clock}</small></button>`).join('')}</div>`:`<h2>Scoring summary</h2>${lineScore(m)}`}</div>
  <div class="statBook">${clips.length?lineScore(m):''}<div class="statHdr">${m.teams[0].code}<span>Box score</span>${m.teams[1].code}</div>${finalStats(m)}</div></div></article>`
 }
-function mountReel(m){
- const canvas=$('#reelScreen');if(!canvas)return;
- const clips=reels.get(m),ctx=canvas.getContext('2d'),bar=$('#reelTime'),play=$('#reelPlay');
- const views=['Sideline','End zone','Skycam'];
- let clip,elapsed=0,last=0,angle=0,speed=1,playing=false,job=0;
- function pause(){playing=false;play.textContent='Play';cancelAnimationFrame(job)}
- function draw(){
-  if(match!==m||!canvas.isConnected||$('#league').hidden)return pause();
-  const t=clip.tape[0].t+elapsed;
-  const f=clip.tape.find(p=>p.t>=t)||clip.tape.at(-1);
-  bar.value=elapsed;
-  const camera=new THREE.PerspectiveCamera(39,16/9,.15,380);
-  const [x,y,z]=f.b;
-  
-  if(angle===0)camera.position.set(x+clip.cameraSide*14,6+y*.5,z+7);
-  if(angle===1)camera.position.set(x*.8,7,z+14*(clip.kicking?-1:1));
-  if(angle===2)camera.position.set(x*.68,32,z+10);
-  camera.lookAt(x,Math.max(1,y*.84),z);
-  projectTape(f);
-  const hide=[...tagSprites.map(o=>o.s),routeGroup,reticle,zone,arcLine,proRing,myRing,landRing,hintRing,selectedRing,passRing,...markers,...venue.boards.map(b=>b.video)].filter(g=>g.visible);
-  hide.forEach(g=>g.visible=false);
-  try{renderer.render(scene,camera);ctx.drawImage(gl,0,0,canvas.width,canvas.height)}
-  finally{hide.forEach(g=>g.visible=true)}
- }
- function tick(ts){
-  if(!playing)return;
-  elapsed=Math.min(+bar.max,elapsed+(last?Math.min(.15,(ts-last)/1000):0)*speed);last=ts;draw();
-  if(elapsed>=+bar.max)pause();else if(playing)job=requestAnimationFrame(tick)
- }
- function choose(i){
-  pause();clip=clips[i];clip.cameraSide=clip.tape.at(-1).b[0]>0?-1:1;
-  S={ph:'idle',defending:clip.defending,st:clip.kicking?{team:+clip.defending}:null,P:{goal:clip.goal,C:{}},calling:true};
-  moveField(clip.goal);people.forEach(g=>g.userData.paint());
-  renderer.setPixelRatio(1);renderer.setSize(960,540,false);
-  atmosphere(0);fieldStaff();
-  bar.max=Math.max(.01,clip.tape.at(-1).t-clip.tape[0].t);bar.step=.005;elapsed=0;
-  $('#clipStamp').textContent=(i?'REPLAY '+(i+1):'PLAY OF THE GAME')+'  /  '+clip.clock;
-  document.querySelectorAll('[data-clip]').forEach((b,j)=>b.setAttribute('aria-pressed',i===j));draw();
-  S.calling=false;S.st=null
- }
- play.onclick=()=>{if(playing)return pause();if(elapsed>=+bar.max)elapsed=0;last=0;playing=true;play.textContent='Pause';job=requestAnimationFrame(tick)};
- bar.oninput=()=>{pause();elapsed=+bar.value;draw()};
- $('#reelAngle').onclick=e=>{angle=(angle+1)%3;e.target.textContent=views[angle];draw()};
- $('#reelRate').onclick=e=>{speed=speed===1?.5:speed===.5?.25:1;e.target.textContent=speed+'×'};
- document.querySelectorAll('[data-clip]').forEach(b=>b.onclick=()=>{choose(+b.dataset.clip);play.click()});choose(0)
-}
+
 function scoreCard(){
  const m=match,c=document.createElement('canvas');c.width=1080;c.height=1350;
  const g=c.getContext('2d'),screen=$('#reelScreen'),cream='#fff8ea',lime='#d4fa68';
@@ -6663,14 +6624,14 @@ function pickCity(i){
 function startMatch(length=90,defFirst=false,careerSeason=false){
  downStamp=null;
  match={homeSide:careerSeason?+defFirst:0,conditions:careerSeason?scheduleWeather(season):scheduleWeather(null,$('#forecast')?.value||match?.conditions?.choice||'Random',true),teams:selected.map(i=>careerSeason&&season?.career?careerClub(i):cities[i]),score:[0,0],q:1,t:length,length,first:defFirst?1:0,side:defFirst?1:0,y:75,d:1,need:10,logs:[],box:[{},{}],timeout:[3,3],challenges:[2,2],plays:[0,0],yards:[0,0],ot:0,over:false,prev:[],td:false};
- people.forEach(g=>g.userData.paint());audio();kickoff();if(careerSeason){match.season=true;loadUnits(match)}checkpoint();kickSetup('ko');stadiumCall([17],true,.65)
+ boothBook(match);people.forEach(g=>g.userData.paint());audio();kickoff();if(careerSeason){match.season=true;loadUnits(match)}checkpoint();kickSetup('ko');stadiumCall([17],true,.65)
 }
 function trackKneel(){if(match.box){stat(match.box[match.side],21,'carries');stat(match.box[match.side],21,'rush',-1)}}
 function logPlay(s){match.logs.unshift(s)}
 function clockLabel(m){return m.q<=4?'Q'+m.q+' · '+gameTime(m.t):'OT '+(m.q-4)}
 function scoreText(m){return m.teams[0].code+' '+m.score[0]+'   –   '+m.score[1]+' '+m.teams[1].code}
 function changeSide(y=75){
- const m=match;
+ const m=match;boothBook(m).chain=0;
  if(m.q>4){
   m.ot++;y=25;
   if(m.ot===2){
@@ -6681,10 +6642,10 @@ function changeSide(y=75){
  m.driveSec=0;m.lastCall=null;m.side=1-m.side;m.y=clamp(Math.round(y),1,99);m.need=Math.min(10,m.y);m.d=1;m.prev=[]
 }
 function checkPeriod(){
- const m=match;quarterBook(m);if(m.q>4||m.t>0||m.td)return;
+ const m=match;noteScore(m);quarterBook(m);if(m.q>4||m.t>0||m.td)return;
  if(m.q===4&&m.score[0]!==m.score[1]){m.over=true;return}
  m.q++;m.t=m.length;m.cpuPlan=null;
- if(m.q===3){m.side=m.first;changeSide();kickoff();m.timeout=[3,3];logPlay('Halftime • '+m.teams[m.side].code+' receives')}
+ if(m.q===3){m.breakDue=true;m.side=m.first;changeSide();kickoff();m.timeout=[3,3];logPlay('Halftime • '+m.teams[m.side].code+' receives')}
  if(m.q===5){m.lastCall=null;m.driveSec=0;m.kick=null;m.side=0;m.y=25;m.need=10;m.d=1;m.ot=0;m.prev=[];logPlay('Overtime • One drive each from the opposing 25')}
 }
 function tickMatch(seconds){
@@ -6759,6 +6720,7 @@ function scoreboard(m){
 }
 function huddle(){
  hideTempo();if(qbOnly())sideline();
+ if(match.breakDue)return openHalf(match);
  if(!match.over){loadUnits(match);match.pc??=25}checkpoint();
  S={ph:'idle'};ambience(false);show('league');
  const m=match,host=$('#league'),you=m.teams[0],cpu=m.teams[1];let html=scoreboard(m);if(m.season)html=html.replace('>Menu<','>Save &amp; exit<').replace('CITY LEAGUE',weekName(season.week-(m.recorded?1:0)).toUpperCase());
@@ -7356,6 +7318,7 @@ function finishKick(result,good=false,blocked=false){
  k.phase='done';S.ph='res';resetPad();sfx.thud();
  $('#pad').hidden=$('#moves').hidden=$('#special').hidden=true;
  if(k.type!=='pat'){tickMatch(playSeconds());m.plays[k.team]++}
+ if(k.punt||k.type==='fg'&&!good)boothBook(m).stops++;
  let msg=who+' • '+k.name+' • '+result;
  if(k.posts){
   if(good)m.score[k.team]+=k.type==='pat'?1:3;
@@ -7374,7 +7337,7 @@ function finishKick(result,good=false,blocked=false){
   if(S.F?.ended==='Touchdown'){m.score[m.side]+=6;m.td=true}
   else msg+=' • '+positionText(m.y)
  }
- if(S.F?.ended==='Touchdown'||blocked)saveHighlight(m,msg,blocked?75:112,blocked?1-k.team:m.side);trackKick(k,good,blocked);finishWork(m,k.team,true);logPlay(msg);checkPeriod();newDown(m,false);checkpoint();
+ if(S.F?.ended==='Touchdown'||blocked||k.type==='fg'&&good)saveHighlight(m,msg,blocked?75:k.posts?34:112,blocked?1-k.team:k.posts?k.team:m.side);trackKick(k,good,blocked);finishWork(m,k.team,true);logPlay(msg);checkPeriod();newDown(m,false);checkpoint();
  $('#h2').textContent=scoreText(m)+' • '+clockLabel(m);
  $('#res').hidden=false;$('#res').innerHTML='<small>SPECIAL TEAMS</small><h2>'+msg+'</h2><p>'+scoreText(m)+'</p><button class="btn" onclick="next()">Continue →</button>';
  if(S.F?.ended==='Touchdown'){bigMoment('Touchdown',m.side,[19],S.F.runner);cheerButton()}
