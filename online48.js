@@ -562,6 +562,11 @@ const onlineDuel = (() => {
    }
    ball.visible=true;ball.position.set(b[0],b[2],b[1]);ball.rotation.x+=dt*(m.air?14:1);
    selectedRing.visible=true;putRing(selectedRing,px,pz,1.05);
+   if(m.phase===3&&m.event===11){
+    S.moment={model:models[m.carrier]};
+    if(s.dance?.seq!==m.seq)s.dance={seq:m.seq,move:m.seq%4,held:true};
+    S.party=s.dance;S.party.elapsed=clamp(2.8-m.pc,0,2.65)
+   }
    stadiumRender();
    for(let i=0;i<5;i++){
     const el=s.labels[i],pt=new THREE.Vector3(a[i*4],2.85,a[i*4+1]).project(cam);
