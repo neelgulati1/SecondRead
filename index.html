@@ -641,7 +641,7 @@ body.posing43 #game :is(#res,#tempo,#checks,#pad,#moves,#look,#dock){visibility:
   </div>
 </section>
 </main>
-<script src="vendor/three.min.js"></script><script src="look41.js"></script><script src="league42.js"></script><script src="booth43.js"></script><script src="radio44_0.js"></script><script src="radio44_1.js"></script><script src="radio45_0.js"></script><script src="radio45_1.js"></script><script src="radio45_2.js"></script><script src="bonus45_0.js"></script><script src="dialog46_0.js"></script><script src="dialog46_1.js"></script><script src="peer47.js"></script><script src="online47.js"></script><script src="stadium46.js"></script><script src="cast0.js"></script><script src="cast1.js"></script>
+<script src="vendor/three.min.js"></script><script src="look41.js"></script><script src="league42.js"></script><script src="booth43.js"></script><script src="radio44_0.js"></script><script src="radio44_1.js"></script><script src="radio45_0.js"></script><script src="radio45_1.js"></script><script src="radio45_2.js"></script><script src="bonus45_0.js"></script><script src="dialog46_0.js"></script><script src="dialog46_1.js"></script><script src="peer47.js"></script><script src="online48.js"></script><script src="stadium46.js"></script><script src="cast0.js"></script><script src="cast1.js"></script>
 <script>
 const $=s=>document.querySelector(s),W=180,H=280,LOS=190,YD=3.4,QX=90,QY=216;
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -6431,11 +6431,11 @@ function startDuelSnap(idx,cov){
 }
 function duelScore(){
  const points=(S.F?.fumble||S.F?.recovery)?.lost?-2:S.run?(S.run.gain>=10?3:0):S.out?.kind==='int'?-2:S.out?.kind==='comp'?(-S.F.runner.z>=10?3:1):0;
- duel.score[(S.duel-1)%2]+=points;onlineDuel.scored(points);
+ duel.score[(S.duel-1)%2]+=points;
  return '<p>Player '+((S.duel-1)%2+1)+' earned '+points+' pts • '+duel.score.join(' – ')+'</p>'
 }
 function advanceDuel(){
- if(onlineDuel.advance())return;
+
  ambience(false);const i=S.duel;quit();if(i<6)handoff(i);else{const [a,b]=duel.score;menu(a===b?'Tie game':'Player '+(a>b?1:2)+' wins','<p>Final score • '+a+' – '+b+'</p><button class="btn" id="rematch">Rematch</button>');bind('#rematch',beginDuel)}
 }
 function beginDuel(){duel={conditions:scheduleWeather(),score:[0,0],seed:Math.floor(Math.random()*1e9)};handoff(0)}
