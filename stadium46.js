@@ -109,16 +109,36 @@ window.addEventListener('keydown',e=>{
 },true);
 
 function showDance(){
- const a=S.party,g=S.moment.model,u=g.userData,t=(performance.now()-a.start)/1000,j=a.move;
+ const a=S.party,g=S.moment.model,u=g.userData,t=a.elapsed??(performance.now()-a.start)/1000,j=a.move;
  if(j>=0&&t>2.65||j<0&&t>6){endMoves();return false}
- if(j<0)return false;
+
  const saved=[...u.details,g,u.spine,u.head,u.l,u.r,u.kl,u.kr,u.al,u.ar,u.fl,u.fr,u.bootl,u.bootr].map(o=>[o,o.position.clone(),o.quaternion.clone(),o.visible]);
  
- const z=g.position.z,x=g.position.x,held=ball.visible&&S.F?.runner&&fieldModel(S.F.runner)===g,ballPos=ball.position.clone();
+ // The results and replay cameras continue updating behind the celebration.
+ // Anchor the broadcast shot once, even if the underlying player is on the ground.
+ const {x,z}=a.anchor??={x:g.position.x,z:g.position.z};
+ const shot=a.shot??=new THREE.PerspectiveCamera(40,1,.1,320);
+ const aspect=cam.aspect,waiting=j<0;
+ const height=Math.max(waiting?4.65:3.6,(j===3?2.95:2.65)/aspect);
+ const distance=height/(2*Math.tan(Math.PI/9));
+ const yaw=(x>0?-1:1)*.36;
+ shot.aspect=aspect;shot.updateProjectionMatrix();
+ shot.position.set(x+distance*Math.sin(yaw),1.32,z+distance*Math.cos(yaw));
+ shot.lookAt(x,waiting?.55:1.2,z);
+ const held=ball.visible&&(a.held||S.F?.runner&&fieldModel(S.F.runner)===g),ballPos=ball.position.clone();
+ const hide=[routeGroup,reticle,zone,arcLine,proRing,myRing,landRing,hintRing,passRing,selectedRing,...markers,...tagSprites.map(o=>o.s)];
+ const sight=new THREE.Vector3().subVectors(shot.position,g.position);sight.y=0;sight.normalize();
+ for(const other of people){
+  if(other===g||!other.visible)continue;
+  const dx=other.position.x-x,dz=other.position.z-z,along=dx*sight.x+dz*sight.z;
+  if(along>-.5&&along<distance&&Math.abs(dx*sight.z-dz*sight.x)<1.35)hide.push(other,other.userData.sh)
+ }
+ const visible=hide.filter(o=>o.visible);
  const ease=smooth(t/.38),wave=Math.sin(t*8),step=Math.sin(t*11),bump=Math.abs(step),spin=j===3?smooth((t-1.14)/.8)*Math.PI*2:0;
  try{
+  visible.forEach(o=>o.visible=false);
   g.visible=true;u.details.forEach(o=>o.visible=true);
-  g.position.set(x+(j===3?.35*wave:0),j===3?.085*bump:0,z);g.rotation.set(0,Math.atan2(x-cam.position.x,z-cam.position.z)+.19*Math.sin(1.8*t)+spin,0);
+  g.position.set(x+(j===3?.35*wave:0),j===3?.085*bump:0,z);g.rotation.set(0,Math.atan2(x-shot.position.x,z-shot.position.z)+.19*Math.sin(1.8*t)+spin,0);
   u.spine.rotation.set(j===2?-.12+.14*wave:-.055,.13*wave,j===3?step*.1:0);
   u.head.rotation.set(j===1?.12:-.08+.08*wave,-.18*Math.sin(t*3),0);
   for(const side of ['l','r']){
@@ -135,8 +155,9 @@ function showDance(){
   }
 
   if(held)ball.position.copy(u.hr.getWorldPosition(new THREE.Vector3()));
-  renderer.render(scene,cam)
+  renderer.render(scene,shot)
  }finally{
+  visible.forEach(o=>o.visible=true);
   ball.position.copy(ballPos);
   for(const [o,pos,quat,v] of saved){o.position.copy(pos);o.quaternion.copy(quat);o.visible=v}
  }
