@@ -536,6 +536,14 @@ body.posing43 #game :is(#res,#tempo,#checks,#pad,#moves,#look,#dock){visibility:
 :focus-visible{outline:3px solid #ffe079!important;outline-offset:3px}
 .large57 :is(#bug,#ban,#chargeTrack,#hud){filter:contrast(1.28);text-shadow:0 1px 3px #000}
 .steady57 :is(#game,#game *){transition:none!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
+</style><style>
+.wire58{background:#0c1926;color:#ebf2ee;border:1px solid #314457;border-radius:12px;overflow:hidden;margin:18px auto;text-align:left;line-height:1.5}
+.wire58 header{background:linear-gradient(115deg,#14324b 10%,#174d51);padding:20px;border-top:3px solid #e6bc74}
+.wire58 small{font:700 11px/1.5 monospace;letter-spacing:.09em;color:#a8c2cc}
+.wire58 h2{font:bold clamp(25px,4vw,42px)/1.2 system-ui;margin:8px 0}.wire58 h2 span{color:#ffcd78;font-size:.68em}
+.wire58>p,.wire58>h3,.wire58>button{margin:14px 18px}.wire58 details{background:#132635;margin:5px 14px;padding:12px;color:#dbe9ef}
+.wire58 summary{cursor:pointer;font-weight:700}.wire58 article{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;border-top:1px solid #304451;padding:15px 18px;box-shadow:inset 5px 0 var(--team);font-size:14px;color:#b6c9d4}
+.wire58 article h3{margin:2px 0;color:#fff}.wire58 article b{color:#94ebc4}.wire58 article button{margin:4px}
 </style></head>
 <body><dialog id="options57" aria-labelledby="title57"><form method="dialog">
 <h2 id="title57">Display &amp; controls</h2>
@@ -662,7 +670,7 @@ body.posing43 #game :is(#res,#tempo,#checks,#pad,#moves,#look,#dock){visibility:
 </section>
 </main>
 <script src="vendor/three.min.js"></script><script src="look41.js"></script><script src="league42.js"></script><script src="booth43.js"></script><script src="booth52_0.js"></script><script src="booth52_1.js"></script><script src="booth52_2.js"></script><script src="booth52_3.js"></script><script src="booth52_4.js"></script><script src="official54_0.js"></script><script src="real55_0.js"></script><script src="afn56_0.js"></script><script src="motion56.js"></script><script src="peer47.js"></script><script src="grounds55.js"></script><script src="field55.js"></script>
-<script src="grid57.js"></script><script src="online57.js"></script><script src="stadium56.js"></script><script src="cast0.js"></script><script src="cast1.js"></script>
+<script src="recruit58.js"></script><script src="grid57.js"></script><script src="online57.js"></script><script src="stadium56.js"></script><script src="cast0.js"></script><script src="cast1.js"></script>
 <script>
 const calls54=window.radioCalls;
 Object.assign(calls54,{td:calls54.humanTD,endzone:calls54.humanTD,scoreB:calls54.humanStadium,loose:calls54.humanLoose,strip52:calls54.humanLoose});
@@ -1957,7 +1965,7 @@ function careerResult(s,g){
  c.trust=clamp(c.trust+(won?6:-3)+(goal?7:0)+td*2-lost*4,0,100);
  c.xp+=xp;c.focus=null;
  c.log.unshift({level:c.level||'pro',week:s.week,year:c.year,club:s.id,o,score,against,won,att,cmp,pass,td,rush,lost,xp,goal});
- storyGrade(s,c.log[0]);c.report=true
+ storyGrade(s,c.log[0]);Recruiting.result(s,c.log[0]);c.report=true
 }
 function qbTraining(i,buy){
  const c=season.career;if(season.live||!fixture(season))return;
@@ -1978,20 +1986,21 @@ function careerHub(){
  hideTempo();
  const s=season,c=s.career,t=careerClub(s.id),last=c.log[0];
  if(c.report){c.report=false;saveSeason();startScene(last.won?'win':'loss',careerHub);return}
- if(storyCue(s))return;
+ if(c.level==='prep')Recruiting.update(s);
+ if(Recruiting.follow(s)||storyCue(s))return;
  const g=fixture(s),table=standings(s),rank=table.findIndex(r=>r.id===s.id),me=table[rank],done=s.week===16,other=g&&careerClub(g.ids.find(id=>id!==s.id));
- const role=c.trust>=80?'Captain':c.trust>=50?'Starter':'Provisional starter';
+ const role=c.level==='college'&&c.recruit?.signed&&!c.recruit.starter?'QB rotation':c.level==='college'&&c.recruit?.starter?'Starter':c.trust>=80?'Captain':c.trust>=50?'Starter':'Provisional starter';
  const sum=k=>c.log.reduce((n,r)=>n+r[k],0);
  const options=[s.id,...table.filter(r=>r.id!==s.id).reverse().slice(0,1+Math.floor(c.trust/20)).map(r=>r.id)];
  const headline=done?(s.champ===s.id?'League champions':teamName(cities[s.champ])+' win the title'):!g?'Eliminated':s.live?clockLabel(s.live)+' • '+s.live.score.join(' – '):weekName(s.week)+' vs '+other.city;
  const html=`<div class="seasonHero" style="--club:${t.color}"><small>${chapter(c)} &nbsp; / &nbsp; ${teamName(t)} &nbsp; / &nbsp; ${me.w}–${me.l} &nbsp; / &nbsp; RANK ${rank+1}</small>
  <h2>#${c.num} ${c.name}</h2><p>${buildsQB[c.style]} • ${role} • ${c.trust}/100 coach trust • ${c.rings} pro titles</p>
  <div class="qbStats"><span>${sum('pass')} pass yd</span><span>${sum('rush')} rush yd</span><span>${sum('td')} TD</span><span>${sum('lost')} INT</span><span>${sum('att')?Math.round(100*sum('cmp')/sum('att')):0}% complete</span></div></div>
- <button class="btn alt sm" onclick="careerOpen()">Career slots · 0${qbSlot}</button> <button class="btn alt sm" onclick="editAppearance()">Edit appearance</button> ${g?weatherLabel(s.live?.conditions||scheduleWeather(s)):''} ${storyCard(s)}${pathBoard()}<section class="qbCard"><small>${saveOK?'Saved on this device':'Storage unavailable • progress unsaved'}</small>
+ <button class="btn alt sm" onclick="careerOpen()">Career slots · 0${qbSlot}</button> <button class="btn alt sm" onclick="editAppearance()">Edit appearance</button> ${g?weatherLabel(s.live?.conditions||scheduleWeather(s)):''} ${storyCard(s)}${Recruiting.record(c)}<section class="qbCard"><small>${saveOK?'Saved on this device':'Storage unavailable • progress unsaved'}</small>
  <h2>${!g&&s.week===s.weeks.length&&!done?'Season complete':headline}</h2>
  ${g?`<p>Coach goal • ${careerGoal(s.week)} for 25 bonus XP</p><button class="btn" onclick="careerPlay()">${s.live?'Resume game':'Play game'} →</button>`:done?`<p>Offseason offers • Higher trust opens more teams. Moving costs 25% of your trust.</p><div class="row">${options.map(id=>`<button class="btn alt" onclick="careerYear(${id})">${id===s.id?'Re-sign with ':'Join '}${cities[id].city}</button>`).join('')}</div>`:s.week===s.weeks.length?'':'<button class="btn" onclick="finishWeek();careerHub()">Advance playoffs →</button>'}
  ${last?`<p>Last game • ${last.won?'W':'L'} ${last.score}–${last.against} vs ${careerClub(last.o,last.level||'pro').code} • ${last.goal?'Goal met':'Goal missed'} • +${last.xp} XP</p>`:''}</section>
- <div class="qbCard"><h3>Training &nbsp; / &nbsp; ${c.xp} XP</h3>
+ ${pathBoard()}<div class="qbCard"><h3>Training &nbsp; / &nbsp; ${c.xp} XP</h3>
  <p>${s.live?'Training locked until the final whistle.':'Choose one focus for +5 this game. Spend 50 XP for a permanent two-point upgrade.'}</p>
  <div class="qbGrid">${skillsQB.map((name,i)=>`<div><b>${name} &nbsp; ${c.ratings[i]}${c.focus===i?' +5':''}</b><meter min="0" max="100" value="${c.ratings[i]}"></meter>
  <button class="btn sm ${c.focus===i?'':'alt'}" onclick="qbTraining(${i})" ${s.live||!g?'disabled':''}>${c.focus===i?'Focused':'Focus'}</button>
@@ -2170,22 +2179,19 @@ function pathBoard(){
  if(!prep&&!college)return c.draft?`<p class="tapeLine">${careerClub(c.prep,'prep').city} → ${careerClub(c.school,'college').city} → ${cities[c.draft.id].city} / ${c.draft.label}</p>`:'';
  const grade=gradeTape(c),ready=s.week===s.weeks.length,report=draftBoardQB(c);
  const intro=`<section class="tapeBoard"><small>${prep?'RECRUITING FILE':'SCOUT REPORT'} &nbsp; / &nbsp; GAME ${s.week} OF ${s.weeks.length}</small><h2>${grade} <small>/ 99 &nbsp; FILM GRADE</small></h2><p>Earn a higher grade with yards, completions, touchdowns, wins and weekly goals. Interceptions hurt your grade.</p>`;
- if(prep)return intro+`<h3>${ready?'Signing day':'College interest'}</h3><p>${ready?'Signing is permanent. Each program improves one skill by up to four points.':'Offers become final after four games.'}</p><div class="offersQB">${collegeCut.map((cut,i)=>{
- const t=careerClub(i,'college'),open=grade>=cut;
- return `<button style="--ink:${t.color}" ${ready&&open?'':'disabled'} onclick="advancePath(${i})"><strong>${teamName(t)}</strong><span>${t.style} · +4 ${skillsQB[campusTracks[i][0]]}</span><b>${!open?'Needs '+cut:ready?'Sign →':cut?'In range':'Open tryout'}</b></button>`
- }).join('')}</div></section>`;
+ if(prep)return Recruiting.board();
  return intro+`<p>Draft grade ${report.grade}/99 including pressure performances and honors.</p><h3>${ready?'Draft night':'Draft projection'}</h3><p>${ready?'Your tape is in. Find out who calls.':s.week?report.label:'Play your first college game for a projection.'}</p>${ready?'<button class="btn" onclick="advancePath()">Enter the draft →</button>':'<p>Six games to impress scouts. Eight picks per round. A grade below 26 earns a tryout instead.</p>'}</section>`
 }
 function advancePath(id){
  const s=season,c=s.career;if(s.week!==s.weeks.length)return;
  const prep=c.level==='prep';
  if(prep){
-  if(!campusClubs[id]||gradeTape(c)<collegeCut[id])return;
+  if(!campusClubs[id]||c.recruit?.pending?.i!==id||c.recruit.pending.answer==null)return;
   campusTraining(id);c.prep=s.id;c.school=id;c.level='college'
  }else if(c.level==='college'){
   c.draft=draftBoardQB(c);id=c.draft.id;c.level='pro';c.year=1
  }else return;
- c.focus=null;c.trust=25;
+ c.focus=null;c.trust=25;if(prep)Recruiting.enroll(c,id);
  season=makeSeason(id,s.length);season.career=c;
  if(prep)season.weeks.length=6;
  saveSeason();startScene(prep?'sign':'draft',careerHub)
@@ -4844,13 +4850,15 @@ function runEpisode(k,page,stat,archive=null){
  <div class="slate"><small></small><h2></h2></div><footer><div id="script"><b></b><p></p></div><div id="answers"></div><button id="lineNext">Next ›</button></footer></article>`;
  const root=$('#episode'),art=root.querySelector('canvas'),place=page[2],set=filmSet(art,place,c,stat,k),track=dialogueTrack();
  root.querySelector('.slate small').textContent=page[1];root.querySelector('h2').textContent=page[0];
+ const special=/^(Visit|Ink)/.test(k);
  const state=episode={index:0,time:0,life:0,hold:false};let prev=0;
  function finish(choice){
   if(episode!==state)return;
   track.stop();set.close();episode=null;
   if(!archive){
    b.seen.push(k);b.history.push({k,page,stat,choice});
-   if(choice!=null){
+   if(special)Recruiting.finish(k,choice);
+   else if(choice!=null){
     const [,test,risk,bond]=choices[choice];b.choices[k]=choice;b.bond+=bond;
     b.task={stage:c.level,week:s.week,test,risk}
    }
@@ -4870,7 +4878,7 @@ function runEpisode(k,page,stat,archive=null){
   $('#lineNext').hidden=state.hold;$('#skipStory').hidden=state.hold;
   if(state.hold){
    choices.forEach(([caption,test,risk,bond],j)=>{
-    const btn=document.createElement('button');btn.innerHTML=`<strong>${caption}</strong><span>${storyGoals[test]} · +${risk*3} XP / −${Math.ceil(risk*.6)} trust on miss</span>`;
+    const btn=document.createElement('button');btn.innerHTML=special?'<strong>'+caption+'</strong><span>'+test+'</span>':`<strong>${caption}</strong><span>${storyGoals[test]} · +${risk*3} XP / −${Math.ceil(risk*.6)} trust on miss</span>`;
     if(archive){btn.disabled=j!==archive.choice;if(!btn.disabled)btn.querySelector('strong').textContent+='  ✓  Return'}
     btn.onclick=()=>finish(j);$('#answers').append(btn)
    })
@@ -5079,7 +5087,8 @@ function filmSet(canvas,place,c,stat,episodeKey){
   }
  }
 
- const partner=field&&['H3','C5'].includes(episodeKey)?'COACH':'JUNE';
+ const signing=episodeKey.startsWith('Ink'),campus=/^(Visit|Coach)/.test(episodeKey);
+ const partner=campus||field&&['H3','C5'].includes(episodeKey)?'COACH':'JUNE';
  const left=episodeKey==='mirror'?()=>{}:actor(-.68,partner),right=actor(.68,'YOU');
  const level=field?1.83:1.53;
  world.background=new T.Color(0x0d1a32);
@@ -5101,6 +5110,12 @@ function filmSet(canvas,place,c,stat,episodeKey){
  weather.setAttribute('position',new T.Float32BufferAttribute(drops,3));
  const rain=new T.Points(weather,new T.PointsMaterial({color:0xa4dbfc,size:.014,transparent:true,opacity:.57}));world.add(rain);
  box(world,0,-.05,0,18,.1,18,field?'#193f32':dark);
+ if(campus){
+   const id=episodeKey.startsWith('Visit')?+episodeKey.slice(5):c.school;
+   const [title,,code,ink]=campusClubs[id];
+   plaque(world,0,1.97,-2.7,2.5,.43,title.toUpperCase(),ink,'#fff7eb');
+   for(let j=-2;j<=2;j++)plaque(world,j*1.24,1.22,-2.62,1.18,.87,code,ink,'#fff7eb')
+ }
  if(field){for(let i=-2;i<=2;i++){for(let j=0;j<6;j++)box(world,i*2.3+(j%3-1)*.09,2.01+Math.floor(j/3)*.103,-2.12,.073,.083,.03,'!#ffdda1')}}
  if(episodeKey==='mirror'){world.background=new T.Color(0x142235);backdrop.visible=false;rain.visible=false}else if(!field){
   for(let x=-5;x<=5;x+=2)box(world,x,1.64,-1.83,.088,3.25,.14,trim);
@@ -5137,11 +5152,41 @@ function filmSet(canvas,place,c,stat,episodeKey){
      link(mic,[0,.01,0],[0,.021,0],.054,'!#ff7440')
     }
    }else{
-    box(world,0,1.65,-1.49,1.73,1,.16,night);
-    plaque(world,0,1.8,-1.39,1.56,.43,episodeKey==='C6'?'GOLDEN SIGNAL':episodeKey==='H4'?'SIGNING DAY':'DRAFT LIVE','#10273e','#ffd888');
-    plaque(world,0,1.41,-1.39,1.56,.19,stat||'SECOND READ','#912b26','#ffebcc');
+    if(!signing){box(world,0,1.65,-1.49,1.73,1,.16,night);
+    plaque(world,0,1.8,-1.39,1.56,.43,signing?'NATIONAL SIGNING DAY':episodeKey==='C6'?'GOLDEN SIGNAL':episodeKey==='H4'?'SIGNING DAY':'DRAFT LIVE','#10273e','#ffd888');
+    plaque(world,0,1.41,-1.39,1.56,.19,stat||'SECOND READ','#912b26','#ffebcc');}
     for(let i=0;i<3;i++)box(world,.02*i,1.02+i*.008,.72,.43,.007,.31,white).rotation.y=.12*i;
-    link(world,[-.26,1.04,.68],[.035,1.04,.89],.011,night)
+    if(!signing)link(world,[-.26,1.04,.68],[.035,1.04,.89],.011,night);
+    if(signing){
+     const id=+episodeKey.slice(3),[, ,code,ink]=campusClubs[id];
+     const count=parseInt(stat.split('/').pop())||1;
+     const letter=document.createElement('canvas');letter.width=960;letter.height=680;
+     const paper=letter.getContext('2d');paper.fillStyle='#faf3df';paper.fillRect(0,0,960,680);
+     paper.fillStyle=ink;paper.fillRect(0,0,960,122);paper.fillStyle='#fff';paper.font='bold 64px Arial';paper.fillText(campusClubs[id][0].toUpperCase(),48,82,850);
+     paper.fillStyle='#263044';paper.font='bold 35px monospace';paper.fillText(id?'ATHLETIC SCHOLARSHIP':'WALK-ON AGREEMENT',48,196);
+     paper.font='29px monospace';paper.fillText('FOOTBALL    /    QUARTERBACK    /    #'+c.num,48,267);
+     paper.fillRect(48,305,864,3);paper.fillRect(48,488,635,2);
+     paper.font='italic 78px Georgia';paper.fillStyle='#183e7f';paper.fillText(c.name,56,460,610);
+     paper.font='26px monospace';paper.fillText('SIGNED    /    '+code,48,544);
+     const documentMesh=mesh(world,new T.PlaneGeometry(.43,.31),new T.MeshBasicMaterial({map:new T.CanvasTexture(letter)}),.032,1.041,.72);
+     documentMesh.rotation.x=-Math.PI/2;
+     link(world,[.252,1.042,.564],[.299,1.042,.873],.009,night);
+     box(world,0,1.66,-1.38,5,1.54,.12,night);
+     for(let j=-2;j<=2;j++)for(let row=0;row<3;row++)
+      plaque(world,j*.87,1.19+row*.42,-1.27,.84,.39,(j+row)%2?'WBRK':code, (j+row)%2?'#182231':ink,'#fff6e7');
+     plaque(world,0,1.78,-1.19,1.79,.38,id?'SIGNING DAY':'WALK-ON DAY',ink,'#ffebcc');
+     plaque(world,0,1.47,-1.18,1.35,.21,stat,night,'#fff6e7');
+     if(id){
+      orb(world,.34,1.045,.77,.148,.129,.144,ink);orb(world,.34,1.038,.91,.144,.012,.133,ink);
+      plaque(world,.34,1.106,.913,.136,.062,code,ink,'#fff6e7')
+     }
+     for(let j=0;j<Math.min(6,Math.ceil(count/4));j++){
+      const x=-.27-j*.152,z=.91+.055*(j%2);
+      link(world,[x,1.025,z],[x+.04,1.212,z-.095],.011,night);
+      orb(world,x+.04,1.24,z-.11,.044,.07,.044,trim);
+      plaque(world,x+.04,1.185,z-.046,.099,.063,j?'TV '+j:'WBRK',j?ink:'#172643','#ffffff')
+     }
+    }
    }
   }
  }else{
@@ -5153,7 +5198,7 @@ function filmSet(canvas,place,c,stat,episodeKey){
    box(world,s*2.75,1.88,-4,.075,3.76,.07,trim);
    for(let j=0;j<12;j++)box(world,s*2.75+(j%4-1.5)*.254,3.57+Math.floor(j/4)*.202,-3.9,.21,.15,.04,'!#fff1c4')
   }
-  plaque(world,0,2.39,-3.1,3.95,.57,'FRIDAY NIGHT  /  '+c.num,'#152132','#fff6c2')
+  plaque(world,0,2.39,-3.1,3.95,.57,(campus?'QB ROOM  /  ':'FRIDAY NIGHT  /  ')+c.num,'#152132','#fff6c2')
  }
  const ctx=canvas.getContext('2d'),saved={ratio:renderer.getPixelRatio(),w:gl.width,h:gl.height};
  renderer.setPixelRatio(1);
@@ -5179,7 +5224,12 @@ function filmSet(canvas,place,c,stat,episodeKey){
   camera.fov=two?33:near?26:30;
   camera.position.set(-focus*(near?.19:.25)+.095*Math.sin(t*.43),level+.047+side*.042,
    (two?Math.max(2.28,4.05/a):near?1.72:1.98)-push*.13+Math.max(0,.94-a)*1.26);
-  camera.lookAt(focus*.622,y+.032*Math.sin(t*.42),.07);if(episodeKey==='mirror'){camera.fov=29;camera.position.set(.68,1.57,1.17);camera.lookAt(.68,1.506,.03)}
+  camera.lookAt(focus*.622,y+.032*Math.sin(t*.42),.07);
+  if(signing&&(two||state.index===0)){
+   camera.position.set(.14*Math.sin(t*.32),1.68,Math.max(2.82,2.7/a)-push*.17);camera.lookAt(0,1.26,.2);camera.fov=35
+  }else if(signing&&state.index===1&&u<1.85&&a>1.05){
+   camera.position.set(.094-.045*push,1.56,.999);camera.lookAt(.036,1.041,.747);camera.fov=39
+  }if(episodeKey==='mirror'){camera.fov=29;camera.position.set(.68,1.57,1.17);camera.lookAt(.68,1.506,.03)}
   camera.updateProjectionMatrix();
   renderer.render(world,camera);ctx.drawImage(gl,0,0);
   const vignette=ctx.createRadialGradient(canvas.width*.5,canvas.height*.43,canvas.height*.16,canvas.width*.5,canvas.height*.46,Math.max(canvas.height*.8,canvas.width*.64));
@@ -6789,7 +6839,7 @@ function scoreboard(m){
  return '<div class="mast">CITY LEAGUE &nbsp; / &nbsp; '+(m.over?'FINAL':clockLabel(m))+'<button class="btn alt sm" onclick="quit()">Menu</button></div><div class="sides scorebar">'+m.teams.map((t,i)=>'<div style="border-left:6px solid '+t.color+'"><strong>'+m.score[i]+'</strong><small>'+(i?'CPU':'YOU')+(m.side===i&&!m.over?' • BALL':'')+'</small><b>'+teamName(t)+'</b></div>').join('')+'</div>'
 }
 function huddle(){
- hideTempo();if(qbOnly())sideline();
+ hideTempo();if(qbOnly()){sideline();Recruiting.snaps();if(match.td||match.side||match.kick)sideline()}
  if(match.breakDue)return openHalf(match);
  if(!match.over){loadUnits(match);match.pc??=25}checkpoint();
  S={ph:'idle'};ambience(false);show('league');
