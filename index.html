@@ -17,7 +17,7 @@
 #episode.film92 footer{background:linear-gradient(transparent,#080e16ed 29%,#070d15 85%)}
 #episode.film92 #script p{line-height:1.42;text-shadow:0 1px 3px #060910;text-wrap:pretty}
 </style>
-<meta name="secondread-build" content="v101">
+<meta name="secondread-build" content="v102">
 <title>Second Read: A Quarterback Reading Game</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#070d18">
@@ -734,7 +734,7 @@ body.posing43 #game :is(#res,#tempo,#checks,#pad,#moves,#look,#dock){visibility:
 </section>
 </main>
 <script src="vendor/three.min.js"></script><script src="look97.js"></script><script src="league42.js"></script><script src="booth43.js"></script><script src="booth52_0.js"></script><script src="booth52_1.js"></script><script src="booth52_2.js"></script><script src="booth52_3.js"></script><script src="booth52_4.js"></script><script src="official54_0.js"></script><script src="real55_0.js"></script><script src="afn56_0.js"></script><script src="motion87.js"></script><script src="peer47.js"></script><script src="matchday99.js"></script><script src="grounds99.js"></script><script src="field98.js"></script>
-<script src="grip101.js"></script><script src="edge100.js"></script><script src="tape96.js"></script><script src="signal95.js"></script><script src="knock95.js"></script><script src="room77.js"></script><script src="recruit95.js"></script><script src="posts83.js"></script><script src="punt81.js"></script><script src="grid94.js"></script><script src="online94.js"></script><script src="stadium56.js"></script><script src="cast0.js"></script><script src="cast1.js"></script>
+<script src="rebound102.js"></script><script src="grip101.js"></script><script src="edge100.js"></script><script src="tape96.js"></script><script src="signal95.js"></script><script src="knock95.js"></script><script src="room77.js"></script><script src="recruit95.js"></script><script src="posts83.js"></script><script src="punt81.js"></script><script src="grid94.js"></script><script src="online94.js"></script><script src="stadium56.js"></script><script src="cast0.js"></script><script src="cast1.js"></script>
 <script>
 const calls54=window.radioCalls;
 Object.assign(calls54,{td:calls54.humanTD,endzone:calls54.humanTD,scoreB:calls54.humanStadium,loose:calls54.humanLoose,strip52:calls54.humanLoose});
@@ -1937,6 +1937,7 @@ function playSeconds(){
  if(S.st?.ko)return S.F?(S.F.deadAt??S.tc):0;
  if(S.sackT!=null)return S.sackT;
  if(S.F?.deadAt!=null)return Math.max(0,S.t-S.tc+S.F.deadAt);
+ if(S.F?.rebound102?.live)return S.t;
  if(!S.st&&S.th&&!S.F?.runner&&S.t>S.th.ta)return S.th.ta;
  return S.t||0
 }
@@ -2957,6 +2958,7 @@ function bounceBall(a,dt){
   a.vy=a.vy*airDrag-gravity*h;a.vx*=airDrag;a.vz*=airDrag;a.x+=a.vx*h;a.y+=a.vy*h;a.z+=a.vz*h;a.angle+=a.w*h;
   const radius=.122+.078*Math.sin(a.angle)**2;
   if(a.y<=radius&&a.vy<0){
+   a.turf=true;
    const tilt=Math.sin(2*a.angle),hard=-a.vy>.8;
    a.y=radius;
    if(hard){
@@ -4813,6 +4815,7 @@ function reviewablePlay(){
 function inspectCall(c){
  const f=S.F,h=S.th,goal=S.st?.y??S.P.goal,returning=c.side==='d';
  const stands=reason=>({reason,flip:false});
+ if(f?.rebound102&&c.type==='Incomplete pass'&&!f.rebound102.winner)return stands(S.out.msg);
  if(f?.break101&&c.type==='Incomplete pass')return stands(f.break101.reason);
  if(f?.feet100&&['Completed pass','Interception','Incomplete pass'].includes(c.type))return stands(f.feet100.reason);
  const reverse=(spot,reason,ended)=>({flip:true,reason,ended,gain:returning?clamp(Math.round(spot),1-goal,100-goal):clamp(Math.floor(-spot+.0001),goal-99,goal)});
@@ -6815,7 +6818,7 @@ function startFree(){
   D0.forEach((p,i)=>{const[vx,vz]=vel(p,D1[i]);const x=wx(p[0]),z=wz(p[1]),s=!S.defending&&shoulder73(th,i,x,z,th.ta);
     d.push({x:x+(s?s[0]:0),z:z+(s?s[1]:0),vx,vz,y:0})});
   const k=O.kind;
-  if(S.qbRun)o.push(S.line.qb);S.F={o,d:S.defending?S.unit.slice():d,tk:0,car:S.qbRun?["o",5]:k=='comp'?['o',th.i]:k=='int'?['d',O.jd]:null};beginRun(S.F);if(!S.F.runner)spillBall(S.F,th);
+  if(S.qbRun)o.push(S.line.qb);S.F={o,d:S.defending?S.unit.slice():d,tk:0,car:S.qbRun?["o",5]:k=='comp'?['o',th.i]:k=='int'?['d',O.jd]:null};beginRun(S.F);if(!S.F.runner){spillBall(S.F,th);Rebound102.open(S.F)}
 }
 function beginRun(F){const o=rosterFor(match?.side),d=rosterFor(1-match?.side);F.o.forEach((a,i)=>applyBody(a,o?.[i===5?21:i]));F.d.forEach((a,i)=>applyBody(a,d?.[i<7?5+i:10+i]));
  const l=S.line;
@@ -6929,10 +6932,10 @@ function checkBoundary(F){
 const blockFits70=[],fitPool70=[];
 function stepFree(dt){
  const F=S.F,c=F.runner;
- if(F.break101)return Grip101.drift(F,dt);
+ if(F.loose&&F.rebound102&&!F.rebound102.winner)return Rebound102.step(F,dt);
  if(F.feet100?.pending)return Edge100.step(F,dt);
  if(F.loose&&F.feet100&&!F.feet100.ok)return bounceBall(F.loose,dt);
- if(F.loose){FieldDetail.chaseTip(F,dt);return}
+ if(F.loose)return bounceBall(F.loose,dt);
  if(!c||F.ended)return;if(F.fumble)return chaseLoose(F,dt);
  const style=catchStyles[S.th.style??0],forward=F.direction,yac=isReception()&&hasRunner();
  const count=Math.max(1,Math.ceil(dt*90)),h=dt/count;
@@ -7182,11 +7185,11 @@ function runResult(){
    F.gain=c.side==='d'?Math.floor(-F.firstSpill):F.ended==='Touchdown'?goal:Math.min(goal-1,Math.floor(-z+.0001));
    S.th.ev=c.side==='d'?-3:F.gain*.05;return returnText(F)
  }
- if(c.side==='d')return 'INTERCEPTED. '+(F.ended==='Touchdown'?'Returned for a touchdown!':Math.round(z-F.startZ)+' yd return • '+F.ended+'.');
+ if(c.side==='d')return (F.rebound102?.winner?'INTERCEPTED off the deflection. ':'INTERCEPTED. ')+(F.ended==='Touchdown'?'Returned for a touchdown!':Math.round(z-F.startZ)+' yd return • '+F.ended+'.');
  const gain=F.ended==='Touchdown'?goal:Math.min(goal-1,Math.floor(-z+.0001));
  F.gain=gain;if(S.qbRun)S.th.ev=gain*.05;
  const yac=Math.round(F.startZ-z);
- return (F.feet100?.ok?F.feet100.reason+' ':'')+(S.qbRun?'QB scramble • '+gain+' yd. ':S.P.C.run?'Run • '+gain+' yd. ':'Complete to '+S.P.rec[S.th.i].tag+' • '+gain+' yd ('+yac+' after catch). ')+(F.ended==='Touchdown'?'TOUCHDOWN!':F.ended+'.'+(gain>=S.P.ytg?' First down!':''))+(F.broke?' Broke '+F.broke+' tackle'+(F.broke===1?'':'s')+'.':'')
+ return (F.rebound102?.winner?'Off the deflection! ':'')+(F.feet100?.ok?F.feet100.reason+' ':'')+(S.qbRun?'QB scramble • '+gain+' yd. ':S.P.C.run?'Run • '+gain+' yd. ':'Complete to '+S.P.rec[S.th.i].tag+' • '+gain+' yd ('+yac+' after catch). ')+(F.ended==='Touchdown'?'TOUCHDOWN!':F.ended+'.'+(gain>=S.P.ytg?' First down!':''))+(F.broke?' Broke '+F.broke+' tackle'+(F.broke===1?'':'s')+'.':'')
 }
 
 /* =====================================================================
@@ -8191,7 +8194,7 @@ function render(dt){
        const palm=new V3(lerp(S.exchange60.x,back.position.x,.68),1.24,lerp(S.exchange60.z,back.position.z,.68)-.11).lerp(grip,w);
        qbFigure.rotation.y-=(1-w)*(P.C.dir||1)*1.48;
        Athletic.hands(qbFigure,palm,1-w);ballPos=palm.toArray()
-      }else if(car){const c=F.runner,f=F.tk?clamp((S.tc-F.tk)/.3,0,1):0;const grip=fieldModel(c).userData[F.move?.kind==='arm'&&F.move.dir===1?'hl':'hr'].getWorldPosition(new THREE.Vector3()),tuck=P.C.run?1:ease(clamp(S.tc/.29,0,1));ballPos=[lerp(wx(th.x),grip.x,tuck),lerp(S.tip?.[1]??Gridiron.targetHeight(th.mode,th.dist/YD),Math.max(.27,grip.y),tuck),lerp(wz(th.y),grip.z,tuck)]}
+      }else if(car){const c=F.runner,f=F.tk?clamp((S.tc-F.tk)/.3,0,1):0;const grip=fieldModel(c).userData[F.move?.kind==='arm'&&F.move.dir===1?'hl':'hr'].getWorldPosition(new THREE.Vector3()),tuck=P.C.run?1:ease(clamp(S.tc/.29,0,1));ballPos=[lerp(wx(th.x),grip.x,tuck),lerp(th.reboundHeight??S.tip?.[1]??Gridiron.targetHeight(th.mode,th.dist/YD),Math.max(.27,grip.y),tuck),lerp(wz(th.y),grip.z,tuck)]}
       else if(F.loose){const a=F.loose;ballPos=[a.x,a.y,a.z];ball.rotation.set(a.angle*.57,a.angle*.17,a.angle)}
     }
   }
@@ -8319,6 +8322,7 @@ function render(dt){
    }else s.scale.set(2.4*k,.75*k,1)
   });
   if(S.ph==='catch'){
+   if(S.F?.rebound102?.live)Rebound102.pose(S.F.rebound102);
    if(S.F?.break101)Grip101.pose(S.F);
    else if(S.F?.feet100)Edge100.pose(S.F.feet100)
   }
@@ -8367,6 +8371,7 @@ function banner(){
    n+=' · '+(depth>0?'+':'')+depth+' yd'
   }
   s='Release to throw • '+(danger&&danger.level>.15?danger.label:S.charge.target>=0?(S.charge.numbered?'WASD to lead ':'Leading ')+P.rec[S.charge.target].tag:P.drill?'Scramble drill':'Drag to aim');meter.firstElementChild.style.transform='scaleX('+power+')';c='g'}
+  else if(p==='catch'&&S.F?.rebound102?.live){t=S.F.rebound102.label;n='LIVE';s='Both teams can catch it';c='g'}
   else if(onDefense()){defHUD();t=S.noteEnd>S.t?S.note:p==='fly'?'Ball in air':'';c='g'}
   else if(p==='catch'&&S.F?.recovery&&!S.F.fumble){const f=S.F;t=f.ended||(f.stripSack?'STRIP SACK RETURN':'FUMBLE RETURN');n=Math.round(((f.spotZ??f.runner.z)-f.recovery.z)*f.direction)+' yd';s=hasRunner()?'WASD to steer • Shift to sprint':'';c='g'}
   else if(S.defending&&hasRunner()){t='INTERCEPTION';n=Math.round((S.F.spotZ??S.F.runner.z)-S.F.startZ)+' yd';s='Return • WASD to steer • Shift to sprint';c='g'}
@@ -8425,12 +8430,12 @@ function update(dt){
         break;
       case'sack':S.t+=dt;if(S.t-S.sackT>=1.04)finish('SACKED. Lost '+Math.max(1,Math.round(wz(qbPx()[1])))+' yards.',-1.1);break;
       
-case'fly':if(S.wr)stepWR(dt);S.t+=dt;if(S.defending)cpuFlight(dt);else contestLane();lateRush(dt);watchCoverage(dt);if(S.t>=S.th.ta){S.t=S.th.ta;if(S.wr)meetPass();S.ph='catch';S.tc=0;startFree();if(!S.F.feet100?.pending&&!S.F.grip101?.pending)Grip101.announce();else ui()}break;
+case'fly':if(S.wr)stepWR(dt);S.t+=dt;if(S.defending)cpuFlight(dt);else contestLane();lateRush(dt);watchCoverage(dt);if(S.t>=S.th.ta){S.t=S.th.ta;if(S.wr)meetPass();S.ph='catch';S.tc=0;startFree();if(!S.F.rebound102?.live&&!S.F.feet100?.pending&&!S.F.grip101?.pending)Grip101.announce();else ui()}break;
       case'catch':{
         S.t+=dt;S.tc+=dt;stepFree(dt);runHUD();
         if(S.P.C.run&&S.F.runner?.side==='o'&&!S.F.ended&&!S.F.recovery&&!S.F.fumble)watchBlocks(dt);
         const F=S.F;
-        if(F.runner?F.ended&&S.tc-F.deadAt>=(F.tk?1.04:F.salute?1.48:.42):S.tc>1.25)finish(runResult(),S.th.ev);
+        if(F.runner?F.ended&&S.tc-F.deadAt>=(F.tk?1.04:F.salute?1.48:.42):!F.rebound102?.live&&S.tc>Math.max(1.25,(F.deadAt??0)+.28))finish(runResult(),S.th.ev);
         break}
       case'res':break;
     }
@@ -8814,7 +8819,11 @@ function replay(dt){
   $('#analysis').textContent=time.toFixed(2)+' s  ·  '+S.P.C.n+'  ·  '+phase+result
  }
  const landing=S.F?.feet100;
- if(S.F?.break101&&time>=S.th.ta){
+ const rebound=S.F?.rebound102;
+ if(rebound&&time>=rebound.at&&(!landing||time<S.th.ta||!rebound.winner)){
+  const label=time<rebound.end?'Live pass':!rebound.winner?'Incomplete':rebound.pick?'Intercepted':'Caught';
+  $('#analysis').textContent=time.toFixed(2)+' s · '+rebound.label+' · '+label
+ }else if(S.F?.break101&&time>=S.th.ta){
   $('#analysis').textContent=time.toFixed(2)+' s · '+(time<S.th.ta+S.F.break101.t?'Gathering the ball':'Incomplete · Hit before the tuck')
  }else if(landing&&time>=S.th.ta&&time<=S.th.ta+landing.at+1.3){
   const dt=time-S.th.ta;

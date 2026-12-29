@@ -182,7 +182,14 @@ const FullGame=(()=>{
    const edge=out||Math.abs(a.x)>25.75;
    if(event===6||edge||-a.z>=15||m.d>=3&&-a.z>=m.need-.4)saveEvidence(m,event===6?5:2,i,out?2:0,edge)
   }
-  m.secured={i,at:m.t,from:m.ball,dive:!!m.a[i].lunge};m.flight=null;m.carrier=i;m.pick[side(i)]=i;m.event=event;m.protect=.27;
+  m.secured={i,at:m.t,from:m.ball,dive:!!m.a[i].lunge};
+  // Keep the original flight until the first receiver tucks it. The
+  // authority simulates contact and sends a normal tipped-ball frame.
+  if(event===5&&!m.flight?.tip&&m.flight){
+   const style=m.ctrl[0].style??0,c=m.a[i],hands=clamp(m.play.rec[i]?.hands||0,-1,1);
+   m.secured.gather={flight:m.flight,c,style,hands,seen:new Set(),time:clamp([.16,.19,.265,.222][style]-.026*hands,.13,.30)}
+  }
+  m.flight=null;m.carrier=i;m.pick[side(i)]=i;m.event=event;m.protect=.27;
   m.ctrl.forEach(c=>{c.blitz=-1;c.target=-1;c.charge=0});
   if(side(i))m.pick[0]=nearest(m,0,m.a[i])
  }
@@ -243,18 +250,18 @@ const FullGame=(()=>{
   const b=f.tip;f.age+=h;bounceBall(b,h);
   m.ball={x:b.x,z:b.z,h:b.y};
   f.x=b.x+b.vx*.13;f.z=b.z+b.vz*.13;
-  if(b.bounces||Math.abs(b.x)>26.45||b.z< -m.y-10||b.z>110-m.y)return settle(m,21);
+  if(Rebound102.grounded(b,m.y))return settle(m,21);
   if(f.age<.175||b.y>2.88||b.y<.4)return;
   let best=0,win=-1;
   for(let i=0;i<22;i++){
    const a=m.a[i],r=side(i);
-   if(i===f.tipper&&f.age<.39||Math.abs(a.x)>26.36)continue;
+   if(f.missed?.has(i)||i===f.tipper&&f.age<.39||i===f.shaken&&f.age<.68||Math.abs(a.x)>=26||a.z<=-m.y-10||a.z>=110-m.y)continue;
    const manual=m.pick[r]===i,up=manual&&m.ctrl[r].jump;
    const radius=(up?1.15:manual?.77:.57)-(i>=18||i>=6&&i<11?.17:0);
    const score=radius-dist(a,b)-Math.max(0,b.y-(up?2.77:2.32))*1.6;
    if(score>best&&((b.vy<1.45&&b.y>1.02)||up)){best=score;win=i}
   }
-  if(win<0||f.dropped)return;
+  if(win<0)return;
   const a=m.a[win],r=side(win),enemy=m.a[nearest(m,1-r,b)];
   const traffic=clamp(1.35-dist(enemy,b),0,1);
   const jump=m.pick[r]===win&&m.ctrl[r].jump;
@@ -264,7 +271,7 @@ const FullGame=(()=>{
   const grip=clamp(.96+.18*best-.42*traffic-.032*relative-
     (win===f.tipper?.25:0)+(jump?.18:0),.17,.995);
   if(Math.random()>grip){
-   f.dropped=true;b.vx=b.vx*.34+a.v*.24;b.vz=b.vz*.34+a.w*.24;
+   (f.missed??=new Set()).add(win);b.vx=b.vx*.34+a.v*.24;b.vz=b.vz*.34+a.w*.24;
    b.vy=-1.5;b.w*=-.74;return
   }
   f.x=b.x;f.z=b.z;m.endCatch=win>=11&&m.a[win].z<=-m.y;
@@ -543,6 +550,23 @@ const FullGame=(()=>{
   const tuck=m.secured,ratio=tuck?smooth(clamp((m.t-tuck.at)/.23,0,1)):1;
   const targetX=ball.x+(ret?-.27:.27);
   m.ball={x:lerp(tuck?.from.x??targetX,targetX,ratio),z:lerp(tuck?.from.z??ball.z,ball.z,ratio),h:lerp(tuck?.from.h??1.21,1.21,ratio)};
+  if(tuck?.gather){
+   const g=tuck.gather,age=m.t-tuck.at;
+   if(age>=g.time)tuck.gather=null;
+   else{
+    bodies(m);
+    const hit=Grip101.challenge(g,a.slice(11),age);
+    if(hit){
+     const flight=m.flight=g.flight;
+     const j=a.indexOf(hit.a);
+     flight.shaken=m.carrier;
+     m.carrier=5;m.carryState=m.secured=null;m.protect=0;
+     tip(m,flight,j,{x:m.ball.x-hit.nx*.13,z:m.ball.z-hit.nz*.13});
+     flight.tip.vy=clamp(hit.impulse*.18,1.1,3.1);
+     return
+    }
+   }
+  }
   if(ret&&ball.z>-m.y)m.endCatch=false;
   if(ret?ball.z>=100-m.y:ball.z<=-m.y)return settle(m,11);
   if(Math.abs(ball.x)>=26.4||ball.z<=-m.y-7||ball.z>=107-m.y)return settle(m,13);

@@ -405,7 +405,7 @@ const Athletic=(()=>{
    // bent elbows. Follow the runner while he plants and turns upfield.
    const seat=smooth(clamp(t/.148,0,1)),close=smooth(clamp((t-.105)/.19,0,1));
    const p=ball.position;
-   p.set(wx(h.x),S.tip?.[1]??Gridiron.targetHeight(h.mode,h.dist/YD),wz(h.y));
+   p.set(wx(h.x),h.reboundHeight??S.tip?.[1]??Gridiron.targetHeight(h.mode,h.dist/YD),wz(h.y));
    const carry=Math.min(t,.075)*smooth(clamp(t/.081,0,1));
    p.x+=r.vx*carry;p.z+=r.vz*carry;
    u.spine.updateWorldMatrix(true,false);

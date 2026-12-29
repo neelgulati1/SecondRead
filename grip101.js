@@ -19,17 +19,10 @@ const Grip101=(()=>{
  function announce(){
   radioCatch();ui();sfx.catchBall(S.out.kind)
  }
- function test(f,t){
-  const g=f.grip101;
-  if(!g?.pending)return false;
-  if(t>=g.time){
-   g.pending=false;
-   if(!f.feet100?.pending)announce();
-   return false
-  }
+ function challenge(g,defenders,t){
   const c=g.c;
   let best;
-  for(const a of f.d){
+  for(const a of defenders){
    if(a.cool>0||a.diveEnd>S.t||g.seen.has(a))continue;
    const d=gap(a,c);
    if(d>c.r+a.r+.045||d<.01)continue;
@@ -50,6 +43,17 @@ const Grip101=(()=>{
    const hold=[9.1,8.7,7.25,7.55][g.style]+1.45*g.hands+.65*(c.force||0)+3.6*smooth(t/g.time);
    if(impulse>hold&&(!best||impulse>best.impulse))best={a,nx,nz,impulse,closing,timed}
   }
+  return best
+ }
+ function test(f,t){
+  const g=f.grip101;
+  if(!g?.pending)return false;
+  if(t>=g.time){
+   g.pending=false;
+   if(!f.feet100?.pending)announce();
+   return false
+  }
+  const c=g.c,best=challenge(g,f.d,t);
   if(!best)return false;
   const {a,nx,nz,impulse,closing}=best;
   g.pending=false;
@@ -69,13 +73,7 @@ const Grip101=(()=>{
    vy:clamp(impulse*.18,1.1,3.1),angle:0,w:20+impulse*.7,bounces:0};
   Object.assign(S.out,{kind:'inc',jr:th.i,jd:f.d.indexOf(a),msg:'INCOMPLETE · Hit before the tuck.'});
   th.ev=-.25;f.runner=f.car=null;
-  separate(f.all,3);sfx.thud(impulse);announce();return true
- }
- function drift(f,dt){
-  bounceBall(f.loose,dt);
-  const damp=Math.exp(-dt*6.1);
-  for(const p of f.all){p.x+=p.vx*dt;p.z+=p.vz*dt;p.vx*=damp;p.vz*=damp}
-  separate(f.all,2)
+  separate(f.all,3);sfx.thud(impulse);Rebound102.open(f,true);return true
  }
  function pose(f){
   const hit=f.break101;
@@ -110,5 +108,5 @@ const Grip101=(()=>{
   }
   Athletic.hands(runner,ball.position,1-smooth(clamp(age/.135,0,1)));
  }
- return {strike,begin,test,announce,drift,pose}
+ return {strike,begin,challenge,test,announce,pose}
 })();

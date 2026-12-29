@@ -275,35 +275,5 @@ const FieldDetail=(()=>{
   }
   c.restore()
  }
- // A batted pass is still a forward pass. Nobody can recover it off the turf.
- function chaseTip(f,dt){
-  const b=f.loose;bounceBall(b,dt);
-  if(!S.tip||S.out.kind!=='inc'||S.th.oob||b.dead)return;
-  if(b.bounces||Math.abs(b.x)>26.45||b.z<-(S.P.goal||60)-10){b.dead=true;return}
-  if(!b.called){b.called=true;if(S.match||S.drive)liveCall(['tip52'],.7)}
-  let best=0,winner=null;
-  for(const a of [...f.o,...f.d]){
-   const d=gap(a,b);
-   if(d>5||a.line)continue;
-   if(S.tc>.13){
-    const intent=clamp((S.tc-.13)*3.2,0,1);
-    const speed=Math.min(7,d*6)*intent/Math.max(.05,d);
-    a.vx=lerp(a.vx,(b.x-a.x)*speed,1-Math.exp(-dt*11));
-    a.vz=lerp(a.vz,(b.z-a.z)*speed,1-Math.exp(-dt*11));
-    a.x+=a.vx*dt;a.z+=a.vz*dt
-   }
-   if(S.tc<.29||b.y>2.53||b.y<.64||b.vy>0||Math.abs(a.x)>=26.42)continue;
-   const reach=.78+(a.tech||0)*.07-Math.abs(b.y-1.72)*.19-d;
-   if(reach>best){winner=a;best=reach}
-  }
-  separate(f.all,2);if(!winner)return;
-  const c=winner,db=c.side==='d',index=f[c.side].indexOf(c);
-  f.runner=c;c.inv=0;f.car=[c.side,index];f.loose=null;f.startZ=c.z;
-  f.direction=db?1:-1;f.protectedUntil=S.tc+.14;f.ready=S.tc+.14;
-  S.out.kind=db?'int':'comp';S.out[db?'jd':'jr']=index;
-  if(!db)S.th.i=index;
-  S.th.ev=db?-3.2:-c.z*.05;S.th.x=QX+c.x*YD;S.th.y=LOS+c.z*YD;
-  S.tip=null;checkBoundary(f);radioCatch();ui();sfx.catchBall(S.out.kind)
- }
- return {dress,render,ricochet,uniform,weave,chaseTip}
+ return {dress,render,ricochet,uniform,weave}
 })();
