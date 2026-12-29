@@ -17,7 +17,7 @@
 #episode.film92 footer{background:linear-gradient(transparent,#080e16ed 29%,#070d15 85%)}
 #episode.film92 #script p{line-height:1.42;text-shadow:0 1px 3px #060910;text-wrap:pretty}
 </style>
-<meta name="secondread-build" content="v100">
+<meta name="secondread-build" content="v101">
 <title>Second Read: A Quarterback Reading Game</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#070d18">
@@ -734,7 +734,7 @@ body.posing43 #game :is(#res,#tempo,#checks,#pad,#moves,#look,#dock){visibility:
 </section>
 </main>
 <script src="vendor/three.min.js"></script><script src="look97.js"></script><script src="league42.js"></script><script src="booth43.js"></script><script src="booth52_0.js"></script><script src="booth52_1.js"></script><script src="booth52_2.js"></script><script src="booth52_3.js"></script><script src="booth52_4.js"></script><script src="official54_0.js"></script><script src="real55_0.js"></script><script src="afn56_0.js"></script><script src="motion87.js"></script><script src="peer47.js"></script><script src="matchday99.js"></script><script src="grounds99.js"></script><script src="field98.js"></script>
-<script src="edge100.js"></script><script src="tape96.js"></script><script src="signal95.js"></script><script src="knock95.js"></script><script src="room77.js"></script><script src="recruit95.js"></script><script src="posts83.js"></script><script src="punt81.js"></script><script src="grid94.js"></script><script src="online94.js"></script><script src="stadium56.js"></script><script src="cast0.js"></script><script src="cast1.js"></script>
+<script src="grip101.js"></script><script src="edge100.js"></script><script src="tape96.js"></script><script src="signal95.js"></script><script src="knock95.js"></script><script src="room77.js"></script><script src="recruit95.js"></script><script src="posts83.js"></script><script src="punt81.js"></script><script src="grid94.js"></script><script src="online94.js"></script><script src="stadium56.js"></script><script src="cast0.js"></script><script src="cast1.js"></script>
 <script>
 const calls54=window.radioCalls;
 Object.assign(calls54,{td:calls54.humanTD,endzone:calls54.humanTD,scoreB:calls54.humanStadium,loose:calls54.humanLoose,strip52:calls54.humanLoose});
@@ -1406,7 +1406,7 @@ const Clinic84=(()=>{
   }
   if(p==='live'&&i===2)return ['Take the handoff','Follow the guard to the left'];
   if(p==='live'&&S.defending)return ['Keep inside leverage',touch?'Switch to the nearest defender':'C to switch  ·  WASD to close the gap'];
-  if(p==='fly'&&S.defending)return ['Break on the ball',touch?'Tap Intercept near the ball':'C to switch  ·  Space to play the ball'];
+  if(p==='fly'&&S.defending)return ['Break on the ball',touch?'Intercept or time Hit at the catch':'C switch  ·  Space intercept  ·  T hit at catch'];
   if(p==='live'&&i<2){
    const pass=numbered()?(touch?'Hold a receiver button, then release':'Hold 1–5 for speed  ·  release to pass'):'Aim ahead  ·  tap for loft or hold for speed';
    const back=numbered()?'3 · RB':'RB 22',slot=numbered()?'2 · Slot':'WR 13';
@@ -4813,6 +4813,7 @@ function reviewablePlay(){
 function inspectCall(c){
  const f=S.F,h=S.th,goal=S.st?.y??S.P.goal,returning=c.side==='d';
  const stands=reason=>({reason,flip:false});
+ if(f?.break101&&c.type==='Incomplete pass')return stands(f.break101.reason);
  if(f?.feet100&&['Completed pass','Interception','Incomplete pass'].includes(c.type))return stands(f.feet100.reason);
  const reverse=(spot,reason,ended)=>({flip:true,reason,ended,gain:returning?clamp(Math.round(spot),1-goal,100-goal):clamp(Math.floor(-spot+.0001),goal-99,goal)});
  if(c.type==='Line to gain'){
@@ -6841,6 +6842,7 @@ function beginRun(F){const o=rosterFor(match?.side),d=rosterFor(1-match?.side);F
   const tempo=c.side==='d'?1:catchStyles[S.th.style??0].pace;
   const retain=clamp(.33+.53*tempo,.4,.91);
   const landing=Edge100.begin(F,c);
+  Grip101.begin(F,c);
   c.vx*=retain;c.vz*=retain;
   if(!landing)checkBoundary(F)
  }
@@ -6912,7 +6914,10 @@ if(F.wrap&&reason==='Out of bounds')F.spotZ=F.bestZ;
 }
 function checkBoundary(F){
  const c=F.runner,goal=S.st?.y??(S.P.goal||60);
- if((c.side==='o'&&c.z<=-goal)||(c.side==='d'&&c.z>=100-goal)){
+ if(F.grip101?.pending&&c.z<=-goal){
+  F.grip101.plane=true;return
+ }
+ if((c.side==='o'&&(c.z<=-goal||F.grip101?.plane))||(c.side==='d'&&c.z>=100-goal)){
   // A receiver can secure the ball well beyond the plane. Score at
   // the stripe but leave his feet and the ball at the catch point.
   if(c.side==='d'||!isReception())c.z=c.side==='o'?-goal:100-goal;
@@ -6924,6 +6929,7 @@ function checkBoundary(F){
 const blockFits70=[],fitPool70=[];
 function stepFree(dt){
  const F=S.F,c=F.runner;
+ if(F.break101)return Grip101.drift(F,dt);
  if(F.feet100?.pending)return Edge100.step(F,dt);
  if(F.loose&&F.feet100&&!F.feet100.ok)return bounceBall(F.loose,dt);
  if(F.loose){FieldDetail.chaseTip(F,dt);return}
@@ -7121,6 +7127,7 @@ function stepFree(dt){
    const hit=Math.max(0,(b.vx-c.vx)*nx+(b.vz-c.vz)*nz)*share;
    c.vx+=nx*hit;c.vz+=nz*hit
   }
+  if(F.grip101?.pending&&Grip101.test(F,S.tc-dt+(n+1)*h))return;
   separate(F.all,7);
   if(F.wrap&&(c.z-F.bestZ)*forward>0)F.bestZ=c.z;
   checkBoundary(F);if(F.ended)break;
@@ -7137,7 +7144,7 @@ function stepFree(dt){
    if(block?.b&&block.strength>.32&&gap(block.b,a)<1.48&&Gridiron.through(a,block.b,c))return false;
    return true
   });
-  if(!F.wrap&&S.tc>=(F.protectedUntil??0)&&S.tc>=(S.st?.punt?0:yac?.245:hasRunner()?.36:.19)&&hits.length){
+  if(!F.wrap&&!F.grip101?.pending&&S.tc>=(F.protectedUntil??0)&&S.tc>=(S.st?.punt?0:yac?.245:hasRunner()?.36:.19)&&hits.length){
     lockTackle(F,hits.sort((a,b)=>gap(a,c)-gap(b,c))[0]);highGrab(F,F.contact,F.wrap);if(tryPunch(F,F.wrap)||stripBall(F,F.contact))return
   }
   if(F.wrap){
@@ -8311,7 +8318,10 @@ function render(dt){
     }
    }else s.scale.set(2.4*k,.75*k,1)
   });
-  if(S.F?.feet100&&S.ph==="catch")Edge100.pose(S.F.feet100);
+  if(S.ph==='catch'){
+   if(S.F?.break101)Grip101.pose(S.F);
+   else if(S.F?.feet100)Edge100.pose(S.F.feet100)
+  }
   Athletic.finish();
   capture();
   stadiumRender();
@@ -8415,7 +8425,7 @@ function update(dt){
         break;
       case'sack':S.t+=dt;if(S.t-S.sackT>=1.04)finish('SACKED. Lost '+Math.max(1,Math.round(wz(qbPx()[1])))+' yards.',-1.1);break;
       
-case'fly':if(S.wr)stepWR(dt);S.t+=dt;if(S.defending)cpuFlight(dt);else contestLane();lateRush(dt);watchCoverage(dt);if(S.t>=S.th.ta){S.t=S.th.ta;if(S.wr)meetPass();S.ph='catch';S.tc=0;startFree();if(!S.F.feet100?.pending){radioCatch();ui();sfx.catchBall(S.out.kind)}}break;
+case'fly':if(S.wr)stepWR(dt);S.t+=dt;if(S.defending)cpuFlight(dt);else contestLane();lateRush(dt);watchCoverage(dt);if(S.t>=S.th.ta){S.t=S.th.ta;if(S.wr)meetPass();S.ph='catch';S.tc=0;startFree();if(!S.F.feet100?.pending&&!S.F.grip101?.pending)Grip101.announce();else ui()}break;
       case'catch':{
         S.t+=dt;S.tc+=dt;stepFree(dt);runHUD();
         if(S.P.C.run&&S.F.runner?.side==='o'&&!S.F.ended&&!S.F.recovery&&!S.F.fumble)watchBlocks(dt);
@@ -8804,10 +8814,12 @@ function replay(dt){
   $('#analysis').textContent=time.toFixed(2)+' s  ·  '+S.P.C.n+'  ·  '+phase+result
  }
  const landing=S.F?.feet100;
- if(landing&&time>=S.th.ta&&time<=S.th.ta+landing.at+1.3){
+ if(S.F?.break101&&time>=S.th.ta){
+  $('#analysis').textContent=time.toFixed(2)+' s · '+(time<S.th.ta+S.F.break101.t?'Gathering the ball':'Incomplete · Hit before the tuck')
+ }else if(landing&&time>=S.th.ta&&time<=S.th.ta+landing.at+1.3){
   const dt=time-S.th.ta;
-  const call=dt<landing.air?'Ball secured in air':dt<landing.at?'One foot in · second foot pending':
-   (landing.ok?(S.out.kind==='int'?'Interception':'Complete'):'Incomplete')+' · '+landing.reason;
+  const call=dt<landing.air?'Gathering the ball':dt<landing.at?'One foot in · second foot pending':
+   (landing.ok?(S.out.kind==='int'?'Interception':landing.trail>.04?'Complete · Toe drag':'Complete'):'Incomplete')+' · '+landing.reason;
   $('#analysis').textContent=time.toFixed(2)+' s  ·  '+call
  }
  // The replay camera may be close to players who were distant live.
@@ -9505,6 +9517,7 @@ function defVector(){
  return [left*Math.cos(yaw)+forward*Math.sin(yaw),forward*Math.cos(yaw)-left*Math.sin(yaw)]
 }
 function tackle(){
+ if(S.ph==='fly')return Grip101.strike();
  if(!onDefense()||!['live','catch'].includes(S.ph))return;
  const a=S.unit[S.pick];if(S.t<a.ready||a.cool>0)return;
  const t=defTarget(),d=gap(a,t)||1,[x,z]=defVector(),len=Math.hypot(x,z);
@@ -9607,15 +9620,17 @@ function defHUD(){
  const cameraLabel=settings.defWide?'Wide · V':'Chase · V';if($('#defCamBtn').textContent!==cameraLabel)$('#defCamBtn').textContent=cameraLabel;
  $('#startD').hidden=p!=='pre';$('#defCamBtn').hidden=p!=='pre';$('#sprintD').hidden=p==='pre';$('#rushD').disabled=!['live','pre'].includes(p);
  $('#punchD').disabled=!['live','catch'].includes(p)||a.nextPunch>S.t;
- $('#hitD').hidden=!['live','catch'].includes(p);$('#hitD').disabled=a.ready>S.t;
- $('#jumpD').hidden=p!=='fly';$('#punchD').hidden=$('#hitD').hidden;$('#rushD').hidden=!['pre','live'].includes(p);
+ const hitLabel=p==='fly'?'Hit · T':'Tackle · Space';
+ if($('#hitD').textContent!==hitLabel)$('#hitD').textContent=hitLabel;
+ $('#hitD').hidden=!['live','fly','catch'].includes(p);$('#hitD').disabled=a.ready>S.t;
+ $('#jumpD').hidden=p!=='fly';$('#punchD').hidden=p==='fly'||$('#hitD').hidden;$('#rushD').hidden=!['pre','live'].includes(p);
  $('#jumpD').disabled=p!=='fly'||a.ready>S.t;
  $('#sprintD').classList.toggle('on',!!S.sprint||!!keys.shift)
 }
 function defKey(k){
  if(k==='v')toggleDefCam();else if(k==='c')nearestDefender();else if(k==='tab')switchTo((S.pick+1)%S.unit.length);
  else if(k==='g')edgeCheck89();else if(k==='b')blitz();else if(k===' ')S.ph==='fly'?playBall():S.ph!=='pre'&&tackle();
- else if(k==='e')playBall()
+ else if(k==='t')Grip101.strike();else if(k==='e')playBall()
 }
 function chooseOnField(){
  const v=new THREE.Vector3();let best=.025,which=-1;
@@ -9675,6 +9690,12 @@ function defenseCamera(dt,net=null){
  if(onDefense())defHUD()
 }
 function poseDef(g,a){
+ if(a?.strike101!=null&&S.t-a.strike101<.33&&!S.F?.wrap){
+  const w=Math.sin(Math.PI*clamp((S.t-a.strike101)/.33,0,1));
+  g.userData.spine.rotation.x-=.33*w;
+  g.userData.spine.rotation.y+=.21*w;
+  g.userData.ar.rotation.x+=.44*w
+ }
  if(!a||S.F&&inPile(S.F,a)||S.F?.runner===a)return;
  if(a.jumpEnd>S.t)leap(g,jumpHeight(.58,a.jumpEnd-S.t-.33));
  if(a.diveEnd&&S.t<a.diveEnd+.4){
