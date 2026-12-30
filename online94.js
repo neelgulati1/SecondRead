@@ -1,6 +1,6 @@
 // Host simulation. Coordinates are yards relative to the snap, offense toward -Z.
 const FullGame=(()=>{
- const actions=['w','a','s','d','shift',' ','c','tab','b','1','2','3','4','5','j','q','t','e','f','v','r','aim','p','x','n','k'];
+ const actions=['w','a','s','d','shift',' ','c','tab','b','1','2','3','4','5','j','q','t','e','f','v','r','aim','p','x','n','k','g'];
  const names=['Kickoff','Punt','Field goal','Pass','Carry','Reception','Interception','Return','Incomplete','Sack','Tackle','Touchdown','Safety','Out of bounds','Field goal good','No good','Touchback','Downs','Timeout','Game over','First down','Pass broken up','Delay of game','Halftime','Overtime','Blocked kick','Extra point','Extra point good','Two-point conversion','Try failed','Two-point return','Choose the try','Kick out of bounds','Loose ball','Recovery','Gang tackle','Broken tackle','Penalty','Spike','Two-minute warning'];
  names[48]='Tipped pass';
  const hot=['go','slant','out','dig','curl','hitch','drag','post'];
@@ -146,6 +146,25 @@ const FullGame=(()=>{
    if(key===5&&m.loose.time>a.react&&dist(a,m.loose.ball)<4)diveForBall(a,m.loose);
    return
   }
+  if(m.flight?.tip&&m.phase===2){
+   const f=m.flight;
+   if(c.jump>0&&m.a[m.pick[role]]?.effort)return;
+   if(key===6||key===7)m.pick[role]=tipChoice(m,role,f,key===7?m.pick[role]:-1);
+   if((key===5||key===26)&&!c.cool){
+    const i=m.pick[role],p=m.a[i];
+    if(!tipReady(f,i))return;
+    c.skill=key;c.jump=key===26?.95:.47;c.cool=c.jump+.12;
+    if(key===26){
+     const [sx,sz]=axis(c),aim=Math.hypot(sx,sz)>.2;
+     const x=aim?sx:f.tip.x+f.tip.vx*.15-p.x,z=aim?sz:f.tip.z+f.tip.vz*.15-p.z;
+     const n=Math.hypot(x,z)||1;
+     p.effort={kind:'dive',x:x/n,z:z/n};
+     const pace=clamp(3.6+.55*(p.v*x+p.w*z)/n,2.5,7.5);
+     p.v=pace*x/n;p.w=pace*z/n
+    }else p.effort={kind:'jump'}
+   }
+   return
+  }
   if(key===22&&role!==side(m.carrier)&&m.phase===2&&!m.flight){
    if((c.nextPunch||0)<=m.t){
     c.nextPunch=m.t+1.15;m.a[m.pick[role]].punchUntil=m.t+.43
@@ -158,7 +177,7 @@ const FullGame=(()=>{
   if(role!==side(m.carrier)||m.flight&&m.kick){
    if(key===6||key===7)m.pick[role]=key===7?role*11+(m.pick[role]+1)%11:nearest(m,role,m.flight||m.a[m.carrier]);
    if(key===8)c.blitz=m.pick[role];
-   if(key===5&&m.phase===2&&!c.cool){c.jump=.39;c.cool=.87}
+   if(key===5&&m.phase===2&&!c.cool){c.skill=0;c.jump=.39;c.cool=.87}
   }else if(m.phase===2&&!m.flight){
    if((key>=9&&key<=13||key===21)&&!role&&m.carrier===5&&!m.kick&&!m.play.C.run&&!m.crossed&&m.a[5].z>0){c.target=key===21?5:key-9;c.charge=0}
    if([14,15,17,18,5].includes(key)&&!c.cool&&(m.carrier!==5||m.crossed||m.play?.C.run)){
@@ -189,9 +208,13 @@ const FullGame=(()=>{
    const style=m.ctrl[0].style??0,c=m.a[i],hands=clamp(m.play.rec[i]?.hands||0,-1,1);
    m.secured.gather={flight:m.flight,c,style,hands,seen:new Set(),time:clamp([.16,.19,.265,.222][style]-.026*hands,.13,.30)}
   }
+  const previous=m.flight?.tip&&m.pick.slice();
   m.flight=null;m.carrier=i;m.pick[side(i)]=i;m.event=event;m.protect=.27;
   m.ctrl.forEach(c=>{c.blitz=-1;c.target=-1;c.charge=0});
-  if(side(i))m.pick[0]=nearest(m,0,m.a[i])
+  if(side(i))m.pick[0]=nearest(m,0,m.a[i]);
+  if(previous)previous.forEach((id,r)=>{
+   if(id!==m.pick[r]&&m.a[id]?.effort)m.ctrl[r].jump=m.ctrl[r].skill=0
+  })
  }
  function result(m,event,inbounds=false){
   const k=m.carrier,a=m.a[k],ret=side(k),owner=m.off^ret;
@@ -237,6 +260,18 @@ const FullGame=(()=>{
  }
   // Sweep the flight segment against reachable hands. One deflection can
  // still become a completion or a turnover until the football hits grass.
+ function tipReady(f,i){
+  return (i<5||i>=11)&&!f.missed?.has(i)&&!(i===f.tipper&&f.age<.39||i===f.shaken&&f.age<.68)
+ }
+ function tipChoice(m,role,f,skip=-1){
+  let best=Infinity,win=m.pick[role];
+  for(let i=11*role;i<11*role+11;i++){
+   if(!tipReady(f,i)||i===skip)continue;
+   const d=dist(m.a[i],f.tip);
+   if(d<best){best=d;win=i}
+  }
+  return win
+ }
  function tip(m,f,j,from){
   const b=m.ball,p=m.a[j],vx=b.x-from.x,vz=b.z-from.z;
   const speed=Math.max(.01,Math.hypot(vx,vz)),dx=vx/speed,dz=vz/speed;
@@ -244,19 +279,25 @@ const FullGame=(()=>{
   const spin=clamp(cross*6+((p.v||0)*dz-(p.w||0)*dx)*.32,-4.1,4.1);
   f.tip={x:b.x,z:b.z,y:b.h,vx:dx*4.5+dz*spin,vz:dz*4.5-dx*spin,vy:2.1+Math.min(1.9,speed*2),w:20,angle:0,bounces:0};
   f.tipper=j;f.age=0;m.evidence=null;f.x=b.x;f.z=b.z;m.event=48;
-  m.pick[0]=nearest(m,0,b);m.pick[1]=nearest(m,1,b)
+  m.pick[0]=tipChoice(m,0,f);m.pick[1]=tipChoice(m,1,f)
  }
  function tipped(m,f,h){
   const b=f.tip;f.age+=h;bounceBall(b,h);
   m.ball={x:b.x,z:b.z,h:b.y};
   f.x=b.x+b.vx*.13;f.z=b.z+b.vz*.13;
   if(Rebound102.grounded(b,m.y))return settle(m,21);
-  if(f.age<.175||b.y>2.88||b.y<.4)return;
+  if(b.y>3.13||b.y<.21)return;
   let best=0,win=-1;
   for(let i=0;i<22;i++){
    const a=m.a[i],r=side(i);
-   if(f.missed?.has(i)||i===f.tipper&&f.age<.39||i===f.shaken&&f.age<.68||Math.abs(a.x)>=26||a.z<=-m.y-10||a.z>=110-m.y)continue;
+   if(!tipReady(f,i)||Math.abs(a.x)>=26||a.z<=-m.y-10||a.z>=110-m.y)continue;
    const manual=m.pick[r]===i,up=manual&&m.ctrl[r].jump;
+   if(up&&a.effort){
+    const score=Tip103.reach(a.effort,(a.effort.kind==='dive'?.95:.47)-up,b.x-a.x,b.z-a.z,b.y,Math.hypot(b.vx-a.v,b.vz-a.w),a.tech||0);
+    if(score>best){best=score;win=i}
+    continue
+   }
+   if(f.age<.175||b.y>2.88||b.y<.4)continue;
    const radius=(up?1.15:manual?.77:.57)-(i>=18||i>=6&&i<11?.17:0);
    const score=radius-dist(a,b)-Math.max(0,b.y-(up?2.77:2.32))*1.6;
    if(score>best&&((b.vy<1.45&&b.y>1.02)||up)){best=score;win=i}
@@ -460,7 +501,12 @@ const FullGame=(()=>{
   const f=m.flight,ball=a[m.carrier],ret=side(m.carrier),passing=!m.kick&&!ret&&m.carrier===5&&!run&&!m.crossed&&ball.z>0;
   const paths=passing?at(play,m.t):null;
   const running=live&&!f&&!passing&&(ret||m.carrier!==5||m.crossed||play?.C.keeper);
-  if(running)runCarrier(m,h,ret);
+  const glide=running&&c[ret].skill===26&&c[ret].jump>.13&&ball.effort&&m.pick[ret]===m.carrier;
+  if(running&&!glide)runCarrier(m,h,ret);
+  if(glide){
+   const damp=Math.exp(-h*(c[ret].jump>.63?2:8));
+   ball.v*=damp;ball.w*=damp;ball.x+=ball.v*h;ball.z+=ball.w*h
+  }
   const engaged=new Map();
   const ground=live&&run&&!ret&&!f&&!m.kick&&!m.spill&&ball.z>-4.5;
   if(ground&&m.a[6].rated!==true)bodies(m);
@@ -473,6 +519,10 @@ const FullGame=(()=>{
    const selected=m.pick[r]===i;
    if(!live&&(!r||!selected))continue;
    let target,pace=i>=18||i>=6&&i<11?6.9:8.7;
+   if(selected&&u.skill===26&&u.jump>.13&&p.effort){
+    const drag=Math.exp(-h*(u.jump>.60?1.15:8));
+    p.v*=drag;p.w*=drag;p.x+=p.v*h;p.z+=p.w*h;continue
+   }
    if(selected&&(x||z||u.boost||!live)&&!(m.kick&&f&&i===21)){
     steer(p,x+(u.boost?u.dir*1.7:0),i===m.carrier&&!f&&!z?(ret?.77:-.77):z,pace+(bits&16?1.35:0)+(u.jump||u.boost?2:0),h)
    }else{
@@ -570,6 +620,10 @@ const FullGame=(()=>{
   if(ret&&ball.z>-m.y)m.endCatch=false;
   if(ret?ball.z>=100-m.y:ball.z<=-m.y)return settle(m,11);
   if(Math.abs(ball.x)>=26.4||ball.z<=-m.y-7||ball.z>=107-m.y)return settle(m,13);
+  if(glide){
+   if(c[ret].jump<.62&&a.some((p,i)=>side(i)!==ret&&dist(p,ball)<1.1))return settle(m,10,true);
+   return
+  }
   m.protect-=h;
   for(let i=(1-ret)*11;i<(2-ret)*11;i++){
    const dive=m.pick[1-ret]===i&&c[1-ret].jump;
@@ -1462,7 +1516,7 @@ function draw(s,m,dt){
     animate(g,x,z,i,a[i*4+2],a[i*4+3],r?Math.PI:0,true,lineman?'b':r?'d':'o');
     if(i===5&&m.kick&&m.air)strikingPose(g,m.t-(m.kick===1?.93:m.kick===2?2.04:1.43));
     if(i===4&&m.kick===3){g.position.y=-.37;u.spine.rotation.x=-.91;u.kl.rotation.x=-1.6}
-    if(m.pick[r]===i&&m.jump[r])g.position.y+=Math.sin(m.jump[r]*Math.PI/.39)*.69;
+    if(m.pick[r]===i&&m.jump[r]&&m.skill[r]!==26)g.position.y+=Math.sin(m.jump[r]*Math.PI/(m.event===48?.47:.39))*.69;
     if(i===m.carrier&&m.boost[r]>0){
      if(m.skill[r]===5)g.rotation.y+=Math.PI*2*(1-m.boost[r]/.58);
      if(m.skill[r]===18){u.al.rotation.x=1.52;u.fl.rotation.x=.15}
@@ -1544,6 +1598,11 @@ function draw(s,m,dt){
     S.party=s.dance;S.party.elapsed=clamp(2.8-m.pc,0,2.65)
    }
    if(live&&m.air)Athletic.contest(models);
+   if(live)for(let r=0;r<2;r++)if(m.skill[r]===26&&m.jump[r]>0){
+    const i=m.pick[r],x=a[i*4+2],z=a[i*4+3],n=Math.hypot(x,z)||1;
+    const age=.95-m.jump[r],caught=!m.air&&m.carrier===i;
+    Tip103.dive(models[i],age,x/n,z/n,m.air||caught?ball.position:null,caught?{at:age-(m.t-m.caught),x:b[0],z:b[1],y:b[2]}:null)
+   }
    if(live&&m.pile&&!fall){
     for(let i=0;i<22;i++)if(m.pile&1<<i)Athletic.wrap(models[i],models[m.carrier],.91,i!==m.wrap)
    }else if(live&&!m.air&&!m.loose&&!fall&&m.caught>=0&&m.t-m.caught<.24){
@@ -1743,14 +1802,14 @@ function mount(s){
    else if(canPass||pre)note+=(pre?'Space snap · ':'')+'WASD move · '+(m.run?'Run play':m.charge?passLabel(power)+' · Release to pass':s.numbered?'Hold 1–5 · WASD lead · V view':'Aim and hold · Release to pass · V view');
    else note='<strong>'+G.names[m.event].toUpperCase()+'</strong> &nbsp; '+(m.carrier>=11?'W to return':'WASD steer')+' · Shift sprint · Q / E juke · Space spin · F stiff-arm';
    const buttons=keys=>'<div>'+keys.map(([k,label])=>'<button data-key="'+k+'">'+label+'</button>').join('')+'</div>';
-   touch.innerHTML=buttons([[4,'Run'],[0,'↑'],[16,'TO'],[1,'←'],[2,'↓'],[3,'→']])+buttons(defense?[[6,'Swap'],[8,'Blitz'],[5,'Hit']]:[[15,'Cut L'],[5,kick&&pre?'Kick':pre?'Snap':'Spin'],[17,'Cut R'],[18,'Arm']])
+   touch.innerHTML=buttons([[4,'Run'],[0,'↑'],[16,'TO'],[1,'←'],[2,'↓'],[3,'→']])+buttons(m.event===48?[[6,'Swap'],[5,'Jump'],[26,'Dive']]:defense?[[6,'Swap'],[8,'Blitz'],[5,'Hit']]:[[15,'Cut L'],[5,kick&&pre?'Kick':pre?'Snap':'Spin'],[17,'Cut R'],[18,'Arm']])
   }
   if(m.phase===3){
    if(m.accepted)note='<strong>'+foul+' · '+(m.accepted===1?'Accepted · '+m.yards+' yd':'Declined')+'</strong>'+detail(m.event===11?'Touchdown':outcome);
    if(m.verdict)note='<strong>'+(m.verdict===2?'OVERTURNED':'CALL STANDS')+'</strong> &nbsp; '+G.issues[m.issue]+detail(G.names[m.event]+' · '+(m.coach>=0&&m.verdict===1?clubs[m.coach].code+' charged a timeout · ':'')+(m.event===11?'6 points':outcome))
   }
   if(m.phase===2){
-   if(m.event===48)note='<strong>TIPPED BALL</strong> &nbsp; Chase the deflection · WASD steer';
+   if(m.event===48)note='<strong>TIPPED BALL</strong> &nbsp; C nearest · WASD steer · Space jump · G dive';
    else if(m.loose)note='<strong>LOOSE BALL</strong> &nbsp; WASD pursue · C switch · Space dive · Stay upright to return';
    else if(m.pile){
     const count=m.pile.toString(2).split('1').length-1;

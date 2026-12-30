@@ -45,9 +45,13 @@ const Rebound102=(()=>{
   v.live=false;v.end=S.t;v.winner=a;v.pick=db;v.height=b.y;
   // Return controls, review evidence, stats and the hand animation all
   // start at this touch, not at the original target or the hit.
+  if(v.action?.p===a){
+   v.action.secured={at:S.t-v.action.t,x:b.x,y:b.y,z:b.z};
+  }else if(v.action?.kind==='dive')v.action.p.cool=.68;
   f.break101=f.grip101=f.feet100=f.loose=null;
   f.runner=a;a.inv=0;f.car=[a.side,i];f.startZ=a.z;f.direction=db?1:-1;
   f.protectedUntil=.18;f.ready=.11;f.follow=null;
+  if(v.action?.secured&&v.action.kind==='dive')f.protectedUntil=f.ready=Math.max(.18,.82-v.action.secured.at);
   S.wr=null;S.tip=null;S.tc=0;
   Object.assign(th,{ta:S.t,x:QX+b.x*YD,y:LOS+b.z*YD,style:0,catchable:true,
    reboundHeight:b.y,yds:-a.z,fd:-a.z>=S.P.ytg,ev:db?-3.2:-a.z*.05});
@@ -71,10 +75,11 @@ const Rebound102=(()=>{
    if(v.live){
     const lead=clamp((b.vy+Math.sqrt(Math.max(0,b.vy*b.vy+2*gravity*(b.y-1.48))))/gravity,0,.34);
     const x=b.x+lead*b.vx,z=b.z+lead*b.vz;
+    if(v.mine)Tip103.move(v,b,h);
     for(const side of ['o','d']){
      let first,second;
      for(const r of v.players){
-      const p=r.p;if(p.side!==side||v.age<r.delay||p.cool>0)continue;
+      const p=r.p;if(r.pursue||p.side!==side||v.age<r.delay||p.cool>0)continue;
       r.cost=Math.hypot(x-p.x-.1*p.vx,z-p.z-.1*p.vz);
       if(r.cost>6.4)continue;
       if(!first||r.cost<first.cost){second=first;first=r}
@@ -92,12 +97,19 @@ const Rebound102=(()=>{
     p.x+=h*p.vx;p.z+=h*p.vz;p.vx*=damp;p.vz*=damp
    }
    separate(f.all,2);
-   if(!v.live||b.y<.42||b.y>2.63)continue;
+   if(!v.live||b.y<.21||b.y>3.13)continue;
    let winner,score=0;
    for(const r of v.players){
     const a=r.p;
-    if(v.age<r.delay||a.cool>0||Math.abs(a.x)>=26||a.z<=-goal-10||a.z>=110-goal)continue;
+    const move=v.action?.p===a?v.action:null;
+    if((v.age<r.delay&&(!move||r.same))||a.cool>0||Math.abs(a.x)>=26||a.z<=-goal-10||a.z>=110-goal)continue;
     const d=gap(a,b),relative=Math.hypot(b.vx-a.vx,b.vz-a.vz);
+    if(move){
+     const margin=Tip103.reach(move,S.t-move.t,b.x-a.x,b.z-a.z,b.y,relative,r.skill);
+     if(margin>score){score=margin;winner=a}
+     continue
+    }
+    if(b.y<.42||b.y>2.63)continue;
     const margin=.86+.095*r.skill-.025*relative-.33*Math.abs(b.y-1.58)-d;
     if(r.same&&b.vy>.25)continue;
     if(margin>score){score=margin;winner=a}

@@ -17,7 +17,7 @@
 #episode.film92 footer{background:linear-gradient(transparent,#080e16ed 29%,#070d15 85%)}
 #episode.film92 #script p{line-height:1.42;text-shadow:0 1px 3px #060910;text-wrap:pretty}
 </style>
-<meta name="secondread-build" content="v102">
+<meta name="secondread-build" content="v103">
 <title>Second Read: A Quarterback Reading Game</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#070d18">
@@ -75,6 +75,8 @@ dialog{width:min(600px,95vw);background:#0c1c30;color:white;border:1px solid #42
 @media(max-width:650px){.tiles{grid-template-columns:1fr 1fr}.tiles button{font-size:15px;padding:10px}.hero{padding:22px 0}.hero small,.mast{font-size:10px}.hero p{font-size:13px}#portrait{width:65%;right:-12%}#hud{padding:5px;gap:4px}#hr,#h4{font-size:11px}#film{font-size:12px}#bn{font-size:14px}.g{padding:3px}}#pad{display:none;position:absolute;left:16px;bottom:16px;width:94px;height:94px;border:2px solid #ffffff99;border-radius:50%;background:#07182570;touch-action:none}
 #pad span{position:absolute;left:30px;top:30px;width:30px;height:30px;border-radius:50%;background:#efffffba}
 @media (pointer:coarse){#pad:not([hidden]){display:block}}
+#secondEffort{justify-content:center;gap:6px;margin-top:5px}#secondEffort .btn{touch-action:manipulation;padding:7px 10px}
+@media(max-width:580px){#secondEffort .btn{font-size:11px;padding:7px 5px}}
 #hands{justify-content:center;margin-top:6px;border-radius:6px}#hands .on{background:var(--gold);color:#102030}#hands strong{font-size:13px}#catchTip{font-size:12px}#stage{height:clamp(300px,calc(100dvh - 335px),780px)}
 @media(max-width:700px){#hands strong{display:none}#hands{gap:3px}#hands .btn{font-size:11px;padding:6px 4px}}
 #league{max-width:960px;margin:auto;padding-bottom:42px}#league h2{margin:18px 0 12px}.sides,.calls,.cityGrid,.featured{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
@@ -685,6 +687,11 @@ body.posing43 #game :is(#res,#tempo,#checks,#pad,#moves,#look,#dock){visibility:
 <button class="btn alt" id="kSwap" onclick="kickSwitch(false)">Switch edge</button>
 <button class="btn" id="kAction" onclick="kickAction()">Kick</button>
 </div>
+<div id="secondEffort" class="g" hidden>
+<button class="btn alt" onclick="Tip103.input('c')">C · Nearest</button>
+<button class="btn" onclick="Tip103.input('jump')">Space · Jump</button>
+<button class="btn" onclick="Tip103.input('dive')">G · Dive</button>
+</div>
 <div class="g" id="hands"><strong>Catch</strong>
     <button class="btn" onclick="chooseCatch(0)">6 Safe</button>
     <button class="btn" onclick="chooseCatch(1)">7 Contested</button>
@@ -734,7 +741,7 @@ body.posing43 #game :is(#res,#tempo,#checks,#pad,#moves,#look,#dock){visibility:
 </section>
 </main>
 <script src="vendor/three.min.js"></script><script src="look97.js"></script><script src="league42.js"></script><script src="booth43.js"></script><script src="booth52_0.js"></script><script src="booth52_1.js"></script><script src="booth52_2.js"></script><script src="booth52_3.js"></script><script src="booth52_4.js"></script><script src="official54_0.js"></script><script src="real55_0.js"></script><script src="afn56_0.js"></script><script src="motion87.js"></script><script src="peer47.js"></script><script src="matchday99.js"></script><script src="grounds99.js"></script><script src="field98.js"></script>
-<script src="rebound102.js"></script><script src="grip101.js"></script><script src="edge100.js"></script><script src="tape96.js"></script><script src="signal95.js"></script><script src="knock95.js"></script><script src="room77.js"></script><script src="recruit95.js"></script><script src="posts83.js"></script><script src="punt81.js"></script><script src="grid94.js"></script><script src="online94.js"></script><script src="stadium56.js"></script><script src="cast0.js"></script><script src="cast1.js"></script>
+<script src="effort103.js"></script><script src="rebound102.js"></script><script src="grip101.js"></script><script src="edge100.js"></script><script src="tape96.js"></script><script src="signal95.js"></script><script src="knock95.js"></script><script src="room77.js"></script><script src="recruit95.js"></script><script src="posts83.js"></script><script src="punt81.js"></script><script src="grid94.js"></script><script src="online94.js"></script><script src="stadium56.js"></script><script src="cast0.js"></script><script src="cast1.js"></script>
 <script>
 const calls54=window.radioCalls;
 Object.assign(calls54,{td:calls54.humanTD,endzone:calls54.humanTD,scoreB:calls54.humanStadium,loose:calls54.humanLoose,strip52:calls54.humanLoose});
@@ -1848,7 +1855,7 @@ function ui(){
   $('#bMode').textContent=settings.quickCharge?'Charge · Fast (F)':'Charge · Normal (T)';
   $('#bRoutes').textContent='Routes: '+(settings.routes?'on':'off');$('#bAssist').textContent='Assist: '+(settings.assist?'on':'off');$('#bSound').textContent='Sound: '+(settings.sound?'on':'off');
   passControls(aiming);
-updateDefenseUI();if(S.tut)Clinic84.buttons();
+updateDefenseUI();Tip103.hud();if(S.tut)Clinic84.buttons();
 }
 function snap(){if(S.ph=='pre'&&!S.modal&&!S.st){hideTempo();const jumped=countLive();if(!S.defending)S.line=initLine(S.P);if(jumped){const a=S.line.dl[S.cadence.edge];a.z=.06;a.x+=a.side*.95}if(beginCadence())return;forecast(S.P,0);S.P.pro=bestPro(S.P);render(0);S.ph='live';S.t=0;capture();aimReady=false;sfx.snap();snapCall();ui()}}
 function launch(th,out){
@@ -6937,7 +6944,7 @@ function stepFree(dt){
  if(F.loose&&F.feet100&&!F.feet100.ok)return bounceBall(F.loose,dt);
  if(F.loose)return bounceBall(F.loose,dt);
  if(!c||F.ended)return;if(F.fumble)return chaseLoose(F,dt);
- const style=catchStyles[S.th.style??0],forward=F.direction,yac=isReception()&&hasRunner();
+ const style=catchStyles[S.th.style??0],forward=F.direction,yac=isReception()&&hasRunner(),defendCatch=S.defending&&isReception();
  const count=Math.max(1,Math.ceil(dt*90)),h=dt/count;
  for(let n=0;n<count&&!F.ended;n++){
   const airborne=c.side==='o'&&!S.qbRun&&!S.P.C.run&&jumpHeight(style.jump,S.tc)>0;
@@ -6947,8 +6954,8 @@ function stepFree(dt){
   const boost44=starCarry(F);if(boost44>1)flashAbility(c.trait,S.qbRun?21:S.th.i);
   const speed=boost44*(c.side==='o'?(S.P.C.run?8.85:7.85):7.3)*pace*(1+.12*(c.ath||0));
   const f=1-Math.exp(-h*5.2);
-  if(hasRunner()){carry(F,h,pace);cleats(F,c,h)}else if(F.recovery||S.defending||S.st?.punt&&c.side==='d'||qbOnly()&&c.side==='o')cpuCarry(F,speed,h);else plant(c,0,forward*speed*(F.wrap?.25:1),h,5.2);
-  if(airborne&&!F.wrap){c.vx=beforeX;c.vz=beforeZ}
+  if(Tip103.sliding(F)){Tip103.slide(F,c,h);if(F.ended)break}else if(hasRunner()){carry(F,h,pace);cleats(F,c,h)}else if(F.recovery||S.defending||S.st?.punt&&c.side==='d'||qbOnly()&&c.side==='o')cpuCarry(F,speed,h);else plant(c,0,forward*speed*(F.wrap?.25:1),h,5.2);
+  if(airborne&&!F.wrap&&!Tip103.sliding(F)){c.vx=beforeX;c.vz=beforeZ}
   if(F.wrap){
    pileDrive(F,h)
   }
@@ -7095,10 +7102,10 @@ function stepFree(dt){
       driveBody(a,alley+c.x*.36,Math.min(-1,a.z+1),3.6,h,9);continue
      }
     }
-    const pace=a.line?5.75:rush?8.27+.34*clamp((a.tech||0),-1,1):yac?(S.tc<.95?7.65:9.05):hasRunner()?(S.tc<1.65?(fit?7.9:6.35):8.85):7.95;
+    const pace=a.line?5.75:rush?8.27+.34*clamp((a.tech||0),-1,1):defendCatch?(8.6+.45*smooth(clamp(S.tc/.9,0,1))):yac?(S.tc<.95?7.65:9.05):hasRunner()?(S.tc<1.65?(fit?7.9:6.35):8.85):7.95;
     // Read the runner through traffic before committing to a pursuit angle.
     const vision=S.P.C.run&&!fit?smooth(clamp((S.tc-.28)/1.08,0,1)):1;
-    const aim=Gridiron.pursue(a,c,c.vx,c.vz,pace,rush?clamp(.46+.16*vision+.09*(a.tech||0),.37,.74):yac?.54:fit?.59:.19+.25*vision);
+    const aim=Gridiron.pursue(a,c,c.vx,c.vz,pace,rush?clamp(.46+.16*vision+.09*(a.tech||0),.37,.74):defendCatch?clamp(.48+.092*(c.z-a.z)+.05*(a.tech||0),.43,1.45):yac?.54:fit?.59:.19+.25*vision);
     if(goalFit&&!a.line&&c.z>0&&a.z<-1){
      // Scrape to the free gap on the runner's path before crossing the line.
      const cross=clamp(c.z/Math.max(3,-c.vz),0,.43);
@@ -7115,7 +7122,7 @@ function stepFree(dt){
      aim.x+=leverage*fade*(wide?1.13:.45);
      aim.z-=.55*fade
     }
-    driveBody(a,aim.x,aim.z,pace,h,yac?9:6.5)
+    driveBody(a,aim.x,aim.z,pace,h,yac||defendCatch?9:6.5)
    }
   }
   // A runner must squeeze past his own blockers. Resolve the normal
@@ -8327,6 +8334,7 @@ function render(dt){
    else if(S.F?.feet100)Edge100.pose(S.F.feet100)
   }
   Athletic.finish();
+  if(S.ph==='catch'&&S.F?.rebound102)Tip103.render(S.F);
   capture();
   stadiumRender();
 }
@@ -8371,7 +8379,7 @@ function banner(){
    n+=' · '+(depth>0?'+':'')+depth+' yd'
   }
   s='Release to throw • '+(danger&&danger.level>.15?danger.label:S.charge.target>=0?(S.charge.numbered?'WASD to lead ':'Leading ')+P.rec[S.charge.target].tag:P.drill?'Scramble drill':'Drag to aim');meter.firstElementChild.style.transform='scaleX('+power+')';c='g'}
-  else if(p==='catch'&&S.F?.rebound102?.live){t=S.F.rebound102.label;n='LIVE';s='Both teams can catch it';c='g'}
+  else if(p==='catch'&&S.F?.rebound102?.live){t=S.F.rebound102.label;n='LIVE';s=Tip103.active()?(S.F.rebound102.action?(S.F.rebound102.action.kind==='dive'?'Diving for it':'High point'):S.F.rebound102.mine?'WASD steer · Space jump · G dive':'C switch · Space jump · G dive'):'Both teams can catch it';c='g'}
   else if(onDefense()){defHUD();t=S.noteEnd>S.t?S.note:p==='fly'?'Ball in air':'';c='g'}
   else if(p==='catch'&&S.F?.recovery&&!S.F.fumble){const f=S.F;t=f.ended||(f.stripSack?'STRIP SACK RETURN':'FUMBLE RETURN');n=Math.round(((f.spotZ??f.runner.z)-f.recovery.z)*f.direction)+' yd';s=hasRunner()?'WASD to steer • Shift to sprint':'';c='g'}
   else if(S.defending&&hasRunner()){t='INTERCEPTION';n=Math.round((S.F.spotZ??S.F.runner.z)-S.F.startZ)+' yd';s='Return • WASD to steer • Shift to sprint';c='g'}
@@ -8408,7 +8416,7 @@ function update(dt){
   if(S.calling)return;
   if(S.booth)return;
   if(S.st)return stepKick(dt);
-  if(S.review)return; if(S.ph==='fly')dt*=canSwitchWR()?lerp(.48,.83,smooth((S.th.ta-S.t)/.62)):lerp(.62,1,smooth((S.th.ta-S.t)/.48));else if(S.ph==='catch')dt*=lerp(.62,1,smooth(S.tc/.48));   // slow-mo on the catch
+  if(S.review)return; if(S.ph==='fly')dt*=canSwitchWR()?lerp(.48,.83,smooth((S.th.ta-S.t)/.62)):lerp(.62,1,smooth((S.th.ta-S.t)/.48));else if(S.ph==='catch')dt*=Tip103.active()?(S.F.rebound102.action ? .54:.32):lerp(.62,1,smooth(S.tc/.48));   // slow-mo on the catch
   if(!S.modal){
     switch(S.ph){
       case'pre':if(S.tut&&S.defending&&S.ready84&&(S.cd-=dt)<=0){snap();break}cadenceStep(dt);if(S.duel){S.cd-=dt;if(S.cd<=0)snap()}break;
@@ -8523,6 +8531,10 @@ document.addEventListener('keydown',e=>{if($('#options57').open)return;
   }
   if(S.tut&&Clinic84.key(e))return;
   if(e.code==='KeyP'&&!e.ctrlKey&&!e.metaKey&&onDefense()){e.preventDefault();if(!e.repeat)punchOut();return}
+  if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&Tip103.active()){
+   const action={c:'c',tab:'tab',' ':'jump',g:'dive'}[e.key.toLowerCase()];
+   if(action){e.preventDefault();if(!e.repeat)Tip103.input(action);return}
+  }
   if(S.F?.fumble&&!S.F.ended&&e.code==='Space'){e.preventDefault();if(!e.repeat)diveForBall(S.F.fumble.mine,S.F.fumble);return}
   if(trayKey(e))return;
   if(canCheck()&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&e.target.tagName!=='SELECT'){
@@ -8821,7 +8833,8 @@ function replay(dt){
  const landing=S.F?.feet100;
  const rebound=S.F?.rebound102;
  if(rebound&&time>=rebound.at&&(!landing||time<S.th.ta||!rebound.winner)){
-  const label=time<rebound.end?'Live pass':!rebound.winner?'Incomplete':rebound.pick?'Intercepted':'Caught';
+  const effort=rebound.action?.secured?(rebound.action.kind==='dive'?'Diving ':'Leaping '):'';
+  const label=time<rebound.end?'Live pass':!rebound.winner?'Incomplete':effort+(rebound.pick?'interception':'catch');
   $('#analysis').textContent=time.toFixed(2)+' s · '+rebound.label+' · '+label
  }else if(S.F?.break101&&time>=S.th.ta){
   $('#analysis').textContent=time.toFixed(2)+' s · '+(time<S.th.ta+S.F.break101.t?'Gathering the ball':'Incomplete · Hit before the tuck')
@@ -8907,7 +8920,7 @@ function advanceDuel(){
 function beginDuel(){duel={conditions:scheduleWeather(),score:[0,0],seed:Math.floor(Math.random()*1e9)};handoff(0)}
 bind('#duel',()=>onlineDuel.lobby());
 // Open-field controls use field coordinates; the chase camera stays north-up.
-function hasRunner(){if(S.F?.fumble)return false;
+function hasRunner(){if(S.F?.fumble||Tip103.sliding(S.F))return false;
  if(qbOnly()&&(!S.F?.runner||fieldModel(S.F.runner)!==qbFigure))return false;
  return S.ph==='catch'&&S.F?.runner?.side===userSide()&&!S.F.ended&&!S.review
 }
@@ -9490,6 +9503,7 @@ function setUnit(){
 function onDefense(){if(S.F?.fumble)return false;
  if(S.ph==='catch'&&S.F?.recovery)return !S.F.ended&&!S.review&&!!S.unit&&!qbOnly()&&S.F.runner.side!==userSide();if(S.st)return S.st.phase==='return'?!S.st.team&&!S.F.ended:!!S.st.team&&S.st.phase==='rush';return S.defending&&!S.review&&(['pre','live','fly'].includes(S.ph)||S.ph==='catch'&&S.F?.runner?.side==='o'&&!S.F.ended)}
 function defTarget(){
+ if(S.ph==='catch'&&S.F?.rebound102?.live)return S.F.loose;
  if(S.ph==='catch'&&S.F?.runner)return S.F.runner;
  if(S.ph==='fly')return {x:wx(S.th.x),z:wz(S.th.y)};
  return S.line.qb
@@ -9596,6 +9610,21 @@ function coverStep(dt){
   const eyes=p.def[i],zone=eyes&&(eyes.ty==='u'||eyes.ty==='d');
   const delay=eyes?readDelay63(eyes,th?.i)-(compressed&&zone?.075:0):.21;
   if(flying&&t-th.t<delay){if(!S.line.blitz.has(i))trail(a,i);continue}
+  // The underneath defender can attack the ball. A deep zone player
+  // with help works downhill from inside and above the moving receiver.
+  // Use only the stem already run and the visible flight after his read.
+  if(flying&&!compressed&&eyes?.ty==='d'&&th.yds<19&&Math.hypot(a.x-dx,a.z-dz)<15){
+   const r=shell.r[th.i],prev=at(p,t-.09).r[th.i];
+   const lateral=clamp((r[0]-prev[0])/(.09*YD),-10,10);
+   const support=S.unit.some(b=>b!==a&&b.index<7&&!S.line.blitz.has(b.index)&&Math.hypot(b.x-dx,b.z-dz)<5.5);
+   if(support&&Math.abs(lateral)>2.1){
+    const read=clamp(1+.16*(eyes.read73||0),.8,1.2);
+    const depth=clamp(1.8+Math.abs(lateral)*.23,2,4)*read;
+    const inside=clamp(lateral*.17,-1.42,1.42);
+    driveBody(a,dx+inside,Math.max(-p.goal-1,dz-depth),eyes.v/YD,dt,11*read);
+    continue
+   }
+  }
   if(flying&&(i>=7||S.line.blitz.has(i)||gap(a,{x:dx,z:dz})<9&&(compressed||Math.hypot(wx(marks[i][0])-dx,wz(marks[i][1])-dz)<1.8))){
    if(a.trait==='close')flashRival('close');driveBody(a,dx,dz,i>=7?6.4:a.trait==="close"?9.85:8.4,dt,compressed?14:8)
   }else{
