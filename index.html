@@ -17,7 +17,7 @@
 #episode.film92 footer{background:linear-gradient(transparent,#080e16ed 29%,#070d15 85%)}
 #episode.film92 #script p{line-height:1.42;text-shadow:0 1px 3px #060910;text-wrap:pretty}
 </style>
-<meta name="secondread-build" content="v119">
+<meta name="secondread-build" content="v120">
 <script src="room115.js"></script>
 <script src="rush114.js"></script>
 <script src="persona114.js"></script>
@@ -287,6 +287,13 @@ body:has(#game:not([hidden])){overflow:hidden}
 .playTray{--row:clamp(110px,15dvh,150px);display:grid;grid-template-columns:minmax(0,1fr) 60px;gap:9px;max-width:1100px;margin:0 auto 6px}
 .playStack{height:var(--row);overflow-y:auto;overflow-x:hidden;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none;touch-action:pan-y}
 .playStack::-webkit-scrollbar{display:none}
+.callKinds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:5px auto 7px;max-width:1100px}
+:is(#league,#checks,#grid48) .callKinds button{font:800 clamp(11px,1.5vw,14px) Arial;min-height:34px;padding:5px 1px;border:1px solid #48617b;border-radius:6px;background:#102539;color:#e4edf6;cursor:pointer}
+:is(#league,#checks,#grid48) .callKinds button[aria-pressed=true]{color:#102119;background:#c2ff60;border-color:#c2ff60}
+.callKinds button:focus-visible{outline:2px solid white;outline-offset:1px}
+.callKinds button:disabled{opacity:.45}
+.callKinds small{margin-left:7px;font:700 11px Arial;opacity:.8;color:inherit}
+@media(max-width:530px){.callKinds{gap:3px}.callKinds small{display:none}}
 .playRow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;height:100%;scroll-snap-align:start;scroll-snap-stop:always}
 .playRow button,#checks .playRow button,.trayNav button,#checks .trayNav button{border:1px solid #395574;cursor:pointer;background:#102539;color:white;border-radius:9px;font:800 14px Arial;text-align:left;display:flex;min-width:0;flex-direction:column;justify-content:center;gap:4px;padding:8px 10px;overflow:hidden}
 .playRow svg,#checks .playRow svg{flex:1;display:block;width:100%;height:0;min-height:0;background:linear-gradient(90deg,#103433,#114245,#103433);border-radius:5px;margin:0}
@@ -2354,21 +2361,57 @@ function stepTray(el,dir){
  stack.scrollTop=page*stack.clientHeight;
  syncTray(stack)
 }
-function bookStrip(book,atLine){
- const order=book.map((_,i)=>i);
- // Keep the city's first eight calls together, then group the rest by concept.
- const groups=['Quick','Cross','Deep','Inside','Edge','QB runs'];
- const ids=order.slice(0,8).concat(order.slice(8).sort((a,b)=>groups.indexOf(bookGroup(book[a]))-groups.indexOf(bookGroup(book[b]))));
- return playTray(ids.map((i,j)=>{
+// Keep call IDs stable across audibles, career packages and network packets.
+const callKinds=['Long Pass','Medium Pass','Short Pass','Run'];
+function callDepth(c){
+ if(c.run)return 3;
+ if(c.group==='Quick'||['Stick','Mesh','Pivot Mesh','Spacing','Slant-Flat','Union','Reset','Bell Relay','Burn Line','Second Chair'].includes(c.n))return 2;
+ if(c.group==='Deep'||['Four Verticals','Yankee','Waggle','Motor Post','Skyline Seam','Marquee','Back Seat','Switchback'].includes(c.n))return 0;
+ if(c.group==='Cross'||['Smash','Curl-Flat','Levels','Flood','Dagger','Bootleg Flood','Sprint-Out Sail'].includes(c.n))return 1;
+ // For mixed and newly installed plays, ignore a lone deep clear-out.
+ const depths=['X','H','Y','Z'].map(role=>{
+  const [route,yards]=c.R[role];
+  return ['go','fade','seam'].includes(route)?24:['post','corner'].includes(route)?(yards||10)+6:yards||5
+ });
+ return depths.filter(d=>d<=7).length>=3?2:depths.filter(d=>d>=16).length>=2?0:1
+}
+function callGroups(book){
+ const groups=callKinds.map(()=>[]);
+ book.forEach((c,i)=>{if(!c.kick)groups[callDepth(c)].push(i)});
+ return groups
+}
+function kindBar(groups,active,online=false){
+ return '<div class="callKinds" role="group" aria-label="Play type">'+callKinds.map((label,i)=>
+  '<button type="button" data-kind="'+i+'" aria-pressed="'+(i===active)+'" '+(groups[i].length?'':'disabled ')+(online?'':'onclick="filterBook(this)"')+'>'+label+'<small> '+groups[i].length+'</small></button>').join('')+'</div>'
+}
+function filterBook(button){
+ const box=button.closest('.callBook'),i=+button.dataset.kind;
+ if(button.getAttribute('aria-pressed')==='true')return;
+ box.outerHTML=bookStrip(audibleBook(),box.dataset.line==='true',i);
+}
+function bookStrip(book,atLine,kind){
+ const groups=callGroups(book);
+ const current=atLine&&book.find(c=>c.n===S.P.C.n);
+ kind??=callDepth(current||book[0]);
+ const ids=groups[kind];
+ return '<div class="callBook" data-line="'+atLine+'">'+kindBar(groups,kind)+playTray(ids.map((i,j)=>{
   const c=book[i];
   const action=atLine?'data-call="'+i+'" class="'+(S.P.C.n===c.n?'picked':'')+'"':'onclick="callPlay('+i+')"';
   return '<button '+action+'>'+routeArt(c)+'<small>'+(j%4+1)+' · '+(c.read112||(!i&&S.match?'Signature':bookGroup(c)))+'</small><b>'+c.n+'</b></button>'
- }),atLine?'Audibles':'Offensive playbook')
+ }),atLine?'Audibles':'Offensive playbook')+'</div>'
 }
 function trayKey(e){
  if(e.altKey||e.ctrlKey||e.metaKey||e.target.tagName==='SELECT')return false;
  const stack=S.calling?$('#league .playStack'):S.checkTab==='calls'?$('#checks .playStack'):null;
  if(!stack)return false;
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+  const bar=stack.closest('.callBook')?.querySelector('.callKinds');
+  if(!bar)return false;
+  e.preventDefault();
+  const tabs=[...bar.querySelectorAll('button:enabled')],i=tabs.findIndex(b=>b.getAttribute('aria-pressed')==='true');
+  tabs[(i+tabs.length+(e.key==='ArrowLeft'?-1:1))%tabs.length].click();
+  return true
+ }
  if(e.key==='ArrowDown'||e.key==='ArrowUp'){
   e.preventDefault();stepTray(stack,e.key==='ArrowDown'?1:-1);return true
  }

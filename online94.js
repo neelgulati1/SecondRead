@@ -1332,7 +1332,7 @@ const onlineDuel = (() => {
   if(!s.host)s.lastFrame=Date.now();
   if(m.phase===4)return finish(s,m);
   if(!s.view||s.view.seq!==m.seq||m.phase!==s.view.phase){
-   s.ui='';s.page=0;s.check='';s.rec=0;
+   s.ui='';s.page=0;s.check='';s.rec=0;s.kind120=null;
    if(!s.view||s.view.seq!==m.seq){s.bits=0;s.square=false;s.cam=false;s.rig={};s.defCam=null;s.yaw=0;s.pan=0;s.pose=m.a.slice();s.ball=[m.x,m.z,m.h]}
    if(m.phase===2)sfx.snap();
    if(m.phase===3){if(m.event===11||m.event===14)sfx.cheer();else if(m.fall>=0)sfx.thud()}
@@ -1780,6 +1780,14 @@ function mount(s){
    if((s.view?.phase===0||s.check==='plays')&&['ArrowUp','ArrowDown'].includes(e.key)){
     e.preventDefault();if(e.type==='keydown')pagePlays(e.key==='ArrowUp'?-1:1);return
    }
+   if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&root.querySelector('.callKinds')){
+    e.preventDefault();
+    if(e.type==='keydown'&&!e.repeat){
+     const tabs=[...root.querySelectorAll('.callKinds button:enabled')],i=tabs.findIndex(b=>b.getAttribute('aria-pressed')==='true');
+     tabs[(i+tabs.length+(e.key==='ArrowLeft'?-1:1))%tabs.length].click()
+    }
+    return
+   }
    const k=e.code==='KeyZ'&&s.me===s.view?.off?19:G.actions.indexOf(e.key.toLowerCase());
    if(k<0||e.metaKey||e.ctrlKey||e.altKey)return;
    e.preventDefault();e.stopImmediatePropagation();
@@ -1826,6 +1834,7 @@ function mount(s){
    if(b.dataset.style!=null){s.style=(s.style+1)%4;s.ui='';control(s);return}
    if(b.dataset.mode!=null){s.numbered=b.dataset.mode==='1';s.ui='';s.pan=0;return}
    if(b.dataset.call!=null){control(s,-1,false,+b.dataset.call);adjust('')}
+   if(b.dataset.kind!=null){s.kind120=+b.dataset.kind;s.page=0;s.ui='';return}
    if(b.dataset.page!=null){s.page=+b.dataset.page;s.ui=''}
   }
  }
@@ -1875,14 +1884,19 @@ function mount(s){
    note=role?'Touchdown · Waiting for the scoring team to choose':'<strong>TOUCHDOWN · 6 POINTS</strong> &nbsp; Choose the try';
    if(!role)tray.innerHTML='<button data-call="0">1 · Kick extra point</button><button data-call="1">2 · Go for two</button>'
   }else if(!m.phase||s.check==='plays'){
-   const list=role?G.covers:m.tryType||s.check?cities[s.teams[s.me]].book:G.book(s.teams[s.me]),total=Math.ceil(list.length/4);
+   const list=role?G.covers:m.tryType||s.check?cities[s.teams[s.me]].book:G.book(s.teams[s.me]);
    if(!s.check&&m.call>=0)note+='Locked in · Waiting for opponent';
    else{
+    const groups=role?null:callGroups(list);
+    const kind=role?null:s.kind120??callDepth(list[m.call]&&!list[m.call].kick?list[m.call]:list[0]);
+    const ids=role?list.map((_,i)=>i):groups[kind],total=Math.ceil(ids.length/4);
+    s.page=clamp(s.page,0,total-1);
     note+='Choose a play · '+(s.page+1)+' / '+total+(m.locked?' · Opponent ready':'');
-    if(!role&&m.d===4&&!s.check&&!m.tryType)note+=' &nbsp; <button data-call="'+(list.length-2)+'">Punt</button> <button data-call="'+(list.length-1)+'">FG · '+(m.y+17)+' yd</button>';
+    if(!role&&!s.check&&!m.tryType)note+=' &nbsp; <button data-call="'+(list.length-2)+'">Punt</button> <button data-call="'+(list.length-1)+'">FG · '+(m.y+17)+' yd</button>';
+    if(!role)note+=kindBar(groups,kind,true);
     const nav=(dir,label)=>'<button data-page="'+((s.page+dir+total)%total)+'">'+label+'</button>';
-    tray.innerHTML=nav(-1,'▲')+list.slice(4*s.page,4*s.page+4).map((p,i)=>
-     '<button data-call="'+(4*s.page+i)+'">'+(role||p.kick?'':routeArt(p))+(i+1)+' · '+(role?CNAME[p]:p.n)+'</button>').join('')+nav(1,'▼')
+    tray.innerHTML=nav(-1,'▲')+ids.slice(4*s.page,4*s.page+4).map((id,i)=>
+     '<button data-call="'+id+'">'+(role?'':routeArt(list[id]))+(i+1)+' · '+(role?CNAME[list[id]]:list[id].n)+'</button>').join('')+nav(1,'▼')
    }
   }else if(m.phase===3)note='<strong>'+G.names[m.event].toUpperCase()+'</strong> &nbsp; '+(m.event===11?'6 points':'Next play in a moment');
   else{
