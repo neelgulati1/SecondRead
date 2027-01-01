@@ -17,7 +17,7 @@
 #episode.film92 footer{background:linear-gradient(transparent,#080e16ed 29%,#070d15 85%)}
 #episode.film92 #script p{line-height:1.42;text-shadow:0 1px 3px #060910;text-wrap:pretty}
 </style>
-<meta name="secondread-build" content="v118">
+<meta name="secondread-build" content="v119">
 <script src="room115.js"></script>
 <script src="rush114.js"></script>
 <script src="persona114.js"></script>
@@ -2778,6 +2778,13 @@ function cpuPocket(){
    if(close>.6||d<2.35)contact=Math.min(contact,Math.max(0,d-a.r-l.qb.r)/Math.max(close,1.7))
   }
   ai.contact64=contact;
+  // A free fifth or sixth rusher is visible now. Keep the QB's chosen
+  // target and shorten the throwing motion only after he sees pressure.
+  if(l.dl.length>4&&contact<.62&&ai.gather113&&(!match.clinic84||match.rushPractice117)&&!S.cpu107){
+   const g=ai.gather113;
+   const compact=.145-.024*clamp(p.accuracy||0,-1,1);
+   ai.next=Math.min(ai.next,Math.max(g.start+compact,t+.06))
+  }
   if(contact<.62&&t>.69&&(!match.clinic84||match.rushPractice117)&&!S.cpu107)ai.pressureAt??=t;
   else if(contact>=.62)ai.pressureAt=null;
   else if(t>.69)ai.next=Math.min(ai.next,t+.12)
@@ -2791,7 +2798,14 @@ function cpuPocket(){
  if(Math.max(left,right)<1.25&&!hot)return;
  const dir=Math.abs(left-right)<.9?(ai.preference<2?-1:1):left>right?-1:1;
  breakPocket(dir);
- if(p.escape)ai.next=Math.max(ai.next,t+(hot?.21:.95))
+ if(p.escape){
+  // A committed throw can travel with the rollout, but planting across
+  // the QB's body costs time. Keep the full reset for a new read.
+  const g=l.dl.length>4&&ai.gather113;
+  const across=g&&(at(p,t).r[g.i][0]-QX)*dir<0;
+  const set=g?(across?.19:.09)-.025*clamp(p.mobility||0,-1,1):hot?.21:.95;
+  ai.next=Math.max(ai.next,t+set)
+ }
 }
 function qbOnly(){return !!(S.drill96?.camp||match?.season&&season?.career)}
 function sidelineKick(type){
@@ -10506,7 +10520,7 @@ function cpuThink(){
  const gather=ai.gather113;ai.gather113=null;
  if(best&&(gather|| (last?(hot||t>3.35||best.th.yds>=p.goal):urgentRelease||(!must||best.viable||t>2.85)&&best.score>(hot?3.05:t<1.35?6.9:t<2.2?5.7:t<3.1?4.1:2.5)))){
   if(live&&!gather){
-   ai.gather113={i:best.th.i};
+   ai.gather113={i:best.th.i,start:t};
    ai.next=t+(hot||late?.135:.19)+Math.min(.085,best.th.dist*.0008)-.035*skill;
    return
   }
@@ -10701,7 +10715,12 @@ function kickAction(){
   }
   if(k.posts)Posts82.setup(k);else k.release*=1-.075*rate(k.team,22,'speed');k.phase='rush';hideTempo();S.ph='live';S.t=0;sfx.snap();
   if(k.team&&!k.ko)$('#pad').hidden=false
- }else if(k.phase==='rush'&&k.team&&!k.ko&&k.jump<0){k.jump=S.t;if(k.posts)Posts82.launch(k,k.d[S.pick])}
+ }else if(k.phase==='rush'&&k.team&&!k.ko&&k.jump<0){
+  k.jump=S.t;
+  const a=k.d[S.pick];
+  if(k.posts)Posts82.launch(k,a);
+  else{a.jump80=S.t;a.vx*=.78;a.vz*=.81}
+ }
  else if(k.phase==='air'&&k.team&&k.punt&&!k.roll&&!k.out&&!k.leave&&k.dropZ>-k.y){k.fair=true}
  else if(k.phase==='return'&&onDefense())tackle();
  else if(k.phase==='done')next();
@@ -10750,6 +10769,10 @@ function kickRush(dt){
    if(k.punt&&(i===5||i===6))continue;
    if(i===7||i===8){
     const user=k.team&&i===S.pick;
+    if(k.punt&&a.jump80!=null){
+     if(S.t-a.jump80>.58){const drag=Math.exp(-dt*9);a.vx*=drag;a.vz*=drag}
+     a.x+=a.vx*dt;a.z+=a.vz*dt;continue
+    }
     if(k.posts&&Posts82.rush(k,a,dt))continue;
     if(user&&manualDef(a,dt))continue;
     // Auto pursuit keys off the snap leaving the center. A manually
@@ -10774,6 +10797,7 @@ function kickRush(dt){
     driveBody(a,side*width,clamp(edge.z+.97,1.04,3.2),4.6,dt);
    }else driveBody(a,a.startX,.6,2.6,dt)
   }
+  if(k.punt)Punt80.protect(k,dt);
   separate(k.all,5)
  }else for(let i=0;i<10;i++)driveBody(k.o[i],k.o[i].x,0,4.5,dt);
  if(k.posts)Posts82.approach(k,kicker,S.t);
@@ -10791,7 +10815,7 @@ function kickAir(dt){
   for(const a of k.d.slice(0,10)){
    const manual=k.team&&a.index===S.pick;
    if(!manual&&!k.team&&a.z>k.depth-3&&a.jump80==null)a.jump80=S.t;
-   const elapsed=S.t-(manual?k.jump:a.jump80);
+   const elapsed=S.t-a.jump80;
    const lift=elapsed>=0&&elapsed<.58?Math.sin(Math.PI*elapsed/.58):0;
    const reach=k.punt?.86+.33*lift:.79+.31*lift;
    if(lift>0&&h<2.15+.78*lift&&Math.hypot(a.x-x,a.z-z)<reach){k.blocker=a.index<4?17+a.index:1+a.index;finishKick('Blocked '+k.name.toLowerCase(),false,true);return}
@@ -10949,7 +10973,7 @@ function renderKick(dt){
    strikingPose(g,S.t-k.release)
   }
 
-  const jump=a===active?k.jump:a.jump80;
+  const jump=k.punt?a.jump80:a===active?k.jump:a.jump80;
   if(!k.posts&&jump>=0&&S.t-jump<.58)leap(g,.78*Math.sin(Math.PI*(S.t-jump)/.58));
   if(run){poseCarry(g,a,S.F);if(onDefense())poseDef(g,a)}
  }

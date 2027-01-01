@@ -31,7 +31,38 @@ const Punt80=(()=>{
   const slip=square?(Math.abs(g.x)>24.6?inside:side)*clamp(2.1+(g.tech||0)-(b.tech||0),.8,3.6):0;
   driveBody(g,slip?g.x+slip:x,slip?g.z-3.55:z,9.24,dt)
  }
+ // The personal protector can take one leak. Read actual movement,
+ // including which wing is still between the edge and the punter.
+ function protect(k,dt){
+  const b=k.o[9],skill=clamp(b.tech||0,-1,1);
+  if(S.t<.34-.06*skill)return;
+  if(!b.help119){
+   let best=Infinity;
+   for(const i of [7,8]){
+    const a=k.d[i],wing=k.o[i===7?0:6];
+    if(a.z<.7||a.vz<2||a.z<wing.z-.42&&gap(a,wing)<1.26)continue;
+    const eta=Math.hypot(a.x,k.depth-a.z)/Math.max(2,Math.hypot(a.vx,a.vz));
+    if(eta<best){best=eta;b.help119=a}
+   }
+  }
+  const a=b.help119;
+  if(!a)return;
+  // Drop to the intersection of the rush lane and the protection arc.
+  // Chasing the edge at his current depth leaves a clean inside turn.
+  const depth=Math.min(k.depth-3.25,7.35-.4*skill);
+  const lane=clamp((depth-a.z)/Math.max(.5,k.depth-a.z),0,.68);
+  const x=lerp(a.x,0,lane),z=clamp(a.z+.86,depth,k.depth-2.5);
+  // A kick-slide is slower than sprinting. A wide rush can beat a
+  // late shuffle, especially against a less agile protector.
+  driveBody(b,x-Math.sign(a.x)*.15,z,6.2+.45*skill,dt,12)
+ }
  function contact(k){
+  if(k.phase==='rush'){
+   for(const i of [0,6,9]){
+    const b=k.o[i],a=i===9?b.help119:k.d[i===0?7:8];
+    if(a&&a.z<b.z+.25&&a.jump80==null){blockPose(b,a,false);blockPose(b,a,true)}
+   }
+  }
   for(let i=7;i<=8;i++){
    const b=k.d[i-2],a=k.o[i];
    if(b.z>a.z+.23||gap(b,a)>1.32)continue;
@@ -154,5 +185,5 @@ const Punt80=(()=>{
   v.lerp(ball.position,smooth(clamp((S.tc-.125)/.125,0,1)));
   ball.position.copy(v);Athletic.hands(g,v,1-w,true)
  }
- return {release,contact,read,toggle,track,begin,step,hint,pose,gather}
+ return {release,protect,contact,read,toggle,track,begin,step,hint,pose,gather}
 })();
