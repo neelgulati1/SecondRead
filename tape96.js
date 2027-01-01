@@ -27,7 +27,7 @@ const Tape96=(()=>{
    ['Send the scouts a deep cut',objective({fast:false})+' +3 draft stock on success, −1 on a miss.']]);
   if(w===1&&p?.done)return show('LenVote96',[p.captain?'The patch':'The ballot','Locker room · Sunday',2,
    'LEN|'+(p.captain?'The center wants you to have this. He sewed it on upside down first.':p.fast?'The line voted for the center. I kept your ballot.':'The center got the patch. The scout was still in his seat when we left.'),
-   'YOU|'+(p.fast?p.quick+' quick completions. I counted them on the bus.':'Longest catch was '+p.deep+' yards downfield. Did they get the angle?'),
+   'YOU|'+(p.fast?p.quick===1?'One quick completion. I counted on the bus.':p.quick+' quick completions. I counted them on the bus.':p.deep>0?'Longest catch was '+p.deep+(p.deep===1?' yard':' yards')+' downfield. Did they get the angle?':'I never got one downfield. Can we see the wide angle?'),
    'LEN|'+(a.back?'I put the whole drive on your reel. Same deal you gave me.':'Ask video. I’m cutting my own tape now.'),
    'YOU|'+(p.ok?'Save me a seat at film.':'I missed it. Tomorrow I’ll sit up front.')]);
   if(w===6&&p?.done)return show('LenLast96',['Eleven seconds','Last home walkthrough · 4:05 PM',2,

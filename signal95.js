@@ -56,6 +56,8 @@ const Signal95=(()=>{
   }
   saveSeason();
   const link=document.getElementById("jump95");if(link)link.textContent="Develop QB · "+overall(c)+" OVR";
+  const badge=document.querySelector('#ovr112'),tab=document.querySelector('#room112 [data-room="2"]');
+  if(badge)badge.textContent=overall(c)+' OVR';if(tab)tab.textContent='Develop · '+c.xp+' XP';
   const panel=document.getElementById('lab95');
   if(panel){
    panel.outerHTML=lab(s);
@@ -91,6 +93,8 @@ const Signal95=(()=>{
  }
  function rotation(s){
   const d=s.career.signal95,p=d?.assignment;
+  const intro=s.career.answers112?.[2];
+  if(s.career.level==='college'&&d.term===2&&intro?.side===0&&s.week===intro.week)return true;
   return !!(p&&s.career.level==='college'&&p.term===d.term&&(s.week===p.week&&p.teach||s.week===p.week+1&&p.done&&!p.ok))
  }
  function planText(p){
@@ -150,7 +154,7 @@ const Signal95=(()=>{
     ['Coach Len through the opening','+1 Micah. '+planText({teach:true})],['Own the full script','−1 Micah. '+planText({teach:false})]]);
    if(p?.done&&w===p.week+1)return show('MicahFilm'+t,[p.ok?'The room settles':'Next man up','Film cart · Sunday',2,
     'MICAH|'+(p.teach?'Len saved both of his wristbands. One’s for his little brother.':'Len ran the stopwatch on every drop. He can tell you where you were late.'),
-    'YOU|'+(p.teach?p.cmp+' completions. '+p.lost+' picks.':p.td+' touchdowns.'),
+    'YOU|'+(p.teach?p.cmp+(p.cmp===1?' completion. ':' completions. ')+p.lost+(p.lost===1?' pick.':' picks.'):p.td+(p.td===1?' touchdown.':' touchdowns.')),
     'MICAH|'+(p.ok?'You earned the first call back. I told Coach I’d put that game on my résumé.':'Len takes the first two calls next week. Sit next to him. He’s scared you’re mad.')]);
    if(t===2&&w===4)return show('June2',['Station break','West coast · Collect call',0,
     'JUNE|The director wants a family feature. Dad in the truck. You in the tunnel. Me trying to sound like I don’t know you.',

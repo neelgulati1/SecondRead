@@ -11,11 +11,14 @@ function playerLook(value){
   if(Number.isInteger(value?.[k])&&value[k]>=0&&value[k]<n)a[k]=value[k];
  return a
 }
-function screenActor(head,role,look,radio,{T,orb,mesh,link,box,group,material,dark,trim,cyan}){
+function screenActor(head,role,look,radio,{T,orb,mesh,link,box,group,material,dark,trim,cyan,script108=false}){
  const june=role==='JUNE',coach=role==='COACH',a=playerLook(june?{skin:2,face:0,hair:1,eyes:1}:coach?{skin:3,face:2,cut:0,beard:1,hair:1}:look);
- const tone=skinPalette[a.skin],hair=coach?'#514746':hairPalette[a.hair],iris=eyePalette[a.eyes],rand=rng(340+iHash(role));
+ const tone=skinPalette[a.skin],hair=role==='DAD'?'#514642':coach?'#514746':hairPalette[a.hair],iris=eyePalette[a.eyes],rand=rng(340+iHash(role));
  function iHash(str){return str.charCodeAt(0)*19}
- const jaw=[.81,.925,1.01][a.face];
+ // Keep the saved build, with different brow, cheek and bridge profiles for the supporting cast.
+ const mature=coach||role==='DAD'||role==='BELL'||role==='SOL';
+ const jaw=[.86,.935,.996][a.face];
+ const bridge110=({JUNE:.81,LEN:1.035,BELL:1.11,SOL:1.09,MICAH:.94,COACH:1.16})[role]??(.95+a.face*.045);
  const rows=[[-.137,.001,.002,.056],[-.132,.043,.05,.062],[-.119,.073,.081,.041],[-.099,.094,.105,.017],[-.076,.103,.119,.003],[-.049,.108,.121,0],[-.016,.116,.129,0],[.008,.117,.129,0],[.036,.114,.13,0],[.064,.117,.134,-.002],[.101,.118,.133,-.006],[.13,.11,.126,-.011],[.16,.087,.107,-.014],[.184,.051,.073,-.018],[.195,.001,.001,-.018]];
  function profileAt(y){
   const k=clamp(rows.findIndex(r=>r[0]>=y),1,rows.length-1),u=rows[k-1],v=rows[k],m=clamp((y-u[0])/(v[0]-u[0]),0,1);
@@ -30,14 +33,17 @@ function screenActor(head,role,look,radio,{T,orb,mesh,link,box,group,material,da
  const gauss=(x,y)=>Math.exp(-x*x-y*y);
  function relief(x,y){
   x=Math.abs(x);
-  const brow=.009*gauss((x-.048)/.046,(y-.044)/.021);
-  const socket=-.006*gauss((x-.046)/.037,(y-.017)/.019);
-  const cheek=.004*gauss((x-.07)/.036,(y+.01)/.027)-.0017*gauss((x-.083)/.033,(y+.052)/.031);
+  const brow=(mature?.011:june?.0054:.008)*gauss((x-.048)/.046,(y-.044)/.021);
+  const socket=-.0043*gauss((x-.046)/.037,(y-.017)/.019);
+  const cheek=(june?.006:.0047)*gauss((x-.07)/.036,(y+.01)/.027)-.0017*gauss((x-.083)/.033,(y+.052)/.031);
   const nose=.016*gauss(x/.019,(y-.003)/.047)+.017*gauss(x/.022,(y+.021)/.018)+.012*gauss((x-.018)/.011,(y+.029)/.01);
-  const chin=.006*gauss(x/.039,(y+.111)/.019);
-  const fold=-.0026*gauss((x-.033+(y+.047)*.6)/.005,(y+.047)/.019);
+  const chin=(june?.0045:.0074)*gauss(x/.039,(y+.111)/.019);
+  const fold=-(mature?.0026:.00135)*gauss((x-.033+(y+.047)*.6)/.005,(y+.047)/.019);
+  const wings=-.0021*gauss((x-.021)/.004,(y+.032)/.005)+.0022*gauss(x/.006,(y+.036)/.006);
+  const chinFold=-.003*gauss(x/.023,(y+.086)/.006);
+  const cheekPlane=.002*gauss((x-.052)/.025,(y+.032)/.022);
   const lowerLid=.0031*gauss((x-.045)/.021,(y-.002)/.006);
-  return fold+lowerLid+brow+socket+cheek+nose*(june?.83:1)+chin+.009*gauss(x/.046,(y+.064)/.031)-.004*gauss(x/.006,(y+.047)/.012)
+  return fold+lowerLid+chinFold+cheekPlane+wings+brow+socket+cheek+nose*bridge110+chin+.009*gauss(x/.046,(y+.064)/.031)-.004*gauss(x/.006,(y+.047)/.012)
  }
  function surface(x,y){
   const [w,d,b]=profileAt(y),z=Math.sqrt(Math.max(0,1-(x/w)**2));return b+d*z+relief(x,y)*z
@@ -62,19 +68,20 @@ function screenActor(head,role,look,radio,{T,orb,mesh,link,box,group,material,da
   }
   ctx.putImageData(pixels,0,0)
  });
- const dermis=new T.MeshStandardMaterial({vertexColors:true,roughness:.69,bumpMap:pores,bumpScale:.00041});
+ const dermis=new T.MeshStandardMaterial({vertexColors:true,roughness:.75,bumpMap:pores,bumpScale:.00021});
  const baseColor=new T.Color(tone),beardColor=new T.Color(hair);
  const face=grid(head,176,126,(u,v)=>{
   const theta=(u-.5)*Math.PI*2,y=-.137+.332*v,[w,d,b]=profileAt(y),x=w*Math.sin(theta),f=Math.cos(theta);
   const z=b+d*f+relief(x,y)*Math.max(0,f),xx=Math.abs(x),c=baseColor.clone();
   const eyeShade=gauss((xx-.05)/.043,(y-.022)/.027),blush=gauss((xx-.073)/.043,(y+.024)/.036);
-  const age=coach?.055*gauss((xx-.057)/.07,(y-.066-.003*Math.cos(x*34))/.0025)+.11*gauss((xx-.072)/.021,(y-.008)/.01):0;
+  const age=mature?.055*gauss((xx-.057)/.07,(y-.066-.003*Math.cos(x*34))/.0025)+.11*gauss((xx-.072)/.021,(y-.008)/.01):0;
   const shade=.93-age+.07*f-.139*eyeShade-.08*gauss(x/.03,(y+.039)/.007)-.14*gauss(x/.038,(y+.084)/.008)+.076*(rand()-.5);
   const underJaw=.19*gauss(x/.1,(y+.119)/.022),bridge=gauss(x/.014,(y-.005)/.06);
   c.multiplyScalar(shade-underJaw+.037*bridge);const warmth=blush+.48*gauss(x/.026,(y+.029)/.016);
   const beardShadow=!june?.087*gauss(x/.106,(y+.102)/.039):0;
   const temple=gauss((xx-.102)/.021,(y-.054)/.052);
-  c.r*=.945+.051*warmth-beardShadow;c.g*=.995-.063*warmth-.037*temple;c.b*=1.04-.063*warmth;
+  c.r*=.967+.086*warmth-beardShadow;c.g*=.983-.096*warmth-.037*temple;c.b*=1.01-.094*warmth;
+  c.multiplyScalar(1-.14*gauss(x/.025,(y+.034)/.005)-.065*gauss((xx-.048)/.015,(y+.06)/.014));
   c.multiplyScalar(1-.09*temple-.12*gauss(x/.11,(y-.098)/.014)-.084*gauss((xx-.039)/.022,(y+.001)/.009));
   if(a.beard&&f>-.12){
    const line=-.077+.072*smooth((xx-.026)/.082);
@@ -90,7 +97,14 @@ function screenActor(head,role,look,radio,{T,orb,mesh,link,box,group,material,da
  face.geometry.setAttribute('uv',new T.Float32BufferAttribute(uv59,2));
  const morph=face.geometry.attributes.position.clone();
  for(let j=0;j<morph.count;j++){const y=morph.getY(j);morph.setY(j,y-.011*smooth((-y-.062)/.042))}
- face.geometry.morphAttributes.position=[morph];face.updateMorphTargets();
+ const smile=face.geometry.attributes.position.clone();
+ for(let j=0;j<smile.count;j++){
+  const x=smile.getX(j),y=smile.getY(j),z=smile.getZ(j),mask=smooth((z-.058)/.032);
+  const cheek=gauss((Math.abs(x)-.062)/.033,(y+.03)/.026)*mask;
+  const corner=gauss((Math.abs(x)-.039)/.019,(y+.064)/.018)*mask;
+  smile.setXYZ(j,x+.003*Math.sign(x)*corner,y+.004*cheek+.0065*corner,z+.0024*cheek-.0019*corner)
+ }
+ face.geometry.morphAttributes.position=[morph,smile];face.updateMorphTargets();
  const lids86=[],lids=[],brows=[],pupils=[];
  function strand(points,r,col){
   return mesh(head,new T.TubeGeometry(new T.CatmullRomCurve3(points.map(v=>new T.Vector3(...v))),10,r,5,false),col,0,0,0)
@@ -104,25 +118,33 @@ function screenActor(head,role,look,radio,{T,orb,mesh,link,box,group,material,da
   const eye=group(socket);
   const almond=(u,v)=>{
    const k=u*2-1,span=Math.max(0,1-k*k)**.78;
-   return [k*.023,(v*.0168-.0079)*span,.006*span*(1-.49*(v*2-1)**2)]
+   return [k*.022,(v*.015-.0071)*span,.006*span*(1-.49*(v*2-1)**2)]
   };
-  const white=new T.Color('#b7a498');
-  grid(eye,34,12,(u,v)=>[...almond(u,v),white.clone().multiplyScalar(.93-.34*v-.31*Math.abs(u-.5))],new T.MeshStandardMaterial({side:T.DoubleSide,vertexColors:true,roughness:.5}));
-  const gaze=group(eye,0,0,.0067);
-  const irisTint=new T.Color(iris);
-  grid(gaze,32,14,(u,v)=>{
-   const ang=u*2*Math.PI,r=v*.0099;
-   return [r*Math.cos(ang),r*.88*Math.sin(ang),.001*(1-v*v),irisTint.clone().multiplyScalar((.8+rand()*.45)*(v>.84?.3:1))]
-  },new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.56}));
-  orb(gaze,0,0,.001,.0052,.0055,.0012,'#090810');
-  orb(gaze,-.003,.003,.002,.00127,.00114,.00072,'!#fff4d6');orb(gaze,.004,-.002,.0017,.0009,.0007,.00045,'!#abaca0');
-  pupils.push(gaze);lids.push(eye);
+  // The iris, pupil and glints share the curved eye surface. Moving UVs
+  // keeps the gaze behind the moving lids even at a steep camera angle.
+  const map=paintMap(256,256,(ctx,w,h)=>{
+   const random=rng(684+Math.round(s));
+   ctx.fillStyle='#dacbc2';ctx.fillRect(0,0,w,h);ctx.translate(128,128);
+   const circle=(x,y,r,c)=>{ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);ctx.fill()};
+   circle(0,0,34,'#281e18');circle(0,0,31,iris);
+   for(let k=0;k<180;k++){
+    ctx.rotate(Math.PI/90);ctx.fillStyle=random()<.5?'rgba(245,208,132,.26)':'rgba(12,9,7,.45)';
+    ctx.fillRect(11+random()*5,0,13+random()*4,.93)
+   }
+   circle(0,0,16,'#141114');circle(-8,-5,5,'#fffdeb');circle(12,7,2.9,'#b1dce6')
+  });
+  const white=new T.Color('#f2eeee');
+  const shell=grid(eye,34,12,(u,v)=>[...almond(u,v),white.clone().multiplyScalar(.92-.39*v-.35*Math.abs(u-.5))],new T.MeshStandardMaterial({map,side:T.DoubleSide,vertexColors:true,roughness:.36}));
+  const points=shell.geometry.attributes.position,coords=[];
+  for(let j=0;j<points.count;j++)coords.push(.5+points.getX(j)/.058,.5+points.getY(j)/.058);
+  shell.geometry.setAttribute('uv',new T.Float32BufferAttribute(coords,2));
+  pupils.push({map,position:{}});lids.push(eye);
   // Upper and lower lids travel across a fixed cornea. Keep the pupil
   // round through a blink and let the skin hide it at the lash line.
   for(const h of [-1,1]){
    const patch=grid(head,36,8,(u,v)=>{
     const k=u*2-1,x=s*.045+k*.0235,y=.016+s*k*.0014+h*v*.019;
-    let shade=h>0?.71+.18*v:.78+.1*v;
+    let shade=h>0?.55+.27*v:.69+.21*v;
     if(v===0)shade=h>0?.24:.64;
     if(h>0&&v===.625)shade-=coach?.16:.09;
     return [x,y,surface(x,y),baseColor.clone().multiplyScalar(shade)]
@@ -131,10 +153,10 @@ function screenActor(head,role,look,radio,{T,orb,mesh,link,box,group,material,da
    for(let j=0;j<open.count;j++){
     const x=open.getX(j),k=(x-s*.045)/.0235,v=Math.floor(j/37)/8;
     const span=Math.max(0,1-k*k)**.76,mid=.016+s*k*.0014;
-    const edge=mid+(h>0?.00695:-.0068)*span;
+    const edge=mid+(h>0?.00638:-.0057)*span;
     const shut=mid-.0029*span;
     const end=mid+h*(.002+.017*span);
-    const rim=lerp(surface(x,mid)-.001,socket.position.z-s*k*.00685+.001+.0072*span,smooth(clamp(span/.40,0,1)));
+    const rim=lerp(surface(x,mid)-.001,socket.position.z-s*k*.00685+.0004+.0061*span,smooth(clamp(span/.40,0,1)));
     for(const attr of [open,closed]){
      const y=lerp(attr===open?edge:shut,end,v);
      const z=lerp(rim+(attr===closed?.002:0),surface(x,y)-.0025,smooth(v));
@@ -147,6 +169,11 @@ function screenActor(head,role,look,radio,{T,orb,mesh,link,box,group,material,da
   const rimTone='#'+baseColor.clone().multiplyScalar(.71).getHexString();
   strand([[.115*s,-.027,.007],[.129*s,-.013,.014],[.132*s,.012,.013],[.124*s,.024,.005],[.113*s,.018,-.003]],.0034,tone);
   strand([[.123*s,-.014,.014],[.125*s,.003,.016],[.119*s,.011,.015]],.0025,rimTone);
+  // Tear trough and outer lid creases stay on the cheek, behind the moving lids.
+  const crease=grid(head,30,2,(u,v)=>{
+   const x=s*(.034+u*.047),y=-.0004-.006*Math.sin(u*3.6)+.0009*v;
+   return [x,y,surface(x,y)+.00052]
+  },new T.MeshStandardMaterial({color:baseColor.clone().multiplyScalar(mature?.57:.78),roughness:.88,side:T.DoubleSide}));
   const brow=group(head,s*.048,.05,0);brows.push(brow);
   grid(brow,32,4,(u,v)=>{
    const x=s*(.018+u*.064),y=.037+Math.sin(u*2.65)*.008-u*u*.007+(v-.5)*(.0076-u*.0053+.0011*Math.sin(u*61))*smooth(clamp(u*8,0,1))*(june?.78:1);
@@ -157,9 +184,14 @@ function screenActor(head,role,look,radio,{T,orb,mesh,link,box,group,material,da
  const lips=[];
  for(let dir of [1,-1]){
   const part=grid(head,40,8,(u,v)=>{
-   const t=u*2-1,x=t*.041,r=1-t*t,y=-.067+.003*t*t+dir*v*r*(dir===1?.007+.004*Math.sin(Math.abs(t)*5):.011);
+   const t=u*2-1,x=t*(june?.039:.041),r=1-t*t,y=-.067+.003*t*t+dir*v*r*(dir===1?.007+.004*Math.sin(Math.abs(t)*5):.011);
    return [x,y,surface(x,y)+.0017+.0032*r*Math.sin(v*2.65+.4)]
-  },new T.MeshStandardMaterial({color:lipColor.clone().multiplyScalar(dir>0?.82:1.05),roughness:.7,side:T.DoubleSide}));lips.push(part)
+  },new T.MeshStandardMaterial({color:lipColor.clone().multiplyScalar(dir>0?.82:1.05),roughness:.7,side:T.DoubleSide}));const geo=part.geometry,curve=geo.attributes.position.clone();
+  for(let k=0;k<curve.count;k++){
+   const x=curve.getX(k),w=Math.pow(Math.abs(x)/.041,1.72);
+   curve.setXYZ(k,x*(1+.068*w),curve.getY(k)+w*.0072,curve.getZ(k)-.0022*w)
+  }
+  geo.morphAttributes.position=[curve];part.updateMorphTargets();lips.push(part)
  }
  const mouth=orb(head,0,-.067,.133,.034,.003,.004,'#291117'),teeth=orb(head,0,-.068,.135,.024,.002,.002,'#d4bfa4');
  const scalp=grid(head,174,42,(u,v)=>{
@@ -213,11 +245,11 @@ function screenActor(head,role,look,radio,{T,orb,mesh,link,box,group,material,da
   for(let j=0;j<3300;j++){
    const x=(rand()-.5)*.214,y=-.131+.115*rand(),ax=Math.abs(x);
    if(ax>profileAt(y)[0]||y>-.075+.067*smooth((ax-.032)/.078)&&!(ax<.036&&y>-.059&&y<-.05)||ax<.041&&y>-.079&&y<-.058)continue;
-   const z=surface(x,y)+.0018,l=(a.beard===2?.006:.0025)*(.5+rand()*.75);
+   const z=surface(x,y)+.0018,l=(a.beard===2?.0032:.0022)*(.5+rand()*.75);
    const tint=beardColor.clone().multiplyScalar(.35+rand()*.46);
    verts.push(x,y,z,x*.994,y-l,z+.0012);for(let k=0;k<2;k++)cols.push(tint.r,tint.g,tint.b)
   }
-  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(verts,3));geo.setAttribute('color',new T.Float32BufferAttribute(cols,3));head.add(new T.LineSegments(geo,new T.LineBasicMaterial({vertexColors:true,transparent:true,opacity:a.beard===2?.65:.24})))
+  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(verts,3));geo.setAttribute('color',new T.Float32BufferAttribute(cols,3));head.add(new T.LineSegments(geo,new T.LineBasicMaterial({vertexColors:true,transparent:true,opacity:a.beard===2?.44:.24})))
  }
  if(june&&radio){
   mesh(head,new T.TorusGeometry(.161,.012,10,40,Math.PI),dark,0,.067,0);
@@ -227,7 +259,29 @@ function screenActor(head,role,look,radio,{T,orb,mesh,link,box,group,material,da
    box(head,s*.201,-.003,0,.003,.023,.008,cyan)
   }
  }
+ // One draw for short, individually varied hair fibres. Follow the skull
+ // and break up the contour rather than adding a second solid hairline.
+ const fibre=[],pigment=[];
+ for(let j=0;j<1450;j++){
+  const th=rand()*Math.PI*2,z=Math.cos(th),co=Math.sin(th),u=rand();
+  const base=.099-.147*smooth((.96-z)/1.46)+(.004*Math.sin(7*th)+.0016*Math.sin(41*th)+.0011*Math.cos(78*th))*Math.max(0,z);
+  const y0=lerp(base,.174,u*u)-.004*rand(),len=.005+rand()*.017;
+  const ink=beardColor.clone().multiplyScalar(.33+1.05*rand());
+  for(let k=0;k<2;k++){
+   const y=y0+len*k,[w,d,b]=profileAt(y);
+   const phi=th+.035*k*(.44+rand()*.65),lift=(a.cut===0?.004:.009)+.002*rand();
+   fibre.push((w+lift)*Math.sin(phi),y,b+(d+lift)*Math.cos(phi));
+   pigment.push(ink.r,ink.g,ink.b)
+  }
+ }
+ const strands=new T.BufferGeometry();
+ strands.setAttribute('position',new T.Float32BufferAttribute(fibre,3));strands.setAttribute('color',new T.Float32BufferAttribute(pigment,3));
+ head.add(new T.LineSegments(strands,new T.LineBasicMaterial({vertexColors:true,transparent:true,opacity:.49})));
+ let affect=0,previous=-1,aperture=0;
  return (t,u,talking,energy,mood,sign,bright,glance=0)=>{
+  const dt=previous<0?.05:clamp(t-previous,0,.12);previous=t;
+  affect+=((mood||0)-affect)*(1-Math.exp(-dt*4.1));
+  mood=affect;
   const period=coach?4.81:june?4.09:4.57;
   const time=t+(june?1.7:coach?.71:role==="YOU"?0:2.18);
   const blinkAt=time%period-1.48-.32*Math.sin(Math.floor(time/period)*4.6);
@@ -235,17 +289,33 @@ function screenActor(head,role,look,radio,{T,orb,mesh,link,box,group,material,da
   const glanceAt=smooth(clamp((u-.12)/.09,0,1))-smooth(clamp((u-.61)/.12,0,1));
   const concern=Math.max(0,-mood),soft=Math.max(0,mood),beat=Math.sin(u*5.2)*Math.exp(-u*.68);
   lids.forEach((g,i)=>{
-   const close=1-blink*(.95-.13*soft-.095*glance+.026*beat);
+   let close=1-blink*(.87-.13*soft-.19*glance+.026*beat);
+   if(!script108)close=clamp(close+.068*concern+.123*glance+.023*soft,0,1);
+   if(script108)close=clamp(close+.074*concern+.12*glance+.044*soft,0,1);
    lids86[2*i].morphTargetInfluences[0]=lids86[2*i+1].morphTargetInfluences[0]=close;
    g.visible=close<.968;
-   pupils[i].position.x=sign*(.0047+.00027*Math.tanh(8*Math.sin(t*1.49))-glanceAt*.00084)*(1-.8*glance);
+   pupils[i].position.x=sign*(.00365+.00027*Math.tanh(8*Math.sin(t*1.49))-glanceAt*.00084)*(1-.8*glance);
    pupils[i].position.y= .00045-.0031*glance-.0005*Math.exp(-((u-(talking?.42:1.41))**2)*13);
    brows[i].position.y=.048+(talking?.0027*Math.sin(5*u+i):.002*beat)+.0022*soft-.002*concern+(i?.002:0)*beat;
-   brows[i].rotation.z=(i===0?1:-1)*(.075*concern-.052*soft+.031*beat)
+   brows[i].rotation.z=(i===0?1:-1)*(.075*concern-.052*soft+.031*beat);
+   if(script108){
+    const flinch=Math.exp(-((u-(talking?.41:.79))**2)*7);
+    brows[i].rotation.z+=(i?-1:1)*(.094*concern+.05*flinch);
+    brows[i].position.y+=.0027*concern+(i?.002:.003)*flinch;
+    pupils[i].position.x+=sign*(.0013-.0011*glance);
+    pupils[i].position.y-=.0014*glance
+   }
+   pupils[i].map.offset.set(-pupils[i].position.x/.058,-pupils[i].position.y/.058)
   });
-  const v=talking?Math.min(1,energy)*(1-.37*bright):0;
+  const target=talking?Math.min(1,energy)*(1-.37*bright):0;
+  aperture+=(target-aperture)*(1-Math.exp(-dt*(target>aperture?38:24)));
+  const v=aperture;
+  const smileWeight=soft*.83-concern*.32;
+  face.morphTargetInfluences[1]=smileWeight;
+  for(const lip of lips)lip.morphTargetInfluences[0]=smileWeight;
   const pursed=1+.043*mood-.25*v*(1-bright);lips.forEach(l=>{l.scale.x=pursed;l.rotation.z=.022*mood+.017*beat});mouth.scale.x=.029*pursed;teeth.scale.x=.023*pursed;
   face.morphTargetInfluences[0]=v;lips[0].position.y=.002*v;lips[1].position.y=-.012*v;
+  if(script108)lips.forEach(l=>{l.scale.x*=1+.04*soft-.063*concern;l.rotation.z+=sign*.024*soft});
   mouth.scale.y=.00079+.007*v;mouth.position.y=-.067-.005*v;teeth.visible=v>.27||bright>.42&&v>.13;
  }
 }

@@ -79,6 +79,7 @@ const Gridiron=(()=>{
   const pairs=[];
   for(let j=11;j<22;j++)for(let i=6;i<=10;i++){
    const b=a[i],r=a[j],d=Math.hypot(b.x-r.x,b.z-r.z);
+   if(r.move114?.resetUntil>m.t&&r.move114.slot===i-6)continue;
    if(r.z>b.z+.42||d>6.4)continue;
    pairs.push([d+(j<18?1.12:0)+(b.assignment===j?-1.13:0),i,j])
   }
@@ -163,17 +164,23 @@ const FormationBatch=(()=>{
  // Geometry and material references remain valid when a player changes kit.
  // Combine rigid pieces per joint and material on the close-up quarterback.
  // Keep the customizable face, beard, visor and decals independent.
- function stitch(root,materials){
+ const solid109=[];
+ let joined109=false;
+ function stitch(root,materials,detail=false){
   const joints=[];
   root.traverse(o=>{if(o.isGroup)joints.push(o)});
   for(const joint of joints){
    const buckets=new Map();
    for(const o of joint.children){
+    if(detail===true&&(!o.isMesh||o.userData.close61||o.userData.digits86||o.material.transparent||!(o.geometry===cube||o.geometry===sphere&&o.scale.x<.09||o.geometry.type==='TubeGeometry')))continue;
     if(!o.isMesh||!materials.includes(o.material)||o.children.length||!o.visible)continue;
-    if(!buckets.has(o.material))buckets.set(o.material,[]);
-    buckets.get(o.material).push(o)
+    if(detail===2&&(o.material.transparent||o.userData.trim108||o.userData.close61||o.userData.digits86||o.geometry===cube||o.geometry===sphere&&o.scale.x<.09||o.geometry.type==='TubeGeometry'||o.material.alphaTest))continue;
+    const key=detail?o.material.id*2+Number(o.castShadow):o.material;
+    if(!buckets.has(key))buckets.set(key,[]);
+    buckets.get(key).push(o)
    }
-   for(const [mat,list] of buckets){
+   for(const list of buckets.values()){
+    const mat=list[0].material;
     if(list.length<2)continue;
     const pos=[],norm=[],uv=[],idx=[];
     for(const o of list){
@@ -182,12 +189,15 @@ const FormationBatch=(()=>{
      pos.push(...a.position.array);norm.push(...a.normal.array);uv.push(...a.uv.array);
      if(geo.index)for(const i of geo.index.array)idx.push(i+n);
      else for(let i=0;i<a.position.count;i++)idx.push(i+n);
-     joint.remove(o)
+     if(detail!==2)joint.remove(o)
     }
     const merged=new THREE.BufferGeometry();
     for(const [key,array,size] of [['position',pos,3],['normal',norm,3],['uv',uv,2]])merged.setAttribute(key,new THREE.Float32BufferAttribute(array,size));
     merged.setIndex(idx);const mesh=new THREE.Mesh(merged,mat);
-    mesh.castShadow=!mat.transparent;mesh.receiveShadow=true;mesh.matrixAutoUpdate=false;
+    mesh.castShadow=detail?list[0].castShadow:!mat.transparent;mesh.receiveShadow=true;mesh.matrixAutoUpdate=false;
+    if(detail===2){
+     mesh.visible=false;mesh.updateMatrixWorld=rigidWorld;solid109.push({mesh,list})
+    }else if(detail)mesh.userData.trim108=true;
     joint.add(mesh)
    }
   }
@@ -252,7 +262,7 @@ const FormationBatch=(()=>{
   g.traverse(o=>{
    // Uniform meshes are fixed to articulated joints. Only joints move.
    if(o.isMesh){o.updateMatrix();o.matrixAutoUpdate=false;if(!o.children.length)o.updateMatrixWorld=rigidWorld}
-   if(!o.isMesh||o.userData.digits86||o.userData.close61||o.material===label||o.material.transparent||o.material.alphaTest)return;
+   if(!o.isMesh||o.userData.trim108||o.userData.digits86||o.userData.close61||o.material===label||o.material.transparent||o.material.alphaTest)return;
    const m=o.material,geometry=o.geometry,s=geometry===sphere;
    const tiny=geometry===cube||geometry.type==='TubeGeometry'||s&&o.scale.x<.088;
    if(tiny)return;
@@ -362,6 +372,13 @@ const FormationBatch=(()=>{
  }
  function renderFormation(cam){
   const detail=settings.visual57||'auto';
+  if(joined109!==(detail==='quality')){
+   joined109=detail==='quality';
+   for(const {mesh,list} of solid109){
+    mesh.visible=joined109;
+    for(const child of list)child.visible=!joined109
+   }
+  }
   if(!batchReady||detail==='quality'||detail==='direct')return renderer.render(scene,cam);
   const cutoff=detail==='speed'?5:frameCost>.031?7.8:9.8;
   cam.updateMatrixWorld();matrix.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);

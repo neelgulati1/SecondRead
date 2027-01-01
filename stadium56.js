@@ -40,7 +40,7 @@ async function stadiumCall(indices,cheer,level=1){
  const a=audio();if(!a)return;
  stopPA();const bus=livePA=a.createGain();bus.gain.value=.82;bus.connect(a.destination);
  stands(a,bus,cheer,level);
- if(!settings.fullBooth){
+ if(!settings.fullBooth||settings.crowd104){
   if(cheer)FieldAudio.play('humanRoar',.17*level,.02,4700);
   if(indices[0]===13||indices[0]===14)liveCall([indices[0]===13?'af_good':'af_miss']);
   return
@@ -180,7 +180,7 @@ function clearAir(){
  if(old){const t=old.context.currentTime;old.gain.cancelScheduledValues(t);old.gain.setTargetAtTime(0,t,.019);setTimeout(()=>old.disconnect(),170)}
 }
 function canSpeak(){
- return settings.sound&&!S.review&&!S.booth&&!S.ruling&&!S.pendingDecision&&!S.modal&&!document.hidden
+ return settings.sound&&!settings.crowd104&&!S.review&&!S.booth&&!S.ruling&&!S.pendingDecision&&!S.modal&&!document.hidden
 }
 function chooseLine(...options){
  const key=options.join();const i=chooseLine.counts.get(key)||0;
@@ -196,12 +196,17 @@ function speechSpan(b){
  while(i<j&&Math.abs(d[i])<.006)i++;
  while(j>i&&Math.abs(d[j-1])<.004)j--;
  const start=Math.max(0,i/sr-.022),end=Math.min(b.duration,j/sr+.04);
- const span={start,length:end-start};voiceEdges.set(b,span);return span
+ // Level the different field microphones using speech energy, without
+ // boosting the quiet tails of a clip or changing the announcer's pitch.
+ let energy=0,n=0;
+ for(let k=i;k<=j;k+=4)if(Math.abs(d[k])>.012){energy+=d[k]*d[k];n++}
+ const level=n?Math.min(1.45,Math.max(.56,.121/Math.sqrt(energy/n))):1;
+ const span={start,length:end-start,level};voiceEdges.set(b,span);return span
 }
 function voiceStrip(a){
  const input=a.createBiquadFilter(),presence=a.createBiquadFilter(),comp=a.createDynamicsCompressor(),output=a.createGain();
  input.type='highpass';input.frequency.value=78;
- presence.type='peaking';presence.frequency.value=2400;presence.gain.value=1.6;presence.Q.value=.82;
+ presence.type='peaking';presence.frequency.value=2400;presence.gain.value=settings.fullBooth?1.6:-.75;presence.Q.value=.82;
  comp.threshold.value=-19;comp.knee.value=14;comp.ratio.value=3.2;comp.attack.value=.008;comp.release.value=.15;
  output.gain.value=.88;input.connect(presence).connect(comp).connect(output).connect(a.destination);
  return {input,output}
@@ -213,8 +218,8 @@ function mixPhrase(a,strip,line,clips,start){
   const clip=clips[i],span=speechSpan(clip),env=a.createGain();
   source=a.createBufferSource();source.buffer=clip;source.playbackRate.value=rate;
   const end=start+span.length/rate;
-  env.gain.setValueAtTime(0,start);env.gain.linearRampToValueAtTime(.96+.14*line.heat,start+.007);
-  env.gain.setValueAtTime(.96+.14*line.heat,Math.max(start+.008,end-.015));env.gain.linearRampToValueAtTime(0,end);
+  env.gain.setValueAtTime(0,start);env.gain.linearRampToValueAtTime((settings.fullBooth?1:span.level)*(.96+.14*line.heat),start+.007);
+  env.gain.setValueAtTime((settings.fullBooth?1:span.level)*(.96+.14*line.heat),Math.max(start+.008,end-.015));env.gain.linearRampToValueAtTime(0,end);
   source.connect(env).connect(strip.input);source.start(start,span.start,span.length);
   const next=line.keys[i+1];
   const beat=/^(g\d|neg\d|td|endzone|sacked|dropped|inc|longrun|cut)/.test(next);
@@ -590,6 +595,13 @@ function dialogueFor(m,report){
 }
 function variedLine(line){
  if(!settings.fullBooth||!match?.teams)return true;
+ const history=variedLine.history??=new Map(),now=performance.now();
+ const core=line.keys.filter(k=>typeof k==='string'&&!/^(g\d|neg\d|gain56_|rb\d|qb\d)/.test(k)).join('/');
+ if(core){
+  if(now-(history.get(core)??-Infinity)<(line.heat>=.9?8000:36000))return false;
+  history.set(core,now);
+  if(history.size>120)history.delete(history.keys().next().value)
+ }
  const b=boothBook(match),key=line.keys.join('/');
  if(line.kind==='analyst'){
   if(b.used.includes(key))return false;
@@ -702,6 +714,7 @@ function openHalf(m){
  host.innerHTML=`<article id="halfShow">
  <header><span class="htMark">SR</span><strong>HALFTIME</strong><button id="secondHalf">Start second half →</button></header>
  <div class="htTeams">${m.teams.map((t,i)=>`<div class="htTeam" style="--club:${t.color}">${helmet(selected[i])}<b><small>${t.city}</small>${t.name}</b><strong>${m.score[i]}</strong></div>`).join('')}</div>
+ ${Key105.half(m)}${Frequency106.half(m)}
  <div class="htGrid"><div>
  <div class="htScreen"><canvas id="reelScreen" width="960" height="540"></canvas><div class="htPanel"><b></b><span></span><em></em></div><div class="htCrew"></div></div>
  <div class="htCaption" aria-live="polite"><strong></strong><span></span></div>
@@ -738,7 +751,7 @@ function openHalf(m){
   const page=pages[index],key=(turn?'guest_':'host_')+page.key;
   until=0;duration=Math.max(2.15,boothScript[page.key][turn].length*.052);
   const a=audio();
-  if(a&&settings.fullBooth){
+  if(a&&settings.fullBooth&&!settings.crowd104){
    try{
     const clip=await paClip(a,'radio:'+key);
     if(!active()||token!==generation||paused)return;
@@ -799,9 +812,9 @@ const FieldAudio=(()=>{
  let epoch=0,lastDown=-Infinity;
  const playing=new Set(),last=new Map();
  function stop(){
-  epoch++;recent.clear();counts.clear();
+  epoch++; // Crowd stingers also call stop(). Preserve booth memory.
   for(const node of playing)node.stop();
-  playing.clear();last.clear();lastDown=-Infinity
+  playing.clear();last.clear()
  }
  async function play(key,volume,wait=0,interval=0){
   if(!settings.sound||document.hidden||performance.now()-(last.get(key)??-Infinity)<interval)return;
@@ -823,12 +836,16 @@ const FieldAudio=(()=>{
  // AFN excerpts are whole calls. Keep the read, response and next down
  // in the same queue so a snap can clear stale analysis.
  const counts=new Map(),recent=new Map();
+ let lastRoutine=-Infinity,lastLive=-Infinity;
+ // Keep natural pauses and vary the next call even when a crowd cue
+ // interrupts the previous one. Clock is local and independent of physics.
  function pick(...pool){
   const tag=pool.join('|'),i=counts.get(tag)||0;
-  counts.set(tag,i+1);return pool[i%pool.length]
+  counts.set(tag,i+1);
+  return pool.slice(i%pool.length).concat(pool.slice(0,i%pool.length)).sort((a,b)=>(recent.get(a)??-Infinity)-(recent.get(b)??-Infinity))[0]
  }
  function down(d,need,goal){
-  if(d===1)return [need===10&&!goal?'af_firstTen':pick('af_first','humanFirstB','humanFirst')];
+  if(d===1)return [need===10&&!goal?pick('af_firstTen','af_first','humanFirstB','humanFirst'):pick('af_first','humanFirstB','humanFirst')];
   if(d===2)return [pick('af_second','af_secondB')];
   if(d===3)return [need>=8?'af_thirdLong':pick('af_third','af_thirdB','humanThird')];
   if(d===4)return [need<=2?'af_shortDown':pick('af_fourth','af_fourthB')];
@@ -841,8 +858,13 @@ const FieldAudio=(()=>{
   const call=words.find(k=>/^(human(First|Third)|af_(first|second|third|fourth|shortDown))/.test(k));
   const out=[];
   function add(key,kind='result',interval=0){
-   if(!key||!Object.hasOwn(window.radioCalls,key)||now-(recent.get(key)??-Infinity)<interval)return;
-   recent.set(key,now);
+   const major=score||has('pickB','intercept','pick','strip52','loose');
+   const gap=major?9500:kind==='analyst'?105000:kind==='down'?70000:58000;
+   if(!key||!Object.hasOwn(window.radioCalls,key)||now-(recent.get(key)??-Infinity)<Math.max(gap,interval))return;
+   if(!major&&!out.length&&now-lastRoutine<(live?5700:2400))return;
+   if(live&&!major&&now-lastLive<8000)return;
+   if(live)lastLive=now;
+   lastRoutine=now;recent.set(key,now);
    out.push(phrase([key],kind,kind==='result'?.32:.04))
   }
   const reply=(...options)=>add(pick(...options),'analyst',23000);
@@ -889,8 +911,8 @@ const FieldAudio=(()=>{
    }
   }
   if(!out.length&&call==='af_firstTen'&&S.P?.goal<=28&&!(S.P?.goal<=10))reply('af_zone','af_pos');
-  if(!score&&call&&now-lastDown>1700&&out.length<2){
-   add(call,'down');lastDown=now
+  if(!score&&call&&now-lastDown>16500&&!out.length){
+   add(call,'down');if(out.length)lastDown=now
   }
   if(!out.length&&has('tip52'))add('humanWhoa','result',11000);
   return out
